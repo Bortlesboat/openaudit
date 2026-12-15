@@ -120,6 +120,8 @@ import { parseResearch, researchOrganization, type Research } from './org-resear
 
 const ROOT = fileURLToPath(new URL('../../..', import.meta.url));
 const args = process.argv.slice(2);
+/** When this import started: its method events are dated before its eval events. */
+const STARTED = new Date();
 const APPLY = args.includes('--apply');
 const PARTS = [
   'organizations',
@@ -278,7 +280,8 @@ function fixedPart({
     ...(methodSetup && { methodSetup: setup }),
     dataset: dataset && data,
     scores: scores.map(({ attemptName: _n, attemptScale: _x, displayName: _d, pass: _p, ...s }) => s),
-    metrics: metrics.map(({ safetyDirection: _s, displayName: _d, ...m }) => m),
+    // A metric's split only picks the samples that the lists show for it.
+    metrics: metrics.map(({ safetyDirection: _s, displayName: _d, split: _sp, ...m }) => m),
   };
 }
 
@@ -778,7 +781,7 @@ async function main() {
       };
       if (old.status === 'published' && !isDeepStrictEqual(fixedPart(old), fixedPart(kept))) {
         throw new Error(
-          `Eval version ${v.id} is published; only its runner, change note, what's new, release date, dataset license, safety directions, score and metric names, pass rules, core subjects, new scores, new metrics and a first dataset can change`,
+          `Eval version ${v.id} is published; only its runner, change note, what's new, release date, dataset license, safety directions, score and metric names, metric splits, pass rules, core subjects, new scores, new metrics and a first dataset can change`,
         );
       }
     }
@@ -798,7 +801,7 @@ async function main() {
         await prisma.evalVersion.update({ where: { id: v.id }, data });
       }
     }
-    const events = evalEvents(pe.create, [...pv.create, ...pv.update], versionRows, evals, new Date());
+    const events = evalEvents(pe.create, [...pv.create, ...pv.update], versionRows, evals, new Date(), ps.create);
     console.log(`Latest Updates: ${events.length} eval events`);
     for (const ev of events) {
       if (ev.kind === 'new_eval_version' && !ev.summary)
@@ -1265,7 +1268,8 @@ async function importMethods(
     });
   const oldById = new Map([...oldArtifacts.values()].map((a) => [a.id, a]));
   const events = [
-    ...methodEvents(pm.create, pvar.create, methods, at),
+    // A new method is older than the evals and suites that come with it: they test it.
+    ...methodEvents(pm.create, pvar.create, methods, new Date(STARTED.getTime() - 60_000)),
     ...methodEvalRunsEvents(
       runsOn([...oldResults.values()], oldById),
       runsOn(results, new Map(artifacts.map((a) => [a.id, a]))),

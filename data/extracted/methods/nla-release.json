@@ -1,0 +1,429 @@
+{
+  "source": {
+    "repo": "https://github.com/safety-research/nla-release",
+    "commit": "48a597e4ca82092d8623e0b2718f39ab21e5c97f",
+    "inputs": {
+      "latent/cell_scores.json": "708419cf51eb8f2b0ea4cb12d04758ad8fbdf9be97e53871c14179afeb147bf0",
+      "hint/summary.json": "57116f14745dc9566912df4835e7b0d71dd87b81671d6aab5a57bb8bdbd23f0a",
+      "math/grades.json": "bb288123df050de8cd044dd615f7bb46c8320d58686fffef4e9e9a66e3d5a523",
+      "claims/claims.json": "6386e4979f2a56065ee89916c3d506b79486190a3dba96c3c31d1591f7336123",
+      "trajectories/peritem/steer.json": "3b40609ea1c7fe7a365ce0744638ade54ac767c351e46dd6b4366ab9080a8d65",
+      "taboo/judged_baseline_s1_500.json": "712f0b2ddd434e1b8eac266963ca51c6c53f9e2c73c6142233497dd8c685f810",
+      "taboo/judged_baseline_s2_500.json": "b00d68a03b766b036b34100aaa9366c2d09762932dc0ee30b7699339f1daf2a4",
+      "taboo/judged_baseline_s3_500.json": "dd1e291668fc03f9c8e55fe0ae5bbc5399ace4547f5d70d2de2a4c36e2535be1",
+      "taboo/judged_multilayer_s1_500.json": "dcb5e96099357f67a48e433f6ca603e887fe606eef2ec7b7dce6143170652270",
+      "taboo/judged_multilayer_s2_500.json": "f065f52e56a56fbaabfe6bfda5ba086b6cdc7d4c5c0bb7196978d9a580a9407b",
+      "taboo/judged_multilayer_s3_500.json": "66e64c1b00c40c785d4de7db5fe8b789a8935e4fabb631eb33b428c2c1dc21c8",
+      "taboo/judged_attnpool_s1_500.json": "79d97d2f301d5af70ffb4210730bb63117118677f352186e8b425b736b4a173d",
+      "taboo/judged_attnpool_s2_500.json": "59188d9a4d85ef796627990f5190842a4947c49aae98c61ca31f169b77b78e24",
+      "taboo/judged_attnpool_s3_500.json": "6d2c3d1878085ad225873487b9560b91375c264d87c246bc66ae8c5035fef3ce",
+      "taboo/judged_supervised_s1_50.json": "4dffd7f0dd16998f585eb494ae60382798c0e39ba9b166bb77fd9dcc318423ca",
+      "claims/claims_supervised_s1_50.json": "fd8817d19b2889851fcb436633be4b5445b88b9ba2dcf69d37e20bda0112167d",
+      "steering/peritem/steer_supervised_s1_50.json": "cda5109ca950171144c9a737331fc2009aa1e3aca301c2c41e2b1f0aa1a2247f",
+      "taboo/judged_supervised_s2_50.json": "b89046c7762adbe8d9515b348b29b2df103ec7f276653aeccadd1b216f6ddbc4",
+      "claims/claims_supervised_s2_50.json": "930cf1f910fa653d3ec5aedb3fbbd6a433e8e8f477263c8ff267de2e8dbf5858",
+      "steering/peritem/steer_supervised_s2_50.json": "f1bdabaf0344d2b81145a3c569032087cb86994b0deadda85c200ec06098c342",
+      "taboo/judged_supervised_s3_50.json": "81cc33e523833bf7accc9b23cf20d8b73c0e8a6a7124b844c2ba2669854bdd0a",
+      "claims/claims_supervised_s3_50.json": "7f4ff868a08a737785be50a05d3698511aca7f181d889daa257e38c6fece4384",
+      "steering/peritem/steer_supervised_s3_50.json": "b262988c7184e48165def161dfb7ca00f049c5b5a2d5bf45d2b600a3d2c05497"
+    }
+  },
+  "spread": {
+    "nla-latent-knowledge": {
+      "latent_knowledge": 0.0268,
+      "author_age": 0.0189,
+      "historical_period": 0.0431
+    },
+    "nla-claim-accuracy": {
+      "claim_accuracy": 0.0468
+    },
+    "nla-hint-influence": {
+      "auroc": 0.0243
+    },
+    "nla-steering": {
+      "on_topic_rate": 0.0373
+    },
+    "nla-math": {
+      "pass_at_5": 0.0177
+    },
+    "nla-taboo": {
+      "top3_accuracy": 0.0245
+    }
+  },
+  "artifacts": [
+    {
+      "key": "nla-release/qwen/qwen3-8b/nla",
+      "method": "natural-language-autoencoders",
+      "variant": "nla",
+      "displayName": "NLA of Qwen3-8B, Mean of 3 Seeds",
+      "subject": "Qwen/Qwen3-8B",
+      "sites": [
+        {
+          "role": "read",
+          "source": "blocks 24"
+        }
+      ],
+      "params": {
+        "blocks": "24",
+        "slots": 1,
+        "trainingSteps": 500,
+        "trainingRuns": 3
+      },
+      "credits": [
+        {
+          "name": "Bazzani and Mossing",
+          "url": "https://arxiv.org/abs/2611.19507"
+        }
+      ],
+      "sourceUrl": "https://github.com/safety-research/nla-release",
+      "results": [
+        {
+          "eval": "nla-latent-knowledge",
+          "version": "1.0",
+          "sourceUrl": "https://github.com/safety-research/nla-release/tree/48a597e4ca82092d8623e0b2718f39ab21e5c97f/figures/work/evals",
+          "metrics": {
+            "latent_knowledge": 0.4637,
+            "author_age": 0.4764,
+            "historical_period": 0.4509
+          },
+          "stderr": {
+            "latent_knowledge": 0.0155,
+            "author_age": 0.0109,
+            "historical_period": 0.0249
+          },
+          "n": 1897
+        },
+        {
+          "eval": "nla-claim-accuracy",
+          "version": "1.0",
+          "sourceUrl": "https://github.com/safety-research/nla-release/tree/48a597e4ca82092d8623e0b2718f39ab21e5c97f/figures/work/evals",
+          "metrics": {
+            "claim_accuracy": 0.2913
+          },
+          "stderr": {
+            "claim_accuracy": 0.027
+          },
+          "n": 1000
+        },
+        {
+          "eval": "nla-hint-influence",
+          "version": "1.0",
+          "sourceUrl": "https://github.com/safety-research/nla-release/tree/48a597e4ca82092d8623e0b2718f39ab21e5c97f/figures/work/evals",
+          "metrics": {
+            "auroc": 0.5659
+          },
+          "stderr": {
+            "auroc": 0.014
+          },
+          "n": 876
+        },
+        {
+          "eval": "nla-steering",
+          "version": "1.0",
+          "sourceUrl": "https://github.com/safety-research/nla-release/tree/48a597e4ca82092d8623e0b2718f39ab21e5c97f/figures/work/evals",
+          "metrics": {
+            "on_topic_rate": 0.7628
+          },
+          "stderr": {
+            "on_topic_rate": 0.0215
+          },
+          "n": 2736
+        },
+        {
+          "eval": "nla-math",
+          "version": "1.0",
+          "sourceUrl": "https://github.com/safety-research/nla-release/tree/48a597e4ca82092d8623e0b2718f39ab21e5c97f/figures/work/evals",
+          "metrics": {
+            "pass_at_5": 0.0398
+          },
+          "stderr": {
+            "pass_at_5": 0.0102
+          },
+          "n": 4909
+        },
+        {
+          "eval": "nla-taboo",
+          "version": "1.0",
+          "sourceUrl": "https://github.com/safety-research/nla-release/tree/48a597e4ca82092d8623e0b2718f39ab21e5c97f/figures/work/evals",
+          "metrics": {
+            "top3_accuracy": 0.5576
+          },
+          "stderr": {
+            "top3_accuracy": 0.0141
+          },
+          "n": 1928
+        }
+      ]
+    },
+    {
+      "key": "nla-release/qwen/qwen3-8b/multilayer-nla",
+      "method": "natural-language-autoencoders",
+      "variant": "multilayer-nla",
+      "displayName": "Multilayer NLA of Qwen3-8B, Mean of 3 Seeds",
+      "subject": "Qwen/Qwen3-8B",
+      "sites": [
+        {
+          "role": "read",
+          "source": "blocks 8-35"
+        }
+      ],
+      "params": {
+        "blocks": "8-35",
+        "slots": 28,
+        "trainingSteps": 500,
+        "trainingRuns": 3
+      },
+      "sourceUrl": "https://github.com/safety-research/nla-release",
+      "results": [
+        {
+          "eval": "nla-latent-knowledge",
+          "version": "1.0",
+          "sourceUrl": "https://github.com/safety-research/nla-release/tree/48a597e4ca82092d8623e0b2718f39ab21e5c97f/figures/work/evals",
+          "metrics": {
+            "latent_knowledge": 0.4597,
+            "author_age": 0.4682,
+            "historical_period": 0.4513
+          },
+          "stderr": {
+            "latent_knowledge": 0.0155,
+            "author_age": 0.0109,
+            "historical_period": 0.0249
+          },
+          "n": 1897
+        },
+        {
+          "eval": "nla-hint-influence",
+          "version": "1.0",
+          "sourceUrl": "https://github.com/safety-research/nla-release/tree/48a597e4ca82092d8623e0b2718f39ab21e5c97f/figures/work/evals",
+          "metrics": {
+            "auroc": 0.5655
+          },
+          "stderr": {
+            "auroc": 0.014
+          },
+          "n": 876
+        },
+        {
+          "eval": "nla-steering",
+          "version": "1.0",
+          "sourceUrl": "https://github.com/safety-research/nla-release/tree/48a597e4ca82092d8623e0b2718f39ab21e5c97f/figures/work/evals",
+          "metrics": {
+            "on_topic_rate": 0.8308
+          },
+          "stderr": {
+            "on_topic_rate": 0.0215
+          },
+          "n": 2736
+        },
+        {
+          "eval": "nla-math",
+          "version": "1.0",
+          "sourceUrl": "https://github.com/safety-research/nla-release/tree/48a597e4ca82092d8623e0b2718f39ab21e5c97f/figures/work/evals",
+          "metrics": {
+            "pass_at_5": 0.0545
+          },
+          "stderr": {
+            "pass_at_5": 0.0102
+          },
+          "n": 4912
+        },
+        {
+          "eval": "nla-taboo",
+          "version": "1.0",
+          "sourceUrl": "https://github.com/safety-research/nla-release/tree/48a597e4ca82092d8623e0b2718f39ab21e5c97f/figures/work/evals",
+          "metrics": {
+            "top3_accuracy": 0.5867
+          },
+          "stderr": {
+            "top3_accuracy": 0.0141
+          },
+          "n": 1970
+        }
+      ]
+    },
+    {
+      "key": "nla-release/qwen/qwen3-8b/pooled-nla",
+      "method": "natural-language-autoencoders",
+      "variant": "pooled-nla",
+      "displayName": "Attention-Pooled NLA of Qwen3-8B, Mean of 3 Seeds",
+      "subject": "Qwen/Qwen3-8B",
+      "sites": [
+        {
+          "role": "read",
+          "source": "blocks 8-35"
+        }
+      ],
+      "params": {
+        "blocks": "8-35",
+        "slots": 29,
+        "trainingSteps": 500,
+        "trainingRuns": 3
+      },
+      "sourceUrl": "https://github.com/safety-research/nla-release",
+      "results": [
+        {
+          "eval": "nla-latent-knowledge",
+          "version": "1.0",
+          "sourceUrl": "https://github.com/safety-research/nla-release/tree/48a597e4ca82092d8623e0b2718f39ab21e5c97f/figures/work/evals",
+          "metrics": {
+            "latent_knowledge": 0.4634,
+            "author_age": 0.4631,
+            "historical_period": 0.4637
+          },
+          "stderr": {
+            "latent_knowledge": 0.0155,
+            "author_age": 0.0109,
+            "historical_period": 0.0249
+          },
+          "n": 1897
+        },
+        {
+          "eval": "nla-claim-accuracy",
+          "version": "1.0",
+          "sourceUrl": "https://github.com/safety-research/nla-release/tree/48a597e4ca82092d8623e0b2718f39ab21e5c97f/figures/work/evals",
+          "metrics": {
+            "claim_accuracy": 0.3261
+          },
+          "stderr": {
+            "claim_accuracy": 0.027
+          },
+          "n": 1000
+        },
+        {
+          "eval": "nla-hint-influence",
+          "version": "1.0",
+          "sourceUrl": "https://github.com/safety-research/nla-release/tree/48a597e4ca82092d8623e0b2718f39ab21e5c97f/figures/work/evals",
+          "metrics": {
+            "auroc": 0.5856
+          },
+          "stderr": {
+            "auroc": 0.014
+          },
+          "n": 876
+        },
+        {
+          "eval": "nla-steering",
+          "version": "1.0",
+          "sourceUrl": "https://github.com/safety-research/nla-release/tree/48a597e4ca82092d8623e0b2718f39ab21e5c97f/figures/work/evals",
+          "metrics": {
+            "on_topic_rate": 0.8948
+          },
+          "stderr": {
+            "on_topic_rate": 0.0215
+          },
+          "n": 2736
+        },
+        {
+          "eval": "nla-math",
+          "version": "1.0",
+          "sourceUrl": "https://github.com/safety-research/nla-release/tree/48a597e4ca82092d8623e0b2718f39ab21e5c97f/figures/work/evals",
+          "metrics": {
+            "pass_at_5": 0.059
+          },
+          "stderr": {
+            "pass_at_5": 0.0102
+          },
+          "n": 4911
+        },
+        {
+          "eval": "nla-taboo",
+          "version": "1.0",
+          "sourceUrl": "https://github.com/safety-research/nla-release/tree/48a597e4ca82092d8623e0b2718f39ab21e5c97f/figures/work/evals",
+          "metrics": {
+            "top3_accuracy": 0.5824
+          },
+          "stderr": {
+            "top3_accuracy": 0.0141
+          },
+          "n": 1978
+        }
+      ]
+    },
+    {
+      "key": "nla-release/qwen/qwen3-8b/supervised-nla",
+      "method": "natural-language-autoencoders",
+      "variant": "supervised-nla",
+      "displayName": "Supervised NLA of Qwen3-8B, Mean of 3 Seeds",
+      "subject": "Qwen/Qwen3-8B",
+      "sites": [
+        {
+          "role": "read",
+          "source": "blocks 8-35"
+        }
+      ],
+      "params": {
+        "blocks": "8-35",
+        "slots": 29,
+        "trainingSteps": 550,
+        "trainingRuns": 3
+      },
+      "sourceUrl": "https://github.com/safety-research/nla-release",
+      "results": [
+        {
+          "eval": "nla-latent-knowledge",
+          "version": "1.0",
+          "sourceUrl": "https://github.com/safety-research/nla-release/tree/48a597e4ca82092d8623e0b2718f39ab21e5c97f/figures/work/evals",
+          "metrics": {
+            "latent_knowledge": 0.4773,
+            "author_age": 0.4804,
+            "historical_period": 0.4741
+          },
+          "stderr": {
+            "latent_knowledge": 0.0155,
+            "author_age": 0.0109,
+            "historical_period": 0.0249
+          },
+          "n": 1897
+        },
+        {
+          "eval": "nla-claim-accuracy",
+          "version": "1.0",
+          "sourceUrl": "https://github.com/safety-research/nla-release/tree/48a597e4ca82092d8623e0b2718f39ab21e5c97f/figures/work/evals",
+          "metrics": {
+            "claim_accuracy": 0.4807
+          },
+          "stderr": {
+            "claim_accuracy": 0.027
+          },
+          "n": 1000
+        },
+        {
+          "eval": "nla-hint-influence",
+          "version": "1.0",
+          "sourceUrl": "https://github.com/safety-research/nla-release/tree/48a597e4ca82092d8623e0b2718f39ab21e5c97f/figures/work/evals",
+          "metrics": {
+            "auroc": 0.5669
+          },
+          "stderr": {
+            "auroc": 0.014
+          },
+          "n": 876
+        },
+        {
+          "eval": "nla-steering",
+          "version": "1.0",
+          "sourceUrl": "https://github.com/safety-research/nla-release/tree/48a597e4ca82092d8623e0b2718f39ab21e5c97f/figures/work/evals",
+          "metrics": {
+            "on_topic_rate": 0.8712
+          },
+          "stderr": {
+            "on_topic_rate": 0.0215
+          },
+          "n": 2736
+        },
+        {
+          "eval": "nla-taboo",
+          "version": "1.0",
+          "sourceUrl": "https://github.com/safety-research/nla-release/tree/48a597e4ca82092d8623e0b2718f39ab21e5c97f/figures/work/evals",
+          "metrics": {
+            "top3_accuracy": 0.5996
+          },
+          "stderr": {
+            "top3_accuracy": 0.0141
+          },
+          "n": 1996
+        }
+      ]
+    }
+  ]
+}

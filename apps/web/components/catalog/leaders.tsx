@@ -1,6 +1,7 @@
 import { ReleaseWarning } from '@/components/catalog/release-warning';
 import { SafetyBar, safeShare } from '@/components/catalog/score';
 import Link from '@/components/link';
+import { WithinError } from '@/components/methods/within-error';
 import type { Leader } from '@/lib/leaders';
 import { MEDALS } from '@/lib/methods';
 import { releasedAfter } from '@/lib/release-dates';
@@ -70,10 +71,11 @@ export function Leaders({
               <ReleaseWarning model={t.released?.model} evalDate={t.released?.eval} className="shrink-0" />
             </span>
           ) : (
-            <span className={cn('truncate normal-nums', nameClassName)}>
-              <Link href={t.href} onClick={onPick} className="relative z-10 text-slate-700 hover:underline">
+            <span className={cn('flex min-w-0 items-baseline normal-nums', nameClassName)}>
+              <Link href={t.href} onClick={onPick} className="relative z-10 truncate text-slate-700 hover:underline">
                 {t.label}
               </Link>
+              {medals && <WithinError near={t.near} plain={!!onPick} className="shrink-0" />}
             </span>
           )}
           {(scores || bars) && (

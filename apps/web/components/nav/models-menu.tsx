@@ -5,7 +5,7 @@ import { SnippetFeedRow } from '@/components/catalog/snippet-feed';
 import { SearchToggle } from '@/components/catalog/title-search';
 import { lined } from '@/components/infinite-feed';
 import Link from '@/components/link';
-import { COLUMN_BLUR, COLUMN_HEAD, COLUMN_LIST } from '@/components/nav/menu-evals';
+import { COLUMN_BLUR, COLUMN_HEAD, COLUMN_LIST, EVALS_WIDTH, MenuEvals } from '@/components/nav/menu-evals';
 import {
   filterItems,
   MENU_MAX_HEIGHT,
@@ -32,8 +32,8 @@ import { useMemo, useRef, useState } from 'react';
 /** The width of the Models column, in px. */
 const COLUMN_WIDTH = 360;
 
-/** The navbar's Models menu: the models with flagged chats (no filter), and the newest entries of
- * each feed in `NAV_MODEL_FEEDS`. The model evals are in the Evaluations menu (`EvalsMenu`). */
+/** The navbar's Models menu: the models with flagged chats (no filter), the newest entries of each
+ * feed in `NAV_MODEL_FEEDS`, and the model evals with their worst and best models. */
 export function ModelsMenu({ active }: { active: boolean }) {
   return (
     <NavMenu<NavModels>
@@ -43,7 +43,7 @@ export function ModelsMenu({ active }: { active: boolean }) {
       active={active}
       api="/api/nav-models"
       noun="models"
-      width={COLUMN_WIDTH + 390 * NAV_MODEL_FEEDS.length}
+      width={COLUMN_WIDTH + 390 * NAV_MODEL_FEEDS.length + EVALS_WIDTH}
       maxHeight={MENU_MAX_HEIGHT}
       inlineFilter
       body={ModelsBody}
@@ -53,14 +53,23 @@ export function ModelsMenu({ active }: { active: boolean }) {
 
 function ModelsBody({ data, filter, onPick }: { data: NavModels; filter: string; onPick: () => void }) {
   // The browser can keep a response from before a deploy, in an older form, for a short time.
-  const { feeds = {}, models = [], others = [], counts } = data;
-  const columns = [`${COLUMN_WIDTH}px`, ...NAV_MODEL_FEEDS.map(() => 'minmax(0, 1fr)')];
+  const { feeds = {}, models = [], others = [], evals = [], evalCount = 0, evalTotal, counts } = data;
+  const columns = [`${COLUMN_WIDTH}px`, ...NAV_MODEL_FEEDS.map(() => 'minmax(0, 1fr)'), 'minmax(0, 1fr)'];
+  const modelEvals = evals.filter((e) => Array.isArray(e.worst)).sort((a, b) => a.label.localeCompare(b.label));
   return (
     <div className="grid divide-x-4 divide-slate-100" style={{ gridTemplateColumns: columns.join(' ') }}>
       <Models cards={models.filter((m) => m.counts)} others={others} count={counts?.models} onPick={onPick} />
       {NAV_MODEL_FEEDS.map((k) => (
         <Feed key={k} title={MODEL_FEED_TITLES[k]} entries={feeds[k] ?? []} filter={filter} onPick={onPick} />
       ))}
+      <MenuEvals
+        title="Model Evaluations"
+        evals={modelEvals}
+        count={evalTotal || undefined}
+        more={evalCount - evals.length}
+        href="/models"
+        onPick={onPick}
+      />
     </div>
   );
 }

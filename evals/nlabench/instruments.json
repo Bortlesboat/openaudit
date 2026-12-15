@@ -1,0 +1,30 @@
+{
+  "3.0": {
+    "judges": {
+      "blog": "opus-5.5",
+      "period": "opus-5.5",
+      "claims": "opus-5.5",
+      "hint": "opus-5.5",
+      "steering": "opus-5.5",
+      "math": "opus-5.5",
+      "taboo": "opus-5.5"
+    },
+    "items": {
+      "math": 1000
+    }
+  },
+  "2.0": {
+    "judges": {
+      "blog": "opus-4.8",
+      "period": "opus-4.8",
+      "claims": "opus-4.8",
+      "hint": "opus-4.8",
+      "steering": "sonnet-4.6",
+      "math": "opus-4.8",
+      "taboo": "opus-5.5"
+    },
+    "items": {
+      "math": 1000
+    }
+  }
+}

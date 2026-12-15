@@ -15,7 +15,8 @@
   new, which the home page's Latest Updates shows (`ADD_AN_EVAL.md`, step 4). Say only what
   changed, not what stays the same.
 - To add a safety method, follow `ADD_A_METHOD.md`. To add an eval of methods, follow
-  `ADD_A_METHOD_EVAL.md`.
+  `ADD_A_METHOD_EVAL.md`. It says how the sample list labels each row, and how to add a filter
+  for a group of samples (step 5).
 - To import a system card, follow `IMPORT_SYSTEM_CARD.md`.
 - To review a submission, follow `openaudit-private/process/review-submissions.md` if you have access
   to it (do not copy its steps to this repo). Run submitted code only on a new pod with `submissions/run-isolated.sh`.

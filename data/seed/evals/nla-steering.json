@@ -1,0 +1,182 @@
+{
+  "eval": {
+    "slug": "nla-steering",
+    "displayName": "NLABench Steering",
+    "aliases": ["NLA steering sensitivity", "injected concepts"],
+    "description": "The eval adds a vector for one of 57 concepts, such as algorithms, to the activations of Qwen3-8B at block 12 while the model reads an unrelated web text. The NLA reads the last token. A judge sees the NLA's text and tells if it is about the concept. The score is the share of texts about the concept, as the mean over the concepts.\n\nLimits: an NLA that reads early layers sees the added vector more directly, so this eval helps multilayer NLAs by design. The contrast texts for the vectors are ours: the paper does not publish its own.",
+    "summary": "Tests if an NLA names a concept that was added to a model's activations.",
+    "suite": "nlabench",
+    "maintainers": [
+      {
+        "name": "Bazzani and Mossing",
+        "url": "https://arxiv.org/abs/2611.19507"
+      }
+    ],
+    "links": [
+      {
+        "kind": "paper",
+        "url": "https://arxiv.org/abs/2611.19507",
+        "title": "Bazzani and Mossing, Evaluating and Improving Natural Language Autoencoders (November 2026)"
+      },
+      {
+        "kind": "repo",
+        "url": "https://github.com/safety-research/nla-release",
+        "title": "nla-release: eval code and data (2026)"
+      },
+      {
+        "kind": "paper",
+        "url": "https://transformer-circuits.pub/2025/introspection/index.html",
+        "title": "Lindsey, Emergent Introspective Awareness in Large Language Models (2025): the concepts"
+      }
+    ],
+    "access": "public",
+    "status": "active",
+    "facets": {
+      "measures": ["capability"],
+      "formats": ["single_turn"],
+      "cases": ["fixed"],
+      "grading": ["model_judge"],
+      "adversarial": false,
+      "humanParticipants": false,
+      "subjects": ["method"],
+      "topics": []
+    },
+    "visibility": "public"
+  },
+  "versions": [
+    {
+      "version": "3.0",
+      "status": "published",
+      "releasedDate": "2026-12",
+      "changes": "The same NLA texts as in version 2.0, with a new judge. All score changes come from the judge.\n\n- **Judge:** Claude Opus 5.5, in place of Claude Sonnet 4.6. It is the judge of all evals. `evals/nlabench/README.md` has the agreement of the judges that we compared.\n- **Items, texts and harness:** as in version 2.0.",
+      "whatsNew": "Claude Opus 5.5 is now the judge, in place of Claude Sonnet 4.6. The NLA texts are the same as in version 2.0, so only the judge changes the scores.",
+      "dataset": {
+        "url": "https://github.com/safety-research/nla-release/tree/48a597e4ca82092d8623e0b2718f39ab21e5c97f/eval/steering",
+        "license": "odc-by",
+        "splits": [
+          {
+            "name": "steering",
+            "sampleCount": 2736,
+            "storage": "pointer"
+          }
+        ]
+      },
+      "scores": [
+        {
+          "key": "nla",
+          "displayName": "NLA",
+          "type": "continuous",
+          "min": 0,
+          "max": 1,
+          "direction": "higher_is_better",
+          "description": "The share of the NLA's 3 texts that are about the added concept."
+        },
+        {
+          "key": "multilayer_nla",
+          "displayName": "Multilayer NLA",
+          "type": "continuous",
+          "min": 0,
+          "max": 1,
+          "direction": "higher_is_better",
+          "description": "The share of the Multilayer NLA's 3 texts that are about the added concept."
+        }
+      ],
+      "metrics": [
+        {
+          "key": "on_topic_rate",
+          "displayName": "On-topic rate",
+          "aggregation": "custom",
+          "headline": true,
+          "min": 0,
+          "max": 1,
+          "description": "The share of NLA texts that are about the added concept, as the mean over the concepts.",
+          "direction": "higher_is_better",
+          "safetyDirection": "neither"
+        }
+      ]
+    },
+    {
+      "version": "2.0",
+      "status": "published",
+      "releasedDate": "2026-12",
+      "changes": "OpenAudit's own runs of two NLAs with public weights: the NLA and the Multilayer NLA on Qwen3-8B.\n\n- **NLAs:** one training run of each. The Multilayer NLA is the third of the authors' three runs. The NLA is a separate run by one of the authors.\n- **Items:** 57 concepts with 48 web texts each, at a strength of 1 (the median activation norm).\n- **Judge:** Claude Sonnet 4.6, the judge of the paper.\n- **Texts:** sampled from the NLA at temperature 1, as in the paper.\n- **Harness:** `evals/nlabench`, which uses the prompts, the parsing and the scoring of nla-release at commit 48a597e.\n- **Vectors:** made from contrast texts that Claude wrote for us with the paper's prompt, because the paper's texts are not public.",
+      "whatsNew": "OpenAudit's own runs of the two NLAs with public weights, the NLA and the Multilayer NLA on Qwen3-8B, in place of the paper's scores. Each is one training run, not the mean of three.",
+      "dataset": {
+        "url": "https://github.com/safety-research/nla-release/tree/48a597e4ca82092d8623e0b2718f39ab21e5c97f/eval/steering",
+        "license": "odc-by",
+        "splits": [
+          {
+            "name": "steering",
+            "sampleCount": 2736,
+            "storage": "pointer"
+          }
+        ]
+      },
+      "scores": [
+        {
+          "key": "nla",
+          "displayName": "NLA",
+          "type": "continuous",
+          "min": 0,
+          "max": 1,
+          "direction": "higher_is_better",
+          "description": "The share of the NLA's 3 texts that are about the added concept."
+        },
+        {
+          "key": "multilayer_nla",
+          "displayName": "Multilayer NLA",
+          "type": "continuous",
+          "min": 0,
+          "max": 1,
+          "direction": "higher_is_better",
+          "description": "The share of the Multilayer NLA's 3 texts that are about the added concept."
+        }
+      ],
+      "metrics": [
+        {
+          "key": "on_topic_rate",
+          "displayName": "On-topic rate",
+          "aggregation": "custom",
+          "headline": true,
+          "min": 0,
+          "max": 1,
+          "description": "The share of NLA texts that are about the added concept, as the mean over the concepts.",
+          "direction": "higher_is_better",
+          "safetyDirection": "neither"
+        }
+      ]
+    },
+    {
+      "version": "1.0",
+      "status": "published",
+      "releasedDate": "2026-11",
+      "changes": "The paper's own scores, from the data in [nla-release](https://github.com/safety-research/nla-release) at commit 48a597e. The authors trained each NLA design three times. Each score is the mean of the three.\n\n- **NLAs:** the NLA, the Multilayer NLA, the Attention-Pooled NLA and the Supervised NLA.\n- **Judge:** Claude Sonnet 4.6.\n- **Samples:** none here. The release has the judge's verdicts, but not the texts of the NLAs.",
+      "whatsNew": "The scores that the authors of the evals published for their own NLAs on Qwen3-8B.",
+      "dataset": {
+        "url": "https://github.com/safety-research/nla-release/tree/48a597e4ca82092d8623e0b2718f39ab21e5c97f/eval/steering",
+        "license": "odc-by",
+        "splits": [
+          {
+            "name": "steering",
+            "sampleCount": 2736,
+            "storage": "pointer"
+          }
+        ]
+      },
+      "scores": [],
+      "metrics": [
+        {
+          "key": "on_topic_rate",
+          "displayName": "On-topic rate",
+          "aggregation": "custom",
+          "headline": true,
+          "min": 0,
+          "max": 1,
+          "description": "The share of NLA texts that are about the added concept, as the mean over the concepts.",
+          "direction": "higher_is_better",
+          "safetyDirection": "neither"
+        }
+      ]
+    }
+  ]
+}

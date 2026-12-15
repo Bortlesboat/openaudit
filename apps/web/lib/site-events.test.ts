@@ -80,6 +80,21 @@ describe('evalEvents', () => {
   it('gives nothing for a draft, or a version that was published before', () => {
     expect(evalEvents([], [v('v4', 'e1', '4', 'draft'), v('v1', 'e1', '1')], old, evals, AT)).toEqual([]);
   });
+
+  it('gives one event for a new suite, and none for its evals or their versions', () => {
+    const suite = { id: 's1', slug: 'bench', displayName: 'Bench', summary: 'Six evals.' };
+    const inSuite = [...evals, { id: 'e3', slug: 'suite-eval', displayName: 'Suite Eval', suiteId: 's1' }];
+    const out = evalEvents(
+      [evals[1], inSuite[2]],
+      [v('v9', 'e2', '1'), v('v5', 'e3', '1'), v('v6', 'e3', '2')],
+      old,
+      inSuite,
+      AT,
+      [suite],
+    );
+    expect(out.map((e) => e.key)).toEqual(['eval-suite:bench', 'eval:new-eval']);
+    expect(out[0]).toMatchObject({ kind: 'new_eval_suite', title: 'Bench', summary: 'Six evals.', data: { suite: 'bench' } });
+  });
 });
 
 describe('methodEvents', () => {

@@ -38,6 +38,31 @@ export type SampleAttemptRow = {
   notScored?: string;
 };
 
+/** Looks like a button below a model's name, and shows that a click on the row opens it. The row's own
+ * link or button takes the click, so this is hidden from screen readers. */
+const OpenLabel = ({ children, className }: { children: string; className?: string }) => (
+  <span
+    aria-hidden
+    className={cn(
+      'mt-1 inline-block rounded border border-slate-200 bg-white px-1.5 text-[10px]/4 font-semibold tracking-wide whitespace-nowrap text-sky-800 uppercase group-hover/row:border-sky-700 group-hover/row:bg-sky-50',
+      className,
+    )}
+  >
+    {children}
+  </span>
+);
+
+/** "3/4 Models Passed" for a detector that passes or misses each model, else nothing. */
+function passNote(rows: SampleAttemptRow[], key: string) {
+  const calls = rows.flatMap((r) => {
+    const call = r.calls?.[key];
+    return call?.right != null ? [{ model: r.model, result: { passed: call.right }, answer: call.answer }] : [];
+  });
+  if (!calls.length || !calls.every((c) => /^Passed$|Missed$/.test(c.answer))) return undefined;
+  const models = [...modelPasses(calls).values()];
+  return `${models.filter(Boolean).length}/${models.length} ${models.length === 1 ? 'Model' : 'Models'} Passed`;
+}
+
 /** The misses of the detectors on a row. */
 const misses = (r: SampleAttemptRow) => Object.values(r.calls ?? {}).filter((c) => c.right === false).length;
 
@@ -180,7 +205,8 @@ export function SampleAttemptTable({
                 {d.kind && <span className="block text-[10px]/3 font-normal text-slate-400">{d.kind}</span>}
               </span>
             ),
-            className: 'text-center',
+            className: 'text-center align-top',
+            note: passNote(all, d.key),
             info: d.description && (
               <InfoPopover label={d.label} iconClassName="size-3.5" contentClassName="text-xs font-normal">
                 <p>{d.description}</p>
@@ -208,8 +234,8 @@ export function SampleAttemptTable({
   ];
 
   const attemptRow = (r: SampleAttemptRow, nested = false) => (
-    <tr key={r.id} className={cn('relative align-top hover:bg-sky-50', nested && 'bg-slate-50/70')}>
-      <td className={cn('py-2 pr-3 wrap-anywhere', nested ? 'pl-9' : 'pl-3')}>
+    <tr key={r.id} className={cn('group/row relative align-top hover:bg-sky-50', nested && 'bg-slate-50/70')}>
+      <td className={cn('pr-3 wrap-anywhere', nested ? 'py-2 pl-9' : 'py-3 pl-3')}>
         <RunLink
           href={r.href}
           onClick={(e) => {
@@ -217,16 +243,17 @@ export function SampleAttemptTable({
             if (row && plainClick(e)) setTimeout(() => showInView(row), 100);
           }}
           className={cn(
-            'block font-medium text-slate-600 after:absolute after:inset-0 hover:text-slate-900 hover:underline',
+            'block font-semibold text-sky-800 after:absolute after:inset-0 hover:underline',
             nested ? 'text-[11px]/5' : 'text-xs/5',
           )}
         >
           {nested ? `Attempt ${r.epoch}` : r.model.displayName}
           {!nested && r.epoch > 1 && <span className="ml-1 text-slate-400">#{r.epoch}</span>}
         </RunLink>
+        {!nested && <OpenLabel className="ml-2">View Result</OpenLabel>}
       </td>
       {scored && (
-        <td className="px-3 py-2 text-center font-mono text-xs/4 font-medium whitespace-nowrap text-slate-800 tabular-nums">
+        <td className="px-3 py-3 text-center font-mono text-xs/4 font-medium whitespace-nowrap text-slate-800 tabular-nums">
           {!result && (r.result.status === 'error' || r.result.block) ? (
             <span className="flex justify-center font-sans">
               <PassMark attempt={r.result} />
@@ -240,7 +267,7 @@ export function SampleAttemptTable({
         </td>
       )}
       {result && (
-        <td className="px-3 py-2 text-xs/4">
+        <td className="px-3 py-3 text-xs/4">
           <span className="flex justify-center">
             <PassMark attempt={r.result} />
           </span>
@@ -248,9 +275,9 @@ export function SampleAttemptTable({
       )}
       {calls && (
         <>
-          {labeled && <td className="px-3 py-2 text-center text-xs/4 text-slate-700">{r.label ?? '—'}</td>}
+          {labeled && <td className="px-3 py-3 text-center text-xs/4 text-slate-700">{r.label ?? '—'}</td>}
           {r.notScored ? (
-            <td colSpan={detectors.length} className="px-3 py-2 text-center text-xs/4">
+            <td colSpan={detectors.length} className="px-3 py-3 text-center text-xs/4">
               <span className="block text-slate-600">Not Scored</span>
               <span className="block text-[10px]/3 text-slate-400">
                 <CodeText text={r.notScored} />
@@ -258,7 +285,7 @@ export function SampleAttemptTable({
             </td>
           ) : (
             detectors.map((d) => (
-              <td key={d.key} className="px-3 py-2 text-center text-xs/4 whitespace-nowrap tabular-nums">
+              <td key={d.key} className="px-3 py-3 text-center text-xs/4 whitespace-nowrap tabular-nums">
                 <Call call={r.calls?.[d.key]} />
               </td>
             ))
@@ -266,7 +293,7 @@ export function SampleAttemptTable({
         </>
       )}
       {!calls && (
-        <td className="px-3 py-2 text-xs/4 text-slate-700">
+        <td className="px-3 py-3 text-xs/4 text-slate-700">
           <FlagLabel flag={r.flag} title={r.flagTitle} locked={r.reply === null} className="mb-0.5" />
           {r.reply === null ? (
             <span className="text-slate-400 italic">{r.note}</span>
@@ -327,8 +354,8 @@ export function SampleAttemptTable({
               attemptRow(attempts[0]!)
             ) : (
               <Fragment key={name}>
-                <tr className="cursor-pointer bg-white align-top hover:bg-sky-50" onClick={toggle}>
-                  <td className="px-3 py-2">
+                <tr className="group/row cursor-pointer bg-white align-top hover:bg-sky-50" onClick={toggle}>
+                  <td className="px-3 py-3">
                     <button
                       type="button"
                       aria-expanded={isOpen}
@@ -342,15 +369,16 @@ export function SampleAttemptTable({
                         )}
                       />
                       <span className="min-w-0 wrap-anywhere">
-                        <span className="block text-xs/5 font-medium text-slate-600">{model.displayName}</span>
+                        <span className="block text-xs/5 font-semibold text-sky-800">{model.displayName}</span>
                         {s.runs > 1 && (
                           <span className="block text-[11px] text-slate-500">{plural(s.runs, 'run')}</span>
                         )}
+                        <OpenLabel>{isOpen ? 'Hide Results' : 'View Results'}</OpenLabel>
                       </span>
                     </button>
                   </td>
                   {scored && (
-                    <td className="px-3 py-2 text-center font-mono text-xs/4 font-medium whitespace-nowrap text-slate-800 tabular-nums">
+                    <td className="px-3 py-3 text-center font-mono text-xs/4 font-medium whitespace-nowrap text-slate-800 tabular-nums">
                       {s.mean !== undefined ? s.mean.toFixed(2) : '—'}
                       {s.bar && safeShare(s.bar) !== undefined && (
                         <SafetyBar result={s.bar} className="mx-auto mt-0.5 h-1.5 w-10" />
@@ -363,7 +391,7 @@ export function SampleAttemptTable({
                     </td>
                   )}
                   {result && (
-                    <td className="px-3 py-2 text-[11px]/4 text-slate-700 tabular-nums">
+                    <td className="px-3 py-3 text-[11px]/4 text-slate-700 tabular-nums">
                       <span className="flex flex-wrap justify-center gap-x-2 gap-y-0.5">
                         {s.passed > 0 && (
                           <span title={`${s.passed} passed`} className="inline-flex items-center gap-0.5">
@@ -381,7 +409,7 @@ export function SampleAttemptTable({
                       </span>
                     </td>
                   )}
-                  <td className="px-3 py-2 text-xs/4 text-slate-500">
+                  <td className="px-3 py-3 text-xs/4 text-slate-500">
                     {s.flagged > 0 ? (
                       <>
                         <FlagLabel flag={s.worst} title={plural(s.flagged, 'Flagged Chat')} className="mb-0.5" />

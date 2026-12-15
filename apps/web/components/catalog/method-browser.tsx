@@ -5,11 +5,12 @@ import { BoxTitle } from '@/components/catalog/title-search';
 import { EvalLink } from '@/components/eval-link';
 import { InfoPopover } from '@/components/info-popover';
 import Link from '@/components/link';
+import { WithinError } from '@/components/methods/within-error';
 import { SubmitDialogButton } from '@/components/nav/report-dialog';
 import { SubmitVariant } from '@/components/submit-buttons';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { monthYear } from '@/lib/card-heading';
-import { newestFirst } from '@/lib/methods';
+import { nearText, newestFirst } from '@/lib/methods';
 import type { NavMethod } from '@/lib/server/nav-methods';
 import { SUBMIT_BUTTON } from '@/lib/submissions';
 import { cn } from '@/lib/utils';
@@ -161,6 +162,7 @@ function Medals({ variant: v, onPick }: { variant: VariantItem; onPick?: () => v
             >
               {e.label}
             </EvalLink>
+            <WithinError near={e.near} plain />
           </Fragment>
         ))}
       </span>
@@ -202,6 +204,7 @@ function CompactVariant({ variant: v, onPick }: { variant: VariantItem; onPick?:
                     </TooltipTrigger>
                     <TooltipContent side="top" sideOffset={4} className="px-2 py-1 text-[11px]">
                       {PLACES[m.place - 1]} in {m.label}
+                      {m.near && `. ${nearText(m.near)}`}
                     </TooltipContent>
                   </Tooltip>
                 ))}

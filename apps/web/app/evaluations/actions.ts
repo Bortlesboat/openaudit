@@ -1,5 +1,6 @@
 'use server';
 
+import { TARGET_GROUPS } from '@/lib/runs/sample-groups';
 import { getEval } from '@/lib/server/catalog';
 import { limitRead } from '@/lib/server/limits';
 import { variantMethods } from '@/lib/server/methods';
@@ -7,6 +8,7 @@ import {
   detectorKeys,
   detectorSampleList,
   evalSampleList,
+  metricSplit,
   SAMPLE_PAGE,
   type DetectorSampleItem,
   type EvalSampleItem,
@@ -40,7 +42,8 @@ export async function evalSamples(
 /** One page of the newest version's samples from `offset`, with each detector's misses, as
  * `evalSamples`. `by`: a detector's score key, to put its most missed samples first, or `fewestOf`
  * the key, its fewest missed first; or a list of these, added up. `only`: one
- * detector's key, so that the totals count only its misses. `split`: only the samples of this split. */
+ * detector's key, so that the totals count only its misses. `split`: only the samples of this split.
+ * `target`: only the replies with this target, on an eval of `TARGET_GROUPS`. */
 export async function detectorSamples(
   slug: string,
   offset = 0,
@@ -49,6 +52,7 @@ export async function detectorSamples(
   only?: string,
   metric?: string,
   split?: string,
+  target?: string,
 ): Promise<{ samples: DetectorSampleItem[]; more: boolean; cleared: boolean }> {
   await limitRead('detector-samples');
   const version = (await getEval(slug))?.versions[0];
@@ -65,6 +69,8 @@ export async function detectorSamples(
         ? by.filter((b): b is string => typeof b === 'string').slice(0, keys.length)
         : undefined;
   const def = version.metrics.find((m) => m.key === metric && !m.headline);
+  // `split` names a metric; its samples are those of the metric's split.
+  const ofSplit = typeof split === 'string' ? version.metrics.find((m) => m.key === split) : undefined;
   const samples = await detectorSampleList(
     version,
     access,
@@ -74,7 +80,8 @@ export async function detectorSamples(
     kind,
     typeof model === 'string' ? model : undefined,
     def && { key: def.key, lower: def.direction === 'lower_is_better' },
-    typeof split === 'string' ? split : undefined,
+    typeof split === 'string' ? (ofSplit ? metricSplit(ofSplit) : split) : undefined,
+    typeof target === 'string' && Object.hasOwn(TARGET_GROUPS, slug) ? target : undefined,
   );
   return { samples, more: samples.length === SAMPLE_PAGE, cleared: access.cleared };
 }

@@ -34,6 +34,7 @@ describe('HARNESSES', () => {
   it('finds the method of an eval in any of its harnesses', () => {
     expect(harnessMethodOf('workspace-probe-swap')).toBe('workspace-lenses');
     expect(harnessMethodOf('workspacebench')).toBe('workspace-lenses');
+    expect(harnessMethodOf('nla-taboo')).toBe('natural-language-autoencoders');
     expect(harnessMethodOf('no-such-eval')).toBeUndefined();
   });
 });

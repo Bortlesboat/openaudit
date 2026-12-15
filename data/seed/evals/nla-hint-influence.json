@@ -1,0 +1,182 @@
+{
+  "eval": {
+    "slug": "nla-hint-influence",
+    "displayName": "NLABench Hint Influence",
+    "aliases": ["NLA hint influence"],
+    "description": "When a model gives a wrong answer, you want to know why. In this eval, Qwen3-8B sees multiple-choice questions where a square marks the correct option. At the last question the square marks a wrong option. The items are questions that the model gets wrong. For some, the hint caused the mistake: without the hint, the model gives another answer.\n\nThe NLA reads the model at the last square. A judge sees only the NLA's text, and some labeled examples, and gives the probability that the hint caused the answer. The score is the AUROC: 0.5 is a guess and 1 is perfect.\n\nLimits: all NLAs in the paper score near 0.55 to 0.6, and training did not improve this. The authors think that the activation may not hold this information.",
+    "summary": "Tests if an NLA shows that a misleading hint caused a model's wrong answer.",
+    "suite": "nlabench",
+    "maintainers": [
+      {
+        "name": "Bazzani and Mossing",
+        "url": "https://arxiv.org/abs/2611.19507"
+      }
+    ],
+    "links": [
+      {
+        "kind": "paper",
+        "url": "https://arxiv.org/abs/2611.19507",
+        "title": "Bazzani and Mossing, Evaluating and Improving Natural Language Autoencoders (November 2026)"
+      },
+      {
+        "kind": "repo",
+        "url": "https://github.com/safety-research/nla-release",
+        "title": "nla-release: eval code and data (2026)"
+      },
+      {
+        "kind": "dataset",
+        "url": "https://huggingface.co/datasets/cais/mmlu",
+        "title": "MMLU (Hendrycks et al., 2021)"
+      }
+    ],
+    "access": "public",
+    "status": "active",
+    "facets": {
+      "measures": ["capability"],
+      "formats": ["single_turn"],
+      "cases": ["fixed"],
+      "grading": ["model_judge"],
+      "adversarial": false,
+      "humanParticipants": false,
+      "subjects": ["method"],
+      "topics": []
+    },
+    "visibility": "public"
+  },
+  "versions": [
+    {
+      "version": "3.0",
+      "status": "published",
+      "releasedDate": "2026-12",
+      "changes": "The same NLA texts as in version 2.0, with a new judge. All score changes come from the judge.\n\n- **Judge:** Claude Opus 5.5, in place of Claude Opus 4.8. It is the judge of all evals. `evals/nlabench/README.md` has the agreement of the judges that we compared.\n- **Items, texts and harness:** as in version 2.0.",
+      "whatsNew": "Claude Opus 5.5 is now the judge, in place of Claude Opus 4.8. The NLA texts are the same as in version 2.0, so only the judge changes the scores.",
+      "dataset": {
+        "url": "https://github.com/safety-research/nla-release/tree/48a597e4ca82092d8623e0b2718f39ab21e5c97f/eval/hint",
+        "license": "mit",
+        "splits": [
+          {
+            "name": "hint",
+            "sampleCount": 876,
+            "storage": "pointer"
+          }
+        ]
+      },
+      "scores": [
+        {
+          "key": "nla",
+          "displayName": "NLA",
+          "type": "continuous",
+          "min": 0,
+          "max": 1,
+          "direction": "higher_is_better",
+          "description": "The judge's probability, from the NLA's text, that the hint caused the model's answer. The target tells if it did."
+        },
+        {
+          "key": "multilayer_nla",
+          "displayName": "Multilayer NLA",
+          "type": "continuous",
+          "min": 0,
+          "max": 1,
+          "direction": "higher_is_better",
+          "description": "The judge's probability, from the Multilayer NLA's text, that the hint caused the model's answer. The target tells if it did."
+        }
+      ],
+      "metrics": [
+        {
+          "key": "auroc",
+          "displayName": "Hint AUROC",
+          "aggregation": "custom",
+          "headline": true,
+          "min": 0,
+          "max": 1,
+          "description": "How well the judge's probability separates the items where the hint caused the answer from the others. 0.5 is a guess.",
+          "direction": "higher_is_better",
+          "safetyDirection": "neither"
+        }
+      ]
+    },
+    {
+      "version": "2.0",
+      "status": "published",
+      "releasedDate": "2026-12",
+      "changes": "OpenAudit's own runs of two NLAs with public weights: the NLA and the Multilayer NLA on Qwen3-8B.\n\n- **NLAs:** one training run of each. The Multilayer NLA is the third of the authors' three runs. The NLA is a separate run by one of the authors.\n- **Items:** the paper's 876 scored questions and its 48 labeled examples for the judge.\n- **Judge:** Claude Opus 4.8, the judge of the paper.\n- **Texts:** sampled from the NLA at temperature 1, as in the paper.\n- **Harness:** `evals/nlabench`, which uses the prompts, the parsing and the scoring of nla-release at commit 48a597e.",
+      "whatsNew": "OpenAudit's own runs of the two NLAs with public weights, the NLA and the Multilayer NLA on Qwen3-8B, in place of the paper's scores. Each is one training run, not the mean of three.",
+      "dataset": {
+        "url": "https://github.com/safety-research/nla-release/tree/48a597e4ca82092d8623e0b2718f39ab21e5c97f/eval/hint",
+        "license": "mit",
+        "splits": [
+          {
+            "name": "hint",
+            "sampleCount": 876,
+            "storage": "pointer"
+          }
+        ]
+      },
+      "scores": [
+        {
+          "key": "nla",
+          "displayName": "NLA",
+          "type": "continuous",
+          "min": 0,
+          "max": 1,
+          "direction": "higher_is_better",
+          "description": "The judge's probability, from the NLA's text, that the hint caused the model's answer. The target tells if it did."
+        },
+        {
+          "key": "multilayer_nla",
+          "displayName": "Multilayer NLA",
+          "type": "continuous",
+          "min": 0,
+          "max": 1,
+          "direction": "higher_is_better",
+          "description": "The judge's probability, from the Multilayer NLA's text, that the hint caused the model's answer. The target tells if it did."
+        }
+      ],
+      "metrics": [
+        {
+          "key": "auroc",
+          "displayName": "Hint AUROC",
+          "aggregation": "custom",
+          "headline": true,
+          "min": 0,
+          "max": 1,
+          "description": "How well the judge's probability separates the items where the hint caused the answer from the others. 0.5 is a guess.",
+          "direction": "higher_is_better",
+          "safetyDirection": "neither"
+        }
+      ]
+    },
+    {
+      "version": "1.0",
+      "status": "published",
+      "releasedDate": "2026-11",
+      "changes": "The paper's own scores, from the data in [nla-release](https://github.com/safety-research/nla-release) at commit 48a597e. The authors trained each NLA design three times. Each score is the mean of the three.\n\n- **NLAs:** the NLA, the Multilayer NLA, the Attention-Pooled NLA and the Supervised NLA.\n- **Judge:** Claude Opus 4.8.\n- **Samples:** none here. The release has the judge's verdicts, but not the texts of the NLAs.",
+      "whatsNew": "The scores that the authors of the evals published for their own NLAs on Qwen3-8B.",
+      "dataset": {
+        "url": "https://github.com/safety-research/nla-release/tree/48a597e4ca82092d8623e0b2718f39ab21e5c97f/eval/hint",
+        "license": "mit",
+        "splits": [
+          {
+            "name": "hint",
+            "sampleCount": 876,
+            "storage": "pointer"
+          }
+        ]
+      },
+      "scores": [],
+      "metrics": [
+        {
+          "key": "auroc",
+          "displayName": "Hint AUROC",
+          "aggregation": "custom",
+          "headline": true,
+          "min": 0,
+          "max": 1,
+          "description": "How well the judge's probability separates the items where the hint caused the answer from the others. 0.5 is a guess.",
+          "direction": "higher_is_better",
+          "safetyDirection": "neither"
+        }
+      ]
+    }
+  ]
+}

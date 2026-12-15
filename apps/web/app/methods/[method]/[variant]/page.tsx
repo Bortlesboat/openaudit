@@ -9,12 +9,13 @@ import { LinkButtons } from '@/components/methods/link-buttons';
 import { OrderChart } from '@/components/methods/order-chart';
 import { MetricCells } from '@/components/methods/score-rows';
 import { jobLabel } from '@/components/methods/scorecard';
-import { seedPlace } from '@/components/methods/seed-table';
+import { seedNear, seedPlace } from '@/components/methods/seed-table';
 import { MetricLabel, SubjectColumns } from '@/components/methods/subject-columns';
 import { SuiteResults } from '@/components/methods/suite-results';
 import { FLUSH } from '@/components/methods/table';
 import { VariantPrompts } from '@/components/methods/variant-prompts';
 import { VariantArtifacts, type ArtifactRow } from '@/components/methods/variant-results';
+import { WithinError } from '@/components/methods/within-error';
 import { Eyebrow, Page, PageTitle, TitleTags } from '@/components/page';
 import { Panel, TitlePlace } from '@/components/panel';
 import {
@@ -206,14 +207,12 @@ export default async function VariantPage({ params, searchParams }: Props) {
       const present = b.board.variants.filter(
         (v) => !v.baseline && b.rows.some((r) => r.cells.has(v.id) || r.baselineValues.has(v.id)),
       );
+      const medians = variantMedians(b.rows, present, b.job.metric.direction, b.job.eval.methodSetup?.coreSubjects);
       return {
         hash: `board-${b.job.eval.slug}`,
         name: b.job.eval.displayName,
-        place: placeIn(
-          variantMedians(b.rows, present, b.job.metric.direction, b.job.eval.methodSetup?.coreSubjects).map(
-            (m) => m.variant.id,
-          ),
-        ),
+        place: placeIn(medians.map((m) => m.variant.id)),
+        near: medians.find((m) => m.variant.id === variant.id)?.near,
       };
     }),
     ...(suite && firstBase && match
@@ -222,6 +221,7 @@ export default async function VariantPage({ params, searchParams }: Props) {
             hash: `suite-${suite.slug}`,
             name: suite.displayName,
             place: suitePlace(scorecardView(input, choices).rows, variants, variant.id),
+            near: undefined,
           },
         ]
       : []),
@@ -229,6 +229,7 @@ export default async function VariantPage({ params, searchParams }: Props) {
       hash: `seeds-${s.job.eval.slug}`,
       name: s.job.eval.displayName,
       place: seedPlace(s.rows, s.metrics, variant.id),
+      near: seedNear(s.rows, s.metrics, variant.id),
     })),
   ];
   const shownKeys = usedKeys.filter((d) => !shared.includes(d));
@@ -372,6 +373,7 @@ export default async function VariantPage({ params, searchParams }: Props) {
                 <HashLink hash={j.hash} className="text-sm font-medium text-sky-800 hover:underline">
                   {j.name}
                   {j.place && <span className="font-normal text-slate-500"> {j.place}</span>}
+                  {j.place && <WithinError near={j.near} plain />}
                 </HashLink>
               </Fragment>
             ))}
@@ -390,7 +392,7 @@ export default async function VariantPage({ params, searchParams }: Props) {
                 <EvalLink slug={b.job.eval.slug} className="text-sky-800 hover:underline">
                   {b.job.eval.displayName}
                 </EvalLink>
-                <TitlePlace place={jumps.find((j) => j.hash === `board-${b.job.eval.slug}`)?.place} />
+                <TitlePlace {...jumps.find((j) => j.hash === `board-${b.job.eval.slug}`)} />
               </>
             }
             sub={b.job.eval.summary}

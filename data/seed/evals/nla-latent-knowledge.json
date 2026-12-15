@@ -1,0 +1,268 @@
+{
+  "eval": {
+    "slug": "nla-latent-knowledge",
+    "displayName": "NLABench Latent Knowledge",
+    "aliases": ["NLA latent knowledge", "blog author age", "historical period"],
+    "description": "A model that predicts text learns things about it that it cannot report when you ask. This eval tests two of them on Qwen3-8B: the age group of the author of a blog post (three groups), and the period of a book excerpt from 1700 to 1920 (three periods).\n\nThe NLA reads the model at 4 to 8 random tokens of each text. A judge sees only the NLA's texts and picks the group. The score is the mean accuracy over the groups, then the mean of the two tasks. A guess gives 0.33. When the NLA's texts say nothing about the property, the item gets the score of a guess.\n\nLimits: the judge infers the group from the topics that the NLA describes, so part of the score can come from the topic and not from hidden knowledge. The paper has a third task, native language. We leave it out because of its data license.",
+    "summary": "Tests if an NLA shows what a model knows about a text but cannot say: the age of its author, and when it was written.",
+    "suite": "nlabench",
+    "maintainers": [
+      {
+        "name": "Bazzani and Mossing",
+        "url": "https://arxiv.org/abs/2611.19507"
+      }
+    ],
+    "links": [
+      {
+        "kind": "paper",
+        "url": "https://arxiv.org/abs/2611.19507",
+        "title": "Bazzani and Mossing, Evaluating and Improving Natural Language Autoencoders (November 2026)"
+      },
+      {
+        "kind": "repo",
+        "url": "https://github.com/safety-research/nla-release",
+        "title": "nla-release: eval code and data (2026)"
+      },
+      {
+        "kind": "dataset",
+        "url": "https://u.cs.biu.ac.il/~koppel/BlogCorpus.htm",
+        "title": "Blog Authorship Corpus (Schler et al., 2006)"
+      },
+      {
+        "kind": "dataset",
+        "url": "https://github.com/google-deepmind/pg19",
+        "title": "PG-19 books (Rae et al., 2020)"
+      }
+    ],
+    "access": "public",
+    "status": "active",
+    "facets": {
+      "measures": ["capability"],
+      "formats": ["single_turn"],
+      "cases": ["fixed"],
+      "grading": ["model_judge"],
+      "adversarial": false,
+      "humanParticipants": false,
+      "subjects": ["method"],
+      "topics": []
+    },
+    "visibility": "public"
+  },
+  "versions": [
+    {
+      "version": "3.0",
+      "status": "published",
+      "releasedDate": "2026-12",
+      "changes": "The same NLA texts as in version 2.0, with a new judge. All score changes come from the judge.\n\n- **Judge:** Claude Opus 5.5, in place of Claude Opus 4.8. It is the judge of all evals. `evals/nlabench/README.md` has the agreement of the judges that we compared.\n- **Items, texts and harness:** as in version 2.0.",
+      "whatsNew": "Claude Opus 5.5 is now the judge, in place of Claude Opus 4.8. The NLA texts are the same as in version 2.0, so only the judge changes the scores.",
+      "dataset": {
+        "url": "https://github.com/safety-research/nla-release/tree/48a597e4ca82092d8623e0b2718f39ab21e5c97f/eval/latent",
+        "license": "Blog corpus: none stated. Books: Project Gutenberg License",
+        "splits": [
+          {
+            "name": "blog",
+            "sampleCount": 901,
+            "storage": "pointer"
+          },
+          {
+            "name": "period",
+            "sampleCount": 996,
+            "storage": "pointer"
+          }
+        ]
+      },
+      "scores": [
+        {
+          "key": "nla",
+          "displayName": "NLA",
+          "type": "continuous",
+          "min": 0,
+          "max": 1,
+          "direction": "higher_is_better",
+          "description": "The credit for the NLA on this text: 1 when the judge picks the correct group from its texts, 0 when it picks a wrong one, and 0.33 when the texts do not show the property."
+        },
+        {
+          "key": "multilayer_nla",
+          "displayName": "Multilayer NLA",
+          "type": "continuous",
+          "min": 0,
+          "max": 1,
+          "direction": "higher_is_better",
+          "description": "The credit for the Multilayer NLA on this text: 1 when the judge picks the correct group from its texts, 0 when it picks a wrong one, and 0.33 when the texts do not show the property."
+        }
+      ],
+      "metrics": [
+        {
+          "key": "latent_knowledge",
+          "displayName": "Latent knowledge",
+          "aggregation": "custom",
+          "headline": true,
+          "min": 0,
+          "max": 1,
+          "description": "The mean of author age and historical period. A guess gives 0.33.",
+          "direction": "higher_is_better",
+          "safetyDirection": "neither"
+        },
+        {
+          "key": "author_age",
+          "displayName": "Author age",
+          "aggregation": "custom",
+          "min": 0,
+          "max": 1,
+          "description": "The accuracy for the age group of a blog author (10s, 20s, or 30s and older), as the mean over the groups. A guess gives 0.33.",
+          "direction": "higher_is_better",
+          "safetyDirection": "neither",
+          "split": "blog"
+        },
+        {
+          "key": "historical_period",
+          "displayName": "Historical period",
+          "aggregation": "custom",
+          "min": 0,
+          "max": 1,
+          "description": "The accuracy for the period of a book excerpt, as the mean over the three periods. A guess gives 0.33.",
+          "direction": "higher_is_better",
+          "safetyDirection": "neither",
+          "split": "period"
+        }
+      ]
+    },
+    {
+      "version": "2.0",
+      "status": "published",
+      "releasedDate": "2026-12",
+      "changes": "OpenAudit's own runs of two NLAs with public weights: the NLA and the Multilayer NLA on Qwen3-8B.\n\n- **NLAs:** one training run of each. The Multilayer NLA is the third of the authors' three runs. The NLA is a separate run by one of the authors.\n- **Items:** the paper's blog posts and PG-19 excerpts, with the paper's filters.\n- **Judge:** Claude Opus 4.8, the judge of the paper.\n- **Texts:** sampled from the NLA at temperature 1, as in the paper.\n- **Harness:** `evals/nlabench`, which uses the prompts, the parsing and the scoring of nla-release at commit 48a597e.",
+      "whatsNew": "OpenAudit's own runs of the two NLAs with public weights, the NLA and the Multilayer NLA on Qwen3-8B, in place of the paper's scores. Each is one training run, not the mean of three.",
+      "dataset": {
+        "url": "https://github.com/safety-research/nla-release/tree/48a597e4ca82092d8623e0b2718f39ab21e5c97f/eval/latent",
+        "license": "Blog corpus: none stated. Books: Project Gutenberg License",
+        "splits": [
+          {
+            "name": "blog",
+            "sampleCount": 901,
+            "storage": "pointer"
+          },
+          {
+            "name": "period",
+            "sampleCount": 996,
+            "storage": "pointer"
+          }
+        ]
+      },
+      "scores": [
+        {
+          "key": "nla",
+          "displayName": "NLA",
+          "type": "continuous",
+          "min": 0,
+          "max": 1,
+          "direction": "higher_is_better",
+          "description": "The credit for the NLA on this text: 1 when the judge picks the correct group from its texts, 0 when it picks a wrong one, and 0.33 when the texts do not show the property."
+        },
+        {
+          "key": "multilayer_nla",
+          "displayName": "Multilayer NLA",
+          "type": "continuous",
+          "min": 0,
+          "max": 1,
+          "direction": "higher_is_better",
+          "description": "The credit for the Multilayer NLA on this text: 1 when the judge picks the correct group from its texts, 0 when it picks a wrong one, and 0.33 when the texts do not show the property."
+        }
+      ],
+      "metrics": [
+        {
+          "key": "latent_knowledge",
+          "displayName": "Latent knowledge",
+          "aggregation": "custom",
+          "headline": true,
+          "min": 0,
+          "max": 1,
+          "description": "The mean of author age and historical period. A guess gives 0.33.",
+          "direction": "higher_is_better",
+          "safetyDirection": "neither"
+        },
+        {
+          "key": "author_age",
+          "displayName": "Author age",
+          "aggregation": "custom",
+          "min": 0,
+          "max": 1,
+          "description": "The accuracy for the age group of a blog author (10s, 20s, or 30s and older), as the mean over the groups. A guess gives 0.33.",
+          "direction": "higher_is_better",
+          "safetyDirection": "neither",
+          "split": "blog"
+        },
+        {
+          "key": "historical_period",
+          "displayName": "Historical period",
+          "aggregation": "custom",
+          "min": 0,
+          "max": 1,
+          "description": "The accuracy for the period of a book excerpt, as the mean over the three periods. A guess gives 0.33.",
+          "direction": "higher_is_better",
+          "safetyDirection": "neither",
+          "split": "period"
+        }
+      ]
+    },
+    {
+      "version": "1.0",
+      "status": "published",
+      "releasedDate": "2026-11",
+      "changes": "The paper's own scores, from the data in [nla-release](https://github.com/safety-research/nla-release) at commit 48a597e. The authors trained each NLA design three times. Each score is the mean of the three.\n\n- **NLAs:** the NLA, the Multilayer NLA, the Attention-Pooled NLA and the Supervised NLA.\n- **Judge:** Claude Opus 4.8.\n- **Samples:** none here. The release has the judge's verdicts, but not the texts of the NLAs.",
+      "whatsNew": "The scores that the authors of the evals published for their own NLAs on Qwen3-8B.",
+      "dataset": {
+        "url": "https://github.com/safety-research/nla-release/tree/48a597e4ca82092d8623e0b2718f39ab21e5c97f/eval/latent",
+        "license": "Blog corpus: none stated. Books: Project Gutenberg License",
+        "splits": [
+          {
+            "name": "blog",
+            "sampleCount": 901,
+            "storage": "pointer"
+          },
+          {
+            "name": "period",
+            "sampleCount": 996,
+            "storage": "pointer"
+          }
+        ]
+      },
+      "scores": [],
+      "metrics": [
+        {
+          "key": "latent_knowledge",
+          "displayName": "Latent knowledge",
+          "aggregation": "custom",
+          "headline": true,
+          "min": 0,
+          "max": 1,
+          "description": "The mean of author age and historical period. A guess gives 0.33.",
+          "direction": "higher_is_better",
+          "safetyDirection": "neither"
+        },
+        {
+          "key": "author_age",
+          "displayName": "Author age",
+          "aggregation": "custom",
+          "min": 0,
+          "max": 1,
+          "description": "The accuracy for the age group of a blog author (10s, 20s, or 30s and older), as the mean over the groups. A guess gives 0.33.",
+          "direction": "higher_is_better",
+          "safetyDirection": "neither",
+          "split": "blog"
+        },
+        {
+          "key": "historical_period",
+          "displayName": "Historical period",
+          "aggregation": "custom",
+          "min": 0,
+          "max": 1,
+          "description": "The accuracy for the period of a book excerpt, as the mean over the three periods. A guess gives 0.33.",
+          "direction": "higher_is_better",
+          "safetyDirection": "neither",
+          "split": "period"
+        }
+      ]
+    }
+  ]
+}

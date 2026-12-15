@@ -1,6 +1,7 @@
 import type { Message } from '@openaudit/spec';
+import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { fullInput } from './attempt-facts';
+import { fullInput, OtherMetadata, Rows, sampleRows } from './attempt-facts';
 
 const text = (role: Message['role'], t: string): Message => ({
   id: `${role}-${t}`,
@@ -22,4 +23,24 @@ describe('fullInput', () => {
     expect(fullInput(clipped, [text('user', 'Answer this: ' + whole)])).toBe(clipped);
     expect(fullInput(clipped, [])).toBe(clipped);
   });
+});
+
+it('OtherMetadata shows its entries with no click', () => {
+  const { container } = render(<OtherMetadata entries={[['topic', 'maps']]} />);
+  expect(screen.getByText('maps')).toBeTruthy();
+  expect(container.querySelector('details')).toBeNull();
+});
+
+it('sampleRows gives the judge, and the weights and layers of each NLA', () => {
+  const own = {
+    judge: { model: 'judge-1', name: 'Judge One' },
+    nlas: {
+      nla: { repo: 'someone/nla', url: 'https://example.com/nla', layers: '24' },
+      multilayer_nla: { repo: 'someone/multi', url: 'https://example.com/multi', layers: '8-35' },
+    },
+  };
+  render(<Rows rows={sampleRows(own, { nla: 'NLA', multilayer_nla: 'Multilayer NLA' }).filter(([, v]) => v)} />);
+  expect(screen.getByText('Judge').nextSibling?.textContent).toBe('Judge One');
+  expect(screen.getByText('NLA').nextSibling?.textContent).toBe('someone/nla · layer 24');
+  expect(screen.getByText('Multilayer NLA').nextSibling?.textContent).toBe('someone/multi · layers 8 to 35');
 });

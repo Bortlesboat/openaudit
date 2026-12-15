@@ -900,6 +900,10 @@ class MetricDef(SpecModel):
     """
     The number to show first. At most one per version.
     """
+    split: Annotated[str | None, Field(min_length=1)] = None
+    """
+    The split of the version's samples that a `custom` metric counts, when its key is not that split's name. The sample lists show that split for the metric.
+    """
     description: Annotated[str | None, Field(min_length=1)] = None
 
 

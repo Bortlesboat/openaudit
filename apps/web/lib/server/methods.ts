@@ -69,6 +69,7 @@ const ARTIFACT_POINT = {
     select: {
       metric: true,
       value: true,
+      stderr: true,
       evalVersionId: true,
       evalVersion: { select: { eval: { select: { slug: true } } } },
     },
@@ -84,13 +85,16 @@ function points(rows: PointRow[], hidden?: Set<string>): { artifacts: ArtifactPo
   const artifacts = rows.map(({ results, model, sites, params, files, credits, ...a }) => {
     if (model) subjects[a.subject] = model;
     const shown = hidden ? results.filter((r) => !hidden.has(r.evalVersionId)) : results;
+    const key = (r: (typeof shown)[number]) => valueKey(r.evalVersion.eval.slug, r.metric);
+    const errors = shown.flatMap((r) => (r.stderr == null ? [] : [[key(r), r.stderr] as const]));
     return {
       ...a,
       sites: sites as unknown as MethodSite[],
       params: params as unknown as ArtifactPoint['params'],
       files: files as unknown as MethodArtifactFile[],
       credits: credits as unknown as Credit[],
-      values: Object.fromEntries(shown.map((r) => [valueKey(r.evalVersion.eval.slug, r.metric), r.value])),
+      values: Object.fromEntries(shown.map((r) => [key(r), r.value])),
+      ...(errors.length > 0 && { errors: Object.fromEntries(errors) }),
     };
   });
   return { artifacts, subjects };

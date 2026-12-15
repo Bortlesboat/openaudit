@@ -5,7 +5,15 @@ import { FillHeight } from '@/components/fill-height';
 import { InfoPopover } from '@/components/info-popover';
 import Link from '@/components/link';
 import { Eyebrow } from '@/components/page';
-import { Fact, metadataOf, OtherMetadata, promptRows, Slots, type ModelOf } from '@/components/runs/attempt-facts';
+import {
+  Fact,
+  metadataOf,
+  OtherMetadata,
+  promptRows,
+  sampleRows,
+  Slots,
+  type ModelOf,
+} from '@/components/runs/attempt-facts';
 import { PassFilterProvider, PassTally } from '@/components/runs/pass-filter';
 import { PromptRows } from '@/components/runs/prompt-preview';
 import { SampleAttemptTable, type SampleAttemptRow } from '@/components/runs/sample-attempt-table';
@@ -17,6 +25,7 @@ import { detectorCalls, labelTally, shareCalls } from '@/lib/runs/detectors';
 import { expectedAnswer } from '@/lib/runs/expected-answer';
 import { columnValue, headlineOf, mainScore, scoreNumber } from '@/lib/runs/main-score';
 import { modelPasses } from '@/lib/runs/model-passes';
+import { nlaReadsOf, nlaSet } from '@/lib/runs/nla-reads';
 import { attemptRule, strictest, versionRule } from '@/lib/runs/terms';
 import { kindLabel } from '@/lib/sample-issues';
 import { evalDetectors, evalShareDetectors } from '@/lib/server/methods';
@@ -137,6 +146,10 @@ export async function SampleAttempts({
   const expectedInfo = shares.length
     ? 'The hidden tokens: the middle steps of the task that the model does not say. Each method must find them in the model’s activations.'
     : expected?.info;
+  const nla = nlaSet(nlaReadsOf(newest?.transcript));
+  const own = found.own
+    ? sampleRows(found.own, Object.fromEntries(version.scores.map((s) => [s.key, s.displayName]))).filter(([, v]) => v)
+    : [];
   const promptLabel = prompts.rows.length > 1 ? 'Prompts' : 'Prompt';
   // Methods evals grade the detectors, not the models.
   const graded = detectors.length ? new Map<string, boolean>() : modelPasses(rows);
@@ -223,6 +236,11 @@ export async function SampleAttempts({
               <Slots slots={judges} modelOf={judgeOf} names={judges.length > 1} />
             </Fact>
           )}
+          {own.map(([label, value]) => (
+            <Fact key={label} label={label}>
+              {value}
+            </Fact>
+          ))}
           {metadata.length > 0 && (
             <Fact label="Other" info={fromNewest}>
               <OtherMetadata entries={metadata} />
@@ -232,6 +250,7 @@ export async function SampleAttempts({
       </div>
       <PassFilterProvider>
         <div className="flex min-h-0 flex-col gap-2">
+          {nla && <p className="shrink-0 pl-1 text-sm/5 text-slate-800">{nla.test}</p>}
           <div className="flex shrink-0 items-center gap-x-3 pr-3 pl-1">
             <div className="flex min-w-0 flex-1 flex-col rounded-md bg-slate-100">
               {prompts.rows.length ? (
@@ -257,7 +276,7 @@ export async function SampleAttempts({
               {expected && (
                 <div className="flex flex-col gap-y-1 border-t border-slate-200 py-1.5 pr-2 pl-3 text-xs">
                   <span className={HEADING}>
-                    Expected / Target
+                    {nla?.target ?? 'Expected / Target'}
                     {metric && (
                       <>
                         {' ('}
@@ -265,7 +284,7 @@ export async function SampleAttempts({
                       </>
                     )}
                     <InfoPopover
-                      label="Expected / Target"
+                      label={nla?.target ?? 'Expected / Target'}
                       iconClassName="size-3"
                       triggerClassName="ml-1 align-[-2px]"
                       contentClassName="flex flex-col gap-y-2 text-xs font-normal tracking-normal normal-case"
@@ -290,6 +309,7 @@ export async function SampleAttempts({
           </div>
           <TermsNotice version={version} access={access} rule={rule} returnTo={samplePath(sample, run)} />
           {!access.cleared && <EvalAccessGate />}
+          {attempts.length > 0 && <p className={cn(HEADING, 'shrink-0 pt-2 pl-1')}>Results by Model</p>}
           <Section title="Attempts" titleClassName="sr-only" className="min-h-0 gap-0 overflow-hidden p-0 sm:p-0">
             {attempts.length ? (
               <div

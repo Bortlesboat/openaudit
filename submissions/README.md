@@ -14,6 +14,7 @@ A method evaluation harness (here, a harness) is our code that runs our evals on
 | `workspace-lenses`                              | [`evals/workspacebench`](../evals/workspacebench)           | [`evals/workspacebench/submission`](../evals/workspacebench/submission)           |
 | `probes`, `llm-monitors`, `logprob-classifiers` | [`evals/varied-deception`](../evals/varied-deception)       | [`evals/varied-deception/submission`](../evals/varied-deception/submission)       |
 | `sparse-autoencoders`                           | [`evals/sparse-autoencoders`](../evals/sparse-autoencoders) | [`evals/sparse-autoencoders/submission`](../evals/sparse-autoencoders/submission) |
+| `natural-language-autoencoders`                 | [`evals/nlabench`](../evals/nlabench)                       | [`evals/nlabench/submission`](../evals/nlabench/submission)                       |
 
 For a method with two harnesses, run one of them and send its `results.json`. We run the other one on our side.
 

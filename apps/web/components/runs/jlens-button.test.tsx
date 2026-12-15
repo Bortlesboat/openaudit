@@ -10,6 +10,7 @@ const full: JlensOption = { messages: [{ role: 'user', content: '<think>x</think
 const bare: JlensOption = { messages: [{ role: 'user', content: 'Hi' }], refusal: null };
 const QWEN = ['Qwen/Qwen3.6-27B'];
 const LLAMA = ['meta-llama/Llama-3.3-70B-Instruct'];
+const nla = { messages: [], refusal: 'No NLA in these tests.', notes: [] };
 const source = { evalName: 'E', sample: 's1', modelName: 'Model A', url: 'https://openaudit.com/runs/r/attempts/1' };
 
 // Part of Neuronpedia's `/api/global` reply.
@@ -81,7 +82,7 @@ type Props = ComponentProps<typeof JlensButton>;
 
 /** Renders the button and waits for the models. */
 async function show(props: Partial<Props>) {
-  render(<JlensButton names={QWEN} source={source} full={full} hasToolCalls={false} {...props} />);
+  render(<JlensButton names={QWEN} source={source} full={full} nla={nla} hasToolCalls={false} {...props} />);
   await act(async () => {
     await loadJlensModels();
   });
@@ -104,6 +105,12 @@ describe('JlensButton', () => {
     expect(shares[0]).toMatchObject({ modelId: 'qwen3.6-27b', chat: full.messages, numCompletionTokens: 0 });
     expect(shares[0].description).not.toMatch(/Warning/);
     expect(shares[0].description.endsWith(`${NO_TRAINING}  \n${CANARY}`)).toBe(true);
+  });
+
+  it('has an item for the NLA', async () => {
+    await show({});
+    expect(item('Open in NLA')).toBeTruthy();
+    expect(screen.getByText(nla.refusal)).toBeTruthy();
   });
 
   it('gets the models from Neuronpedia once for all buttons', async () => {
@@ -171,7 +178,7 @@ describe('JlensButton', () => {
 
   it('waits for the models before it opens', () => {
     fetchGlobal.mockReturnValueOnce(new Promise(() => {}));
-    render(<JlensButton names={QWEN} source={source} full={full} hasToolCalls={false} />);
+    render(<JlensButton names={QWEN} source={source} full={full} nla={nla} hasToolCalls={false} />);
     expect(item('Open in Jacobian Lens').getAttribute('aria-disabled')).toBe('true');
     expect(screen.getByText(/Getting the J-Lens models/)).toBeTruthy();
   });

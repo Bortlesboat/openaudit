@@ -2,25 +2,32 @@ import type { MethodCompare, MethodMatch } from '@openaudit/spec';
 import { describe, expect, it } from 'vitest';
 import {
   baseOf,
+  byMeanRank,
   bytesText,
   coreCount,
   download,
   formatParam,
   formatValue,
   groupValue,
+  hasNear,
   inGroup,
   interpolateAt,
   jobsFor,
   jobsIn,
   matchedBases,
   median,
+  medianOf,
   methodPathOf,
   metricMedians,
+  nearText,
   newestFirst,
   oneEach,
   oneOf,
   paramText,
   paramValuesIn,
+  plainScorecard,
+  rankAll,
+  rankTitle,
   scorecard,
   scorecardView,
   seedCharts,
@@ -35,6 +42,7 @@ import {
   variantSeedView,
   varyingKeys,
   wins,
+  withinError,
   type ArtifactPoint,
   type BoardVariant,
   type EvalView,
@@ -354,6 +362,170 @@ describe('seeds', () => {
     expect(view.seeds.map((s) => s.value)).toEqual(['', '']);
     const [chart] = seedCharts(view, variants, 'm-raw');
     expect([chart.current.points.map((p) => p.x), chart.seeds]).toEqual([[25, 35], []]);
+  });
+});
+
+describe('places within error', () => {
+  const rank = (...values: [string, number, number?][]) =>
+    [
+      ...rankAll(
+        values.map(([id, value, stderr]) => ({ id, value, stderr })),
+        'higher_is_better',
+      ),
+    ].map(([id, c]) => [id, c!.rank, c!.near]);
+
+  it('is within error up to the 95% interval of the difference', () => {
+    const at = (value: number, stderr?: number) => ({ value, stderr });
+    // 1.96 * hypot(0.03, 0.04) = 0.098
+    expect(withinError('higher_is_better', at(0.6, 0.03), at(0.5, 0.04))).toBe(false);
+    expect(withinError('higher_is_better', at(0.59, 0.03), at(0.5, 0.04))).toBe(true);
+    expect(withinError('lower_is_better', at(0.5, 0.04), at(0.59, 0.03))).toBe(true);
+    expect(withinError('nearer_zero_is_better', at(-0.1, 0.03), at(0.15, 0.04))).toBe(true);
+    expect(withinError('higher_is_better', at(0.501), at(0.5, 0.1))).toBe(false);
+  });
+  it('keeps the places, and lists the ones within error', () => {
+    expect(rank(['a', 0.9, 0.01], ['b', 0.89, 0.01], ['c', 0.5, 0.01])).toEqual([
+      ['a', 1, [2]],
+      ['b', 2, [1]],
+      ['c', 3, undefined],
+    ]);
+    // b is within error of both a and c, but a and c are not of each other.
+    expect(rank(['c', 0.86, 0.01], ['a', 0.9, 0.01], ['b', 0.88, 0.01])).toEqual([
+      ['c', 3, [2]],
+      ['a', 1, [2]],
+      ['b', 2, [1, 3]],
+    ]);
+  });
+  it('marks nothing with no standard errors', () => {
+    expect(rank(['a', 0.5], ['b', 0.501], ['c', 0.5])).toEqual([
+      ['a', 2, undefined],
+      ['b', 1, undefined],
+      ['c', 2, undefined],
+    ]);
+  });
+  it('says which places are near', () => {
+    expect(nearText([2])).toBe('Within error of 2nd place.');
+    expect(nearText([1, 3])).toBe('Within error of 1st and 3rd place.');
+    expect(nearText([1, 2, 2, 4])).toBe('Within error of 1st, 2nd and 4th place.');
+  });
+  it('keeps the error of a median only when it is one value', () => {
+    expect(medianOf([{ value: 1, stderr: 0.1 }])).toEqual({ value: 1, stderr: 0.1 });
+    expect(
+      medianOf([
+        { value: 1, stderr: 0.1 },
+        { value: 3, stderr: 0.1 },
+      ]),
+    ).toEqual({ value: 2 });
+    expect(medianOf([])).toBeNull();
+  });
+
+  const key = (e: string) => valueKey(e, 'score');
+  const noisy = (variantId: string, values: Record<string, number>, stderr?: number): ArtifactPoint => {
+    const a = sae(variantId, 0, values);
+    return {
+      ...a,
+      ...(stderr != null && { errors: Object.fromEntries(Object.keys(values).map((e) => [key(e), stderr])) }),
+    };
+  };
+  const suite = { slug: 'plain', displayName: 'Plain' };
+  const evals = ['one', 'two'].map((slug) => ({ ...evalView(slug, 'higher_is_better', []), suite }));
+  it('orders a suite by the real places, with or without error', () => {
+    const order = (stderr?: number) => {
+      const artifacts = [noisy('m-a', { one: 0.5, two: 0.5 }, stderr), noisy('m-b', { one: 0.51, two: 0.52 }, stderr)];
+      const { rows, shown } = plainScorecard({ variants, evals, artifacts });
+      return [byMeanRank(rows, shown).ranked.map((v) => v.id), hasNear(rows)];
+    };
+    expect(order(0.05)).toEqual([['m-b', 'm-a'], true]);
+    expect(order()).toEqual([['m-b', 'm-a'], false]);
+  });
+  it('carries the errors to the subject board and its medians', () => {
+    const method = { slug: 'nla', displayName: 'NLA' };
+    const board = variants.map((v) => ({ ...v, method }));
+    const artifacts = [
+      noisy('m-a', { one: 0.5 }, 0.05),
+      noisy('m-b', { one: 0.52 }, 0.05),
+      noisy('m-raw', { one: 0.6 }),
+    ];
+    const rows = subjectBoard({ variants: board, artifacts, key: key('one'), direction: 'higher_is_better' });
+    expect(hasNear(rows)).toBe(true);
+    expect(rows[0].cells.get('m-a')).toMatchObject({ value: 0.5, stderr: 0.05, rank: 2, near: [1] });
+    expect(
+      variantMedians(rows, board, 'higher_is_better').map((m) => [m.variant.id, m.stderr, m.rank, m.near]),
+    ).toEqual([
+      ['m-raw', undefined, null, undefined],
+      ['m-b', 0.05, 1, [2]],
+      ['m-a', 0.05, 2, [1]],
+    ]);
+  });
+  it('marks seed means by the spread over the seeds', () => {
+    const seed = (variantId: string, i: number, v: number): ArtifactPoint => ({
+      ...noisy(variantId, { one: v }),
+      params: { seed: i },
+    });
+    const places = (b: number[]) =>
+      seedMeans({
+        variants,
+        artifacts: [...[0.4, 0.5, 0.6].map((v, i) => seed('m-a', i, v)), ...b.map((v, i) => seed('m-b', i, v))],
+        evalSlug: 'one',
+        metrics: evals[0].metrics,
+      }).map((r) => [r.cells.get('score')!.rank, r.cells.get('score')!.near]);
+    expect(places([0.45, 0.55, 0.65])).toEqual([
+      [2, [1]],
+      [1, [2]],
+    ]);
+    expect(places([0.8, 0.81, 0.82])).toEqual([
+      [2, undefined],
+      [1, undefined],
+    ]);
+  });
+  it('says the rank and the error in the tooltip', () => {
+    expect(rankTitle({ value: 0.5, rank: 1, stderr: 0.0278 }, 2)).toBe('Rank 1 of 2 (± 0.03)');
+    expect(rankTitle({ value: 0.5, rank: 2 }, 2)).toBe('Rank 2 of 2');
+  });
+});
+
+describe('plainScorecard', () => {
+  const PLAIN = { slug: 'plain', displayName: 'Plain' };
+  const point = (variantId: string, subject: string, values: Record<string, number>, params = {}) =>
+    ({
+      id: `p${n++}`,
+      key: `p${n}`,
+      displayName: variantId,
+      variantId,
+      subject,
+      sites: [],
+      params,
+      sourceUrl: null,
+      values: Object.fromEntries(Object.entries(values).map(([k, v]) => [valueKey(k, 'score'), v])),
+    }) satisfies ArtifactPoint;
+  const evals = ['up', 'other'].map((slug) => ({ ...evalView(slug, 'higher_is_better', []), suite: PLAIN }));
+  const artifacts = [
+    point('m-a', 'org/one', { up: 0.2, other: 0.9 }),
+    point('m-a', 'org/one', { up: 0.4 }),
+    point('m-b', 'org/one', { up: 0.5 }),
+    point('m-raw', 'org/one', { up: 0.95 }),
+    point('m-a', 'org/two', { up: 0.7 }),
+    point('m-b', 'org/two', { up: 0.1 }, { seed: 1 }),
+  ];
+
+  it('has the median of each variant on one model, with ranks, and baselines apart', () => {
+    const board = plainScorecard({ variants, evals, artifacts });
+    expect([board.subjects, board.subject]).toEqual([['org/one', 'org/two'], 'org/one']);
+    const up = board.rows.find((r) => r.job.eval.slug === 'up')!;
+    expect(up.cells.get('m-a')!.value).toBeCloseTo(0.3);
+    expect([up.cells.get('m-a')!.rank, up.cells.get('m-b')!.rank, up.count]).toEqual([2, 1, 2]);
+    expect(up.baselines.map((b) => [b.variant.id, b.value])).toEqual([['m-raw', 0.95]]);
+    expect(board.rows.find((r) => r.job.eval.slug === 'other')!.cells.get('m-b')).toBeNull();
+  });
+  it('takes the chosen model, and leaves out seeded artifacts', () => {
+    const board = plainScorecard({ variants, evals, artifacts }, 'two');
+    expect([board.subject, board.shown.map((v) => v.id)]).toEqual(['org/two', ['m-a']]);
+  });
+  it('has no rows for a suite with a matched rule, or for no suite', () => {
+    const matched = evals.map((e) => ({ ...e, suite: SUITE }));
+    expect(plainScorecard({ variants, evals: matched, artifacts }).rows).toEqual([]);
+    const none = evals.map(({ suite: _, ...e }) => e);
+    expect(plainScorecard({ variants, evals: none, artifacts }).rows).toEqual([]);
   });
 });
 

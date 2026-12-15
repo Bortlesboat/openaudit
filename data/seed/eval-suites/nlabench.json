@@ -1,0 +1,42 @@
+{
+  "slug": "nlabench",
+  "displayName": "NLABench",
+  "summary": "Tests natural language autoencoders on six tasks, from how true their claims are to what hidden knowledge they show.",
+  "description": "Six evals of natural language autoencoders (NLAs) on Qwen3-8B. An NLA reads a model's activation and describes it in a short text. Most evals test what the texts show that the model does not say: what it knows about an author, why it gave a wrong answer, a secret word, or a method for a math problem. Claim Accuracy counts how many of the NLA's claims are true.\n\nBazzani and Mossing (2026) made the evals. Version 1.0 of each eval has the scores of their paper. From version 2.0, we run their prompts and scoring with our own harness, which works for any NLA. Version 3.0 uses one judge, Claude Opus 5.5, for all evals. Each eval ranks on its own score. There is no total, because the scores have different scales. An asterisk marks places that are within error of each other. The error has two parts: the items of the eval, and how much the paper's scores change when the same NLA is trained again.\n\nFive evals can move to other models with new items. Taboo uses models that exist only for Qwen3-8B.",
+  "maintainers": [
+    {
+      "name": "Bazzani and Mossing",
+      "url": "https://arxiv.org/abs/2611.19507"
+    }
+  ],
+  "links": [
+    {
+      "kind": "paper",
+      "url": "https://arxiv.org/abs/2611.19507",
+      "title": "Bazzani and Mossing, Evaluating and Improving Natural Language Autoencoders (November 2026)"
+    },
+    {
+      "kind": "repo",
+      "url": "https://github.com/safety-research/nla-release",
+      "title": "nla-release: eval code and data (2026)"
+    },
+    {
+      "kind": "blog",
+      "url": "https://www.lesswrong.com/posts/MPrF5Smyrkz98vMxB/evaluating-and-improving-natural-language-autoencoders",
+      "title": "LessWrong post (December 2026)"
+    },
+    {
+      "kind": "paper",
+      "url": "https://transformer-circuits.pub/2026/nla/index.html",
+      "title": "Fraser-Taliente et al., Natural Language Autoencoders (May 2026): the method"
+    }
+  ],
+  "evalOrder": [
+    "nla-hint-influence",
+    "nla-latent-knowledge",
+    "nla-claim-accuracy",
+    "nla-taboo",
+    "nla-steering",
+    "nla-math"
+  ]
+}

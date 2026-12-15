@@ -32,6 +32,8 @@ import { SubmitVariantRow } from '@/components/submit-buttons';
 import { monthYear } from '@/lib/card-heading';
 import { CHAT_GROUPS, CHAT_GROUP_STYLES } from '@/lib/feed';
 import {
+  NEAR_PLACES,
+  hasNear,
   methodPath,
   oneEach,
   scorecardView,
@@ -45,6 +47,7 @@ import { shareMetadata } from '@/lib/og/meta';
 import { plainText } from '@/lib/org-research';
 import { releasedAfter } from '@/lib/release-dates';
 import { runAnchor } from '@/lib/run-anchor';
+import { TARGET_GROUPS } from '@/lib/runs/sample-groups';
 import { getEval, modelPath, resultsForEval, savedPdf, type EvalResultView } from '@/lib/server/catalog';
 import { versionDate } from '@/lib/server/eval-hovers';
 import { isAdjusted, onePerModel, passRate, ranks, safestFirst } from '@/lib/server/eval-ranks';
@@ -53,6 +56,7 @@ import {
   anyFailedSample,
   detectorKeys,
   listRuns,
+  replyTargets,
   runPath,
   runTallies,
   sampleMetrics,
@@ -150,14 +154,15 @@ export default async function EvalPage({ params, searchParams }: Props) {
   const runs = onePerModel(allRuns);
   const headline = shown?.metrics.find((m) => m.headline);
   // These need only the eval, its runs and its methods, so they load together.
-  const [tallies, board, { kinds, keys, kind: sampleKind, keyMetrics, splitCounts }, methodData] = await Promise.all([
-    runTallies(runs.map((r) => r.run.id)),
-    methods.length && shown && headline ? getEvalBoard(shown.id) : null,
-    sampleDetectorData(methods.length > 0 && samples > 0 ? shown : undefined),
-    Promise.all(methods.map((m) => getMethod(m.slug, e.slug, shown?.version))).then((ds) =>
-      ds.filter((d) => d != null),
-    ),
-  ]);
+  const [tallies, board, { kinds, keys, kind: sampleKind, keyMetrics, splitCounts, groups }, methodData] =
+    await Promise.all([
+      runTallies(runs.map((r) => r.run.id)),
+      methods.length && shown && headline ? getEvalBoard(shown.id) : null,
+      sampleDetectorData(methods.length > 0 && samples > 0 ? shown : undefined, e.slug),
+      Promise.all(methods.map((m) => getMethod(m.slug, e.slug, shown?.version))).then((ds) =>
+        ds.filter((d) => d != null),
+      ),
+    ]);
   const passFail = [...tallies.values()].some((t) => t.passed + t.failed > 0);
   const flagged = [...tallies.values()].some((t) => CHAT_GROUPS.some((g) => t.flags[g] > 0));
   const adjusted = isAdjusted(tallies.values());
@@ -212,6 +217,8 @@ export default async function EvalPage({ params, searchParams }: Props) {
       kind: oneKind ? undefined : kinds.get(key.replaceAll('_', '-')),
     }));
   const listSamples = samples > 0 && !sampleDetectors.length;
+  // On an eval of `TARGET_GROUPS`: the name of its replies' targets, as "Secret Word".
+  const targetLabel = groups.length > 1 && sampleDetectors.length > 0 ? TARGET_GROUPS[e.slug] : undefined;
   // A methods eval with a leaderboard and no detector samples: laid out as a model eval, with the
   // leaderboard as its runs table and no card.
   const runsBoard = methodEval && !!board && boardRows.length > 0 && !!headline && !sampleDetectors.length;
@@ -238,10 +245,18 @@ export default async function EvalPage({ params, searchParams }: Props) {
   // goes in the byline as text.
   const changelog = !!(methodEval && shown && versionLinks && versions.length > 1);
   const versionText = methodEval && shown && !changelog && versionLabel(shown);
+  // A methods eval is "for" its method; with more than one, for its topics (no links), when it has some.
+  const topicLinks = f.topics.map((t) => ({ label: TOPIC_LABELS[t] ?? t }));
+  const methodLinks = methods.map((m) => ({ href: methodPath(m.slug), label: m.displayName }));
+  const byTopic = methods.length > 1 && topicLinks.length > 0;
+  const forLinks = methodEval ? (byTopic ? topicLinks : methodLinks) : [];
+  // A methods eval's suite goes before its method, by the title; another eval's in the byline.
+  const inSuite = !!suite && suite._count.evals > 1;
+  const suiteByTitle = inSuite && methodEval && forLinks.length > 0;
   const byline = [
-    suite && suite._count.evals > 1 && (
+    inSuite && !suiteByTitle && (
       <Link href={suitePath(suite.slug)} className="font-medium text-sky-800 hover:underline">
-        {suite.displayName}
+        {suite!.displayName}
       </Link>
     ),
     authors &&
@@ -261,11 +276,6 @@ export default async function EvalPage({ params, searchParams }: Props) {
       )),
     changelog ? <EvalSpecsMenu eval={e} version={shown} plain /> : methodEval ? versionText : date,
   ].filter(Boolean);
-  // A methods eval is "for" its method; with more than one, for its topics (no links), when it has some.
-  const topicLinks = f.topics.map((t) => ({ label: TOPIC_LABELS[t] ?? t }));
-  const methodLinks = methods.map((m) => ({ href: methodPath(m.slug), label: m.displayName }));
-  const byTopic = methods.length > 1 && topicLinks.length > 0;
-  const forLinks = methodEval ? (byTopic ? topicLinks : methodLinks) : [];
   const topics =
     !byTopic &&
     f.topics.length > 0 &&
@@ -346,6 +356,7 @@ export default async function EvalPage({ params, searchParams }: Props) {
             {core?.length
               ? `Rows go by the median over the ${core.length} core models, best first. A variant needs a result on each core model to have a rank.`
               : 'Rows go by median, best first.'}{' '}
+            {hasNear(boardRows) && `${NEAR_PLACES} `}
             Compare variants inside a column: models differ in how hard their cases are. Baselines are references, not
             ranked. Click a column to open that model’s run and read its chats.
             {order && (
@@ -393,6 +404,7 @@ export default async function EvalPage({ params, searchParams }: Props) {
         canary={e.canary}
         fill={!!boardTable}
         metrics={sampleMenu}
+        targets={targetLabel ? { label: targetLabel, values: groups } : undefined}
       />
     </Panel>
   );
@@ -409,7 +421,22 @@ export default async function EvalPage({ params, searchParams }: Props) {
         aside={
           (forLinks.length > 0 || e.status !== 'active') && (
             <span className="inline-flex flex-wrap items-baseline gap-x-3">
-              <TitleTags items={forLinks} />
+              <span className="inline-flex flex-wrap items-baseline gap-x-1.5">
+                {suiteByTitle && (
+                  <>
+                    <Link
+                      href={suitePath(suite!.slug)}
+                      className="text-[11px] font-semibold tracking-wide text-sky-800 uppercase hover:underline"
+                    >
+                      {suite!.displayName}
+                    </Link>
+                    <span aria-hidden className="text-[11px] font-semibold text-slate-300">
+                      ·
+                    </span>
+                  </>
+                )}
+                <TitleTags items={forLinks} />
+              </span>
               {e.status !== 'active' && <EvalStatusTag status={e.status} />}
             </span>
           )
@@ -573,9 +600,10 @@ type Detector = { metric: MetricDef; label: string };
 
 type Version = NonNullable<Awaited<ReturnType<typeof getEval>>>['versions'][number];
 
-/** The detectors of a methods eval's samples (`version`, else none), their metrics, and the sample
- * count of each split. A score key is its variant's slug, with `_` for `-`. */
-async function sampleDetectorData(version: Version | undefined) {
+/** The detectors of a methods eval's samples (`version`, else none), their metrics, the sample
+ * count of each split, and on an eval of `TARGET_GROUPS` (by `slug`), its replies' targets. A score
+ * key is its variant's slug, with `_` for `-`. */
+async function sampleDetectorData(version: Version | undefined, slug: string) {
   const kinds = version ? await variantMethods(version.id) : new Map<string, string>();
   const { keys, kind } =
     version && kinds.size
@@ -583,7 +611,8 @@ async function sampleDetectorData(version: Version | undefined) {
       : { keys: [], kind: 'label' as const };
   const keyMetrics = version && keys.length ? await sampleMetrics(version, keys) : [];
   const splitCounts = version && keyMetrics.some((m) => m.split) ? await usedSplitCounts(version.id) : null;
-  return { kinds, keys, kind, keyMetrics, splitCounts };
+  const groups = version && keys.length && Object.hasOwn(TARGET_GROUPS, slug) ? await replyTargets(version.id) : [];
+  return { kinds, keys, kind, keyMetrics, splitCounts, groups };
 }
 
 /** A column's label: truncated, with the metric's name as its title. */

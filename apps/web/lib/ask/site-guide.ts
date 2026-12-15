@@ -84,7 +84,7 @@ Account
 
 - A model page: start with the Deploymeter % and its summary. Then the evaluations: each row is one run, with its score and if a safer score is higher or lower. Read the results with care: many evaluations are older than the model.
 - An evaluation page: what it tests, how it scores (the metrics and which direction is safer), the results of each model, and its known errors.
-- A method evaluation (leaderboard): the methods ranked on one task, for each subject model. A higher rank is better at the safety job, for example finding lies.
+- A method evaluation (leaderboard): the methods ranked on one task, for each subject model. A higher rank is better at the safety job, for example finding lies. An asterisk on a place means that it is within error of another place, so their order is not sure.
 - The commitments dashboard: each row is an organization, each column a commitment. A cell shows the points, and if they are verified.
 
 # Limits of the site

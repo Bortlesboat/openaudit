@@ -1,8 +1,7 @@
 'use client';
 
-import { bySuite, childLabel, suiteHover, type SuiteInfo } from '@/components/catalog/eval-browser';
+import { bySuite, suiteHover, type SuiteInfo } from '@/components/catalog/eval-browser';
 import { BestWorst, Leaders } from '@/components/catalog/leaders';
-import { Branch } from '@/components/catalog/method-browser';
 import { AboutLink, EvalLink } from '@/components/eval-link';
 import Link from '@/components/link';
 import { MENU_HEAD, MENU_LIST, MenuBlurHead, MenuPageLink, MoreLink } from '@/components/nav/nav-menu';
@@ -32,6 +31,8 @@ export type MenuEval = {
   updated?: string | null;
 };
 
+/** The width of a menu's column of evals, in px. */
+export const EVALS_WIDTH = 360;
 /** The heads of a menu's columns, a little left of their rows. As tall as a `MenuPageLink`, so a
  * title lines up with one. */
 export const COLUMN_HEAD = cn(MENU_HEAD, 'top-3 h-6 pr-4 pl-4');
@@ -114,8 +115,8 @@ export function MenuEvals({
 }
 
 /** The rows of a podium column (`li`s), in the order of `evals`, as on the Methods page. Each eval and
- * suite shows the method (or topic) that it compares above its name. A suite's evals are a tree under
- * it. */
+ * suite shows the method (or topic) that it compares above its name. A suite is one row, without its
+ * evals: its page lists them. */
 function ComparedEvals({ evals, onPick }: { evals: MenuEval[]; onPick?: () => void }) {
   return bySuite(evals).map((item) =>
     'row' in item ? (
@@ -148,7 +149,7 @@ export function byCompared(evals: MenuEval[]) {
 /** The method (a link) or topic that a row compares, above the row's name. */
 function ComparedEyebrow({ compares: c, onPick }: { compares: Compared | null; onPick?: () => void }) {
   if (!c) return null;
-  const text = 'w-fit max-w-full truncate text-[9px] leading-3 font-semibold tracking-wide text-slate-300 uppercase';
+  const text = 'w-fit max-w-full truncate text-[9px] leading-3 font-semibold tracking-wide text-slate-400 uppercase';
   return c.href ? (
     <Link href={c.href} onClick={onPick} className={cn(text, 'relative z-10 hover:text-sky-800 hover:underline')}>
       {c.label}
@@ -162,9 +163,9 @@ const NAME =
   'relative z-10 min-w-0 truncate text-[13px] leading-5 font-semibold text-slate-800 group-hover:text-sky-800 group-hover:underline';
 const MEDALS = 'gap-y-1.5 pl-2 [&_a]:font-medium [&_a]:text-slate-600';
 
-/** A suite: a row that opens it, with what it compares above its name, its creator at the right,
- * and the 3 with the most first places on its evals. Then its evals as branches of a tree. Only
- * the name shows the suite's hover card. */
+/** A suite: a row that opens it, with what it compares above its name, its count of evals after
+ * it, its creator at the right, and the 3 with the most first places on its evals. Only the name
+ * shows the suite's hover card. */
 function SuiteEvals({
   suite,
   evals,
@@ -180,7 +181,7 @@ function SuiteEvals({
   const top = mostFirsts(evals).map((r) => ({ ...r, score: '', bar: null }));
   return (
     <li className={cn('relative', COLUMN_RULE)}>
-      <div className="group relative flex flex-col gap-y-2 pt-3.5 pr-6 pb-2 pl-6 transition-colors hover:bg-sky-50">
+      <div className="group relative flex flex-col gap-y-2 py-3.5 pr-6 pl-6 transition-colors hover:bg-sky-50">
         <Link href={href} onClick={onPick} aria-hidden tabIndex={-1} className="absolute inset-0" />
         <span className="flex min-w-0 flex-col">
           <ComparedEyebrow compares={compares} onPick={onPick} />
@@ -188,6 +189,9 @@ function SuiteEvals({
             <AboutLink href={href} info={suiteHover(suite)} onClick={onPick} className={NAME}>
               {suite.label}
             </AboutLink>
+            <span className="shrink-0 text-[10px] leading-5 font-bold tracking-wide text-slate-400 uppercase">
+              {evals.length} {evals.length === 1 ? 'Eval' : 'Evals'}
+            </span>
             {suite.creator && (
               <span className="ml-1 min-w-0 flex-1 truncate text-right text-[11px] text-slate-400">
                 {suite.creator}
@@ -195,56 +199,40 @@ function SuiteEvals({
             )}
           </span>
         </span>
-        {top.length > 0 && (
-          <div className="relative">
-            {/* The tree line, from the name down to the evals' branches. */}
-            <span aria-hidden className="pointer-events-none absolute -top-2 -bottom-2 left-1.5 w-px bg-slate-300" />
-            <Leaders leaders={top} medals onPick={onPick} className={cn(MEDALS, 'pl-5')} />
-          </div>
-        )}
+        {top.length > 0 && <Leaders leaders={top} medals onPick={onPick} className={MEDALS} />}
       </div>
-      <ul aria-label={`${suite.label} evaluations`}>
-        {evals.map((e) => (
-          <PodiumEval key={e.href} eval={e} onPick={onPick} inSuite />
-        ))}
-      </ul>
     </li>
   );
 }
 
 /** An eval as on the Methods page, with no summary, date or topic, in a row that opens it: what it
  * compares, its name, its creator at the far right (it truncates), and its best 3. Only the name
- * shows the eval's hover card. `inSuite`: a branch of its suite's tree, with only its name and
- * best 3. */
+ * shows the eval's hover card. */
 function PodiumEval({
   eval: e,
   onPick,
   compares = null,
-  inSuite = false,
 }: {
   eval: MenuEval;
   onPick?: () => void;
   compares?: Compared | null;
-  inSuite?: boolean;
 }) {
   const top = e.top ?? e.best;
   return (
     <li
       className={cn(
-        'group/variant group relative flex flex-col gap-y-2 pr-6 transition-colors hover:bg-sky-50',
-        // A branch meets its row at the middle of the name's line: the row's top padding, plus 10px.
-        inSuite ? 'pt-1.5 pb-2 pl-11' : cn('py-3.5 pl-6', COLUMN_RULE),
+        'group/variant group relative flex flex-col gap-y-2 py-3.5 pr-6 pl-6 transition-colors hover:bg-sky-50',
+        COLUMN_RULE,
       )}
     >
-      {inSuite && <Branch className="left-[30px] [--branch:16px]" />}
       <Link href={e.href} onClick={onPick} aria-hidden tabIndex={-1} className="absolute inset-0" />
       <span className="flex min-w-0 flex-col">
-        {!inSuite && <ComparedEyebrow compares={compares} onPick={onPick} />}
+        <ComparedEyebrow compares={compares} onPick={onPick} />
         <span className="flex min-w-0 items-baseline gap-x-2">
           <EvalLink slug={e.slug} href={e.href} onClick={onPick} className={NAME}>
-            {inSuite ? childLabel(e) : e.label}
+            {e.label}
           </EvalLink>
-          {!inSuite && e.creator && (
+          {e.creator && (
             <span className="ml-1 min-w-0 flex-1 truncate text-right text-[11px] text-slate-400">{e.creator}</span>
           )}
         </span>

@@ -23,6 +23,8 @@ import {
   OtherMetadata,
   promptRows,
   roleSlots,
+  Rows,
+  sampleRows,
   type ModelOf,
   type Prompts,
 } from '@/components/runs/attempt-facts';
@@ -32,6 +34,7 @@ import { JlensButton } from '@/components/runs/jlens-button';
 import { LensReadoutView } from '@/components/runs/lens-readout';
 import { AttemptLogLinks } from '@/components/runs/log-link';
 import { MessageActions } from '@/components/runs/message-actions';
+import { NlaReadsView, NlaTest } from '@/components/runs/nla-reads';
 import { PassMark, targetText } from '@/components/runs/parts';
 import { ProbeSwapView } from '@/components/runs/probe-swap';
 import { PromptRows } from '@/components/runs/prompt-preview';
@@ -43,6 +46,7 @@ import { SnippetReason } from '@/components/snippet-summary';
 import { NEXT_PUBLIC_URL } from '@/lib/env';
 import { parseId, toUrlId } from '@/lib/ids';
 import { jlensBlock, jlensProps } from '@/lib/jlens';
+import { nlaProps } from '@/lib/nla';
 import type { SnippetSeverity } from '@/lib/openaudit-card';
 import { attemptScoreDef, labelAnswer, onScale, rubricVotes, shownScoreNames } from '@/lib/runs/attempt-scores';
 import type { AttemptRole } from '@/lib/runs/attempt-settings';
@@ -52,13 +56,14 @@ import { lensReadoutOf } from '@/lib/runs/lens-readout';
 import { groupDirections, sampleBar } from '@/lib/runs/main-score';
 import { messageAnchor, messageText, type ThreadSide } from '@/lib/runs/message-link';
 import { byHeadlineThenName } from '@/lib/runs/metric-order';
+import { NLA_PASS_OVER, nlaPassed, nlaReadsOf, nlaSet } from '@/lib/runs/nla-reads';
 import { scoreMark } from '@/lib/runs/pass-rule';
 import { probeSwapOf } from '@/lib/runs/probe-swap';
 import { withReply } from '@/lib/runs/reply';
 import { writtenMessages } from '@/lib/runs/role-prompts';
 import { slotLabel } from '@/lib/runs/routes';
 import { attemptRule } from '@/lib/runs/terms';
-import { wsbReadoutOf, type WsbReadout, type WsbSettings } from '@/lib/runs/wsb-readout';
+import { wsbReadoutOf, type WsbReadout } from '@/lib/runs/wsb-readout';
 import { sampleLabel, sampleRef } from '@/lib/sample-label';
 import { modelPath } from '@/lib/server/catalog';
 import { attemptPath, getAttempt, getRun, runPath } from '@/lib/server/runs';
@@ -129,6 +134,7 @@ export function AttemptView({
   const lens = shown ? lensReadoutOf(found.transcript) : null;
   const swap = shown ? probeSwapOf(found.transcript) : null;
   const wsb = shown ? wsbReadoutOf(found.transcript) : null;
+  const nla = shown ? nlaReadsOf(found.transcript) : null;
   const tokens =
     lens && Object.fromEntries(Object.entries(lens.readout.lenses).map(([k, r]) => [k, Object.keys(r.ranks).length]));
   const marks = resultMarks(found);
@@ -301,6 +307,7 @@ export function AttemptView({
             </ol>
           </Section>
         )}
+        {nla && <NlaTest reads={nla} />}
         <div className="flex flex-col gap-1">
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
             <p className="text-[10px] font-medium tracking-wide text-slate-400 uppercase">
@@ -330,7 +337,8 @@ export function AttemptView({
               <ThreadSwitch>
                 <LinkedMessage />
                 <ThreadPanel side="target">
-                  <div className="flex flex-col gap-3 p-3">
+                  {/* The NLA texts are below: a long prompt scrolls in its own box. */}
+                  <div className={cn('flex flex-col gap-3 p-3', nla && 'max-h-96 overflow-y-auto')}>
                     {messages ? (
                       <>
                         <Messages
@@ -341,6 +349,9 @@ export function AttemptView({
                           link={{ side: 'target', path: attemptPath(run, a.ordinal) }}
                           notes={transcriptNotes(found, messages)}
                         />
+                        {nla && !messages.some((m) => m.role === 'assistant') && nlaSet(nla)?.noReply && (
+                          <p className="text-xs text-slate-500">{nlaSet(nla)!.noReply}</p>
+                        )}
                         {flagId && <FlaggedScroll id={flagId} />}
                       </>
                     ) : (
@@ -395,6 +406,13 @@ export function AttemptView({
             swap={swap.swap}
             facts={swap.facts}
             names={Object.fromEntries(version.scores.map((s) => [s.key, s.displayName]))}
+          />
+        )}
+        {nla && (
+          <NlaReadsView
+            reads={nla}
+            names={Object.fromEntries(version.scores.map((s) => [s.key, s.displayName]))}
+            judge={a.settings?.sample?.judge?.name}
           />
         )}
         {wsb && (
@@ -508,10 +526,15 @@ export function AttemptJlens({ found, compact }: { found: LoadedAttempt; compact
   const { run, eval: e, version, model, attempt: a } = found;
   const { thread } = mainThreads(found.transcript);
   const blocked = jlensBlock(version, a);
+  const messages = thread ? withReply(thread.messages, a.output) : [];
   // A blocked sample sends no messages to the client.
   const props = blocked
-    ? { hasToolCalls: false, full: { messages: [], refusal: blocked } }
-    : jlensProps(thread ? withReply(thread.messages, a.output) : []);
+    ? {
+        hasToolCalls: false,
+        full: { messages: [], refusal: blocked },
+        nla: { messages: [], refusal: blocked, notes: [] },
+      }
+    : { ...jlensProps(messages), nla: nlaProps(messages) };
   return (
     <JlensButton
       {...props}
@@ -549,6 +572,7 @@ function Scores({
   wsb?: Pick<WsbReadout, 'regex'>;
 }) {
   const { run, version, attempt: a } = found;
+  const nlaScores = !!a.settings?.sample?.nlas;
   const slots = (version.runner?.models ?? []).filter((m) => m.scoring);
   type Row = { value?: ScoreValue; judges: Map<string, ScoreValue> };
   const rows = new Map<string, Row>();
@@ -602,7 +626,10 @@ function Scores({
         </Fact>
       )}
       {target && (
-        <Fact label="Target" className={cn(!prompted && 'border-t-0')}>
+        <Fact
+          label={nlaSet(nlaReadsOf(found.transcript))?.target ?? 'Target'}
+          className={cn(!prompted && 'border-t-0')}
+        >
           {votes ? (
             <ol className="flex flex-col gap-0.5" title="The judges' majority vote on each item">
               {votes.map((v, i) => (
@@ -706,6 +733,11 @@ function Scores({
                           <PassMark attempt={{ status: 'success', passed }} label />
                         </span>
                       )}
+                      {nlaScores && def?.type === 'continuous' && passed !== undefined && (
+                        <span className="block font-sans text-[9px] font-normal text-slate-400">
+                          Pass Over {NLA_PASS_OVER}
+                        </span>
+                      )}
                       {score && passed === undefined && safeShare(score) !== undefined && (
                         <SafetyBar result={score} className="mx-auto mt-0.5 h-1.5 w-10" />
                       )}
@@ -752,7 +784,7 @@ function Scores({
       {(run.log || metadata.length > 0 || run.provenance?.note) && (
         <Fact label="Other">
           {run.provenance?.note && (
-            <Closed label="Caveat" className="mb-1">
+            <Closed label="Run Notes" className="mb-1">
               <p className="mt-1 mb-1 pl-2 whitespace-pre-line">{run.provenance.note}</p>
             </Closed>
           )}
@@ -765,11 +797,6 @@ function Scores({
     </>
   );
 }
-
-const WSB_METRICS: Record<string, string> = {
-  pass_rate: 'Pass rate',
-  pair_rate: 'Pair rate: a pair passes when the lens passes the scenario and its clean twin',
-};
 
 const GENERATION: Record<string, string> = {
   reasoning: 'Reasoning',
@@ -810,7 +837,7 @@ function SettingsFact({
           {r.model}
         </span>,
       ]),
-    ...(kept?.sample ? wsbRows(kept.sample, regex, names) : []),
+    ...(kept?.sample ? sampleRows(kept.sample, names, regex) : []),
     ...Object.entries(GENERATION).map(([key, label]): [string, ReactNode] => {
       const v = (generation as Record<string, unknown>)[key];
       return [label, v == null || v === '' ? null : valueText(v)];
@@ -823,63 +850,9 @@ function SettingsFact({
       label="Settings"
       info={`The run's settings. Judges score the reply. Other roles run the test, for example as a user or a partner. They are not tested. The tested model is ${found.model.displayName}.`}
     >
-      <span className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1">
-        {shown.map(([label, value], i) => (
-          <Fragment key={i}>
-            <span className="text-slate-500">{label}</span>
-            <span className="min-w-0">{value}</span>
-          </Fragment>
-        ))}
-      </span>
+      <Rows rows={shown} />
     </Fact>
   );
-}
-
-/** A WorkspaceBench family's judge, summarizer and metric, and who made each lens's readouts.
- * `regex`: the family has no judge. `names`: the lens names, by score key. */
-function wsbRows(s: WsbSettings, regex: boolean | undefined, names: Record<string, string>): [string, ReactNode][] {
-  const by = new Map<string, { url?: string; lenses: string[] }>();
-  for (const [key, r] of Object.entries(s.readouts ?? {})) {
-    const group = by.get(r.by) ?? { url: r.url, lenses: [] };
-    group.lenses.push(names[key] ?? key);
-    by.set(r.by, group);
-  }
-  return [
-    [
-      'Judge',
-      regex ? (
-        <span className="text-slate-500">None: a regex scores the summarizer's notes</span>
-      ) : (
-        s.judge && (
-          <span title={s.judge.model}>
-            {s.judge.name}
-            {s.route && <span className="text-slate-500"> · {s.route}</span>}
-          </span>
-        )
-      ),
-    ],
-    ['Summarizer', s.summarizer && <span title={s.summarizer.model}>{s.summarizer.name}</span>],
-    ['Metric', s.metric && (WSB_METRICS[s.metric] ?? s.metric)],
-    [
-      'Readouts',
-      by.size > 0 && (
-        <span className="flex flex-col">
-          {[...by].map(([who, { url, lenses }]) => (
-            <span key={who}>
-              <span className="text-slate-500">{lenses.join(', ')}:</span>{' '}
-              {url ? (
-                <a href={url} target="_blank" rel="noopener noreferrer" className="text-sky-800 hover:underline">
-                  {who}
-                </a>
-              ) : (
-                who
-              )}
-            </span>
-          ))}
-        </span>
-      ),
-    ],
-  ];
 }
 
 type ScoreValue = EvalAttempt['scores'][string];
@@ -907,6 +880,8 @@ const isMarkValue = (v: unknown) => typeof v === 'boolean' || v === 0 || v === 1
 function resultMarks(found: LoadedAttempt) {
   const { eval: e, version, attempt: a } = found;
   const names = shownScoreNames(version.scores, Object.keys(a.scores)).filter((n) => !n.includes('@'));
+  // An NLA score (the sample names its NLAs) passes as the samples table marks it.
+  const nla = !!a.settings?.sample?.nlas;
   const calls = e.facets.subjects.includes('method')
     ? detectorCalls(a.scores, detectorsOf(version.scores, [a]), typeof a.target === 'string' ? a.target : null)
     : {};
@@ -915,6 +890,7 @@ function resultMarks(found: LoadedAttempt) {
       const v = a.scores[name]?.value;
       const def = attemptScoreDef(version.scores, name);
       if (def?.pass?.byTarget && a.target == null) return [name, a.passed ?? null];
+      if (nla && typeof v === 'number') return [name, nlaPassed(v)];
       return [name, calls[name]?.right ?? scoreMark(v, def, a.target, a.metrics)];
     }),
   );

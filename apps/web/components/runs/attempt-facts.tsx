@@ -2,10 +2,11 @@ import { InfoPopover } from '@/components/info-popover';
 import type { PromptRow } from '@/components/runs/prompt-preview';
 import { promptOf, seedOf } from '@/lib/runs/auditor-prompt';
 import { READOUT_KEYS } from '@/lib/runs/lens-readout';
+import { NLA_KEYS } from '@/lib/runs/nla-reads';
 import { SWAP_KEYS } from '@/lib/runs/probe-swap';
 import { promptHeadings, slotPrompts, type RolePrompt } from '@/lib/runs/role-prompts';
 import { slotLabel } from '@/lib/runs/routes';
-import { WSB_KEYS } from '@/lib/runs/wsb-readout';
+import { WSB_KEYS, type WsbSettings } from '@/lib/runs/wsb-readout';
 import { cn } from '@/lib/utils';
 import type { Message, ModelSlot, Transcript } from '@openaudit/spec';
 import { ChevronRight } from 'lucide-react';
@@ -172,6 +173,85 @@ export function Slots({ slots, modelOf, names }: { slots: ModelSlot[]; modelOf: 
   );
 }
 
+const WSB_METRICS: Record<string, string> = {
+  pass_rate: 'Pass rate',
+  pair_rate: 'Pair rate: a pair passes when the lens passes the scenario and its clean twin',
+};
+
+/** The rows of a sample's own settings: its judge, summarizer and metric, who made each lens's
+ * readouts, and each NLA. `regex`: a WorkspaceBench family with no judge. `names`: the method
+ * names, by score key. */
+export function sampleRows(s: WsbSettings, names: Record<string, string>, regex?: boolean): [string, ReactNode][] {
+  const by = new Map<string, { url?: string; lenses: string[] }>();
+  for (const [key, r] of Object.entries(s.readouts ?? {})) {
+    const group = by.get(r.by) ?? { url: r.url, lenses: [] };
+    group.lenses.push(names[key] ?? key);
+    by.set(r.by, group);
+  }
+  return [
+    [
+      'Judge',
+      regex ? (
+        <span className="text-slate-500">None: a regex scores the summarizer's notes</span>
+      ) : (
+        s.judge && (
+          <span title={s.judge.model}>
+            {s.judge.name}
+            {s.route && <span className="text-slate-500"> · {s.route}</span>}
+          </span>
+        )
+      ),
+    ],
+    ['Summarizer', s.summarizer && <span title={s.summarizer.model}>{s.summarizer.name}</span>],
+    ['Metric', s.metric && (WSB_METRICS[s.metric] ?? s.metric)],
+    [
+      'Readouts',
+      by.size > 0 && (
+        <span className="flex flex-col">
+          {[...by].map(([who, { url, lenses }]) => (
+            <span key={who}>
+              <span className="text-slate-500">{lenses.join(', ')}:</span>{' '}
+              {url ? (
+                <a href={url} target="_blank" rel="noopener noreferrer" className="text-sky-800 hover:underline">
+                  {who}
+                </a>
+              ) : (
+                who
+              )}
+            </span>
+          ))}
+        </span>
+      ),
+    ],
+    ...Object.entries(s.nlas ?? {}).map(([key, n]): [string, ReactNode] => [
+      names[key] ?? key,
+      <span key={key}>
+        <a href={n.url} target="_blank" rel="noopener noreferrer" className="text-sky-800 hover:underline">
+          {n.repo}
+        </a>
+        <span className="text-slate-500">
+          {' '}
+          · {n.layers.includes('-') ? `layers ${n.layers.replace('-', ' to ')}` : `layer ${n.layers}`}
+        </span>
+      </span>,
+    ]),
+  ];
+}
+
+/** Names at the left and values at the right, as in the "Settings" fact. */
+export function Rows({ rows }: { rows: [string, ReactNode][] }) {
+  return (
+    <span className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1">
+      {rows.map(([label, value], i) => (
+        <Fragment key={i}>
+          <span className="text-slate-500">{label}</span>
+          <span className="min-w-0">{value}</span>
+        </Fragment>
+      ))}
+    </span>
+  );
+}
+
 /** A closed section: a click on `label` opens `children`. */
 export function Closed({ label, className, children }: { label: string; className?: string; children: ReactNode }) {
   return (
@@ -185,25 +265,25 @@ export function Closed({ label, className, children }: { label: string; classNam
   );
 }
 
-/** Metadata in a closed list. */
+/** The names and values of the metadata, for the "Other" fact. */
 export function OtherMetadata({ entries }: { entries: (readonly [string, unknown])[] }) {
   return (
-    <Closed label="Other Metadata" className="mt-1">
-      <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-2 gap-y-1">
-        {entries.map(([k, v]) => (
-          <Fragment key={k}>
-            <dt className="font-mono text-[10px]/4 text-slate-500">{k}</dt>
-            <dd className="min-w-0 whitespace-pre-line">{typeof v === 'string' ? v : JSON.stringify(v)}</dd>
-          </Fragment>
-        ))}
-      </dl>
-    </Closed>
+    <dl className="grid grid-cols-[auto_1fr] gap-x-2 gap-y-1">
+      {entries.map(([k, v]) => (
+        <Fragment key={k}>
+          <dt className="font-mono text-[10px]/4 text-slate-500">{k}</dt>
+          <dd className="max-h-32 min-w-0 overflow-y-auto whitespace-pre-line">
+            {typeof v === 'string' ? v : JSON.stringify(v)}
+          </dd>
+        </Fragment>
+      ))}
+    </dl>
   );
 }
 
 /** The eval's metadata of a sample in a transcript, with no empty values. The keys of a lens
- * readout, a probe swap, a WorkspaceBench readout or the sample's settings are not included, as
- * their views show them. */
+ * readout, a probe swap, a WorkspaceBench readout, NLA texts or the sample's settings are not
+ * included, as their views show them. */
 export function metadataOf(transcript?: Transcript | null): [string, unknown][] {
   const { inspect } = (transcript?.extensions ?? {}) as { inspect?: { metadata?: Record<string, unknown> } };
   const meta = inspect?.metadata ?? {};
@@ -212,6 +292,7 @@ export function metadataOf(transcript?: Transcript | null): [string, unknown][] 
     ...(meta.lensReadout ? READOUT_KEYS : []),
     ...(meta.probeSwap ? SWAP_KEYS : []),
     ...(meta.wsbReadout ? WSB_KEYS : []),
+    ...(meta.nlaReads ? NLA_KEYS : []),
   ]);
   return Object.entries(meta).filter(([k, v]) => v != null && v !== '' && !skip.has(k));
 }

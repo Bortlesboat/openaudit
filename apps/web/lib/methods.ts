@@ -81,6 +81,8 @@ export type ArtifactPoint = {
   /** Who fitted or trained the file, when not the variant's authors. */
   credits?: Credit[];
   values: Record<string, number>;
+  /** The standard error of each value that has one, by the keys of `values`. */
+  errors?: Record<string, number>;
 };
 
 /** A file to download: our R2 copy when we have one, else the file at its source. */
@@ -237,6 +239,27 @@ export function jobsFor(evals: EvalView[]): Job[] {
 export const better = (direction: Direction, a: number, b: number) =>
   direction === 'lower_is_better' ? a < b : direction === 'nearer_zero_is_better' ? Math.abs(a) < Math.abs(b) : a > b;
 
+/** A value, with its standard error when we have one. */
+export type Measured = { value: number; stderr?: number };
+
+/** True when the gap between two values is inside the 95% interval of their difference, so that their
+ * order is not sure. False when one has no standard error: then we do not know. */
+export function withinError(direction: Direction, a: Measured, b: Measured): boolean {
+  if (a.stderr == null || b.stderr == null) return false;
+  const of = (v: number) => (direction === 'nearer_zero_is_better' ? Math.abs(v) : v);
+  return Math.abs(of(a.value) - of(b.value)) <= 1.96 * Math.hypot(a.stderr, b.stderr);
+}
+
+/** The value of artifact `a` for `key`, with its standard error. None: an empty list. */
+const measured = (a: ArtifactPoint, key: string): Measured[] =>
+  a.values[key] == null ? [] : [{ value: a.values[key], ...(a.errors?.[key] != null && { stderr: a.errors[key] }) }];
+
+/** The median. It has a standard error only when it is one value with one. */
+export function medianOf(xs: Measured[]): Measured | null {
+  const value = median(xs.map((x) => x.value));
+  return value == null ? null : xs.length === 1 ? xs[0] : { value };
+}
+
 export type Point = { x: number; y: number; artifact: ArtifactPoint };
 
 /** A variant's points (matched metric, value), by the matched metric. */
@@ -265,20 +288,31 @@ export function interpolateAt(points: { x: number; y: number }[], x: number): nu
   return null;
 }
 
-/** Ranks (1 is best) for the values that are present. */
-export function rankAll<K>(values: { id: K; value: number | null }[], direction: Direction): Map<K, Cell> {
-  const present = values.filter((v): v is { id: K; value: number } => v.value != null);
-  return new Map(
-    values.map((v) => [
-      v.id,
-      v.value == null
-        ? null
-        : { value: v.value, rank: 1 + present.filter((o) => better(direction, o.value, v.value!)).length },
-    ]),
-  );
+/** Ranks (1 is best) for the values that are present, each with the places that it is within error
+ * of (`near`). */
+export function rankAll<K>(
+  values: { id: K; value: number | null; stderr?: number }[],
+  direction: Direction,
+): Map<K, Cell> {
+  const present = values
+    .filter((v): v is { id: K } & Measured => v.value != null)
+    .map((v) => ({
+      ...v,
+      rank: 1 + values.filter((o) => o.value != null && better(direction, o.value, v.value)).length,
+    }));
+  const cells = new Map<K, Cell>(values.map((v) => [v.id, null]));
+  for (const { id, value, stderr, rank } of present) {
+    const near = present
+      .filter((o) => o.id !== id && withinError(direction, o, { value, stderr }))
+      .map((o) => o.rank)
+      .sort((a, b) => a - b);
+    cells.set(id, { value, rank, ...(stderr != null && { stderr }), ...(near.length > 0 && { near }) });
+  }
+  return cells;
 }
 
-export type Ranked = { value: number; rank: number };
+/** `near`: the other places whose values are within error of this one. Not set when there are none. */
+export type Ranked = Measured & { rank: number; near?: number[] };
 export type Cell = Ranked | null;
 export type ScoreRow = {
   job: Job;
@@ -289,6 +323,10 @@ export type ScoreRow = {
   /** Baseline artifacts in the group, at their own sparsity. */
   baselines: { variant: VariantView; value: number }[];
 };
+
+/** True when some place of the rows is within error of another. */
+export const hasNear = (rows: { cells: Map<string, { near?: number[] } | null> }[]) =>
+  rows.some((r) => [...r.cells.values()].some((c) => c?.near));
 
 /** The variants that are not baselines, by mean rank over the rows, best first. `ranked`: those
  * with a rank. */
@@ -316,7 +354,7 @@ export function metricMedians(job: Job, artifacts: ArtifactPoint[], variants: Va
         .filter((v) => !v.baseline)
         .map((v) => ({
           id: v.id,
-          value: median(artifacts.flatMap((a) => (a.variantId === v.id ? (a.values[key] ?? []) : []))),
+          ...(medianOf(artifacts.flatMap((a) => (a.variantId === v.id ? measured(a, key) : []))) ?? { value: null }),
         }));
       const count = values.filter((v) => v.value != null).length;
       return count > 1
@@ -355,10 +393,9 @@ export function scorecard({
     const key = valueKey(job.eval.slug, job.metric.key);
     const values = compared.map((v) => ({
       id: v.id,
-      value:
-        xKey && at != null
-          ? interpolateAt(series(artifacts, v.id, xKey, key), at)
-          : (artifacts.find((a) => a.variantId === v.id && a.values[key] != null)?.values[key] ?? null),
+      ...(xKey && at != null
+        ? { value: interpolateAt(series(artifacts, v.id, xKey, key), at) }
+        : (artifacts.flatMap((a) => (a.variantId === v.id ? measured(a, key) : []))[0] ?? { value: null })),
     }));
     const cells = rankAll(values, job.metric.direction);
     return {
@@ -422,7 +459,7 @@ export const SEED = 'seed';
 export const varyingKeys = (artifacts: ArtifactPoint[], defs: MethodParam[]) =>
   defs.filter((d) => d.key !== SEED && new Set(artifacts.map((a) => groupValue(a, d.key))).size > 1).map((d) => d.key);
 
-export type SeedCell = { mean: number; stderr: number | null; n: number; rank: number | null };
+export type SeedCell = { mean: number; stderr: number | null; n: number; rank: number | null; near?: number[] };
 export type SeedRow = { variant: VariantView; cells: Map<string, SeedCell> };
 
 /**
@@ -460,13 +497,16 @@ export function seedMeans({
     const ranks = rankAll(
       rows
         .filter((r) => !r.variant.baseline)
-        .map((r) => ({ id: r.variant.id, value: r.cells.get(m.key)?.mean ?? null })),
+        .map((r) => {
+          const c = r.cells.get(m.key);
+          return { id: r.variant.id, value: c?.mean ?? null, stderr: c?.stderr ?? undefined };
+        }),
       m.direction,
     );
     for (const r of rows) {
       const cell = r.cells.get(m.key);
       const rank = ranks.get(r.variant.id);
-      if (cell && rank) cell.rank = rank.rank;
+      if (cell && rank) Object.assign(cell, { rank: rank.rank, ...(rank.near && { near: rank.near }) });
     }
   }
   return rows;
@@ -540,6 +580,41 @@ export function scorecardView({ method: { compare }, variants, evals, artifacts 
   const shown = variants.filter((v) => group.some((a) => a.variantId === v.id));
   const rows = match && base ? scorecard({ variants: shown, artifacts: group, jobs, xKey: matchKey(match), at }) : [];
   return { suite, match, bases, base, keys, options, picked, at, group, shown, rows, jobs };
+}
+
+/**
+ * The scorecard of the evals in suites with no `matched` rule, for the subject model `on` (default:
+ * the one with the most artifacts). A variant's value is the median over its artifacts on that
+ * model. Seeded artifacts have their own tables (`seededViews`), so they do not count.
+ */
+export function plainScorecard({ variants, evals, artifacts }: Omit<MethodInput, 'method' | 'params'>, on?: string) {
+  const all = jobsFor(evals.filter((e) => e.suite && !e.suite.matched));
+  const has = (a: ArtifactPoint, j: Job) => a.values[valueKey(j.eval.slug, j.metric.key)] != null;
+  const scored = artifacts.filter((a) => a.params[SEED] === undefined && all.some((j) => has(a, j)));
+  const counts = new Map<string, number>();
+  for (const a of scored) counts.set(a.subject, (counts.get(a.subject) ?? 0) + 1);
+  const subjects = [...counts.keys()].sort((a, b) => counts.get(b)! - counts.get(a)! || a.localeCompare(b));
+  const subject = subjects.find((s) => baseSlug(s) === on) ?? subjects[0];
+  const group = scored.filter((a) => a.subject === subject);
+  const shown = variants.filter((v) => group.some((a) => a.variantId === v.id));
+  const rows = jobsIn(all, group).map((job): ScoreRow => {
+    const key = valueKey(job.eval.slug, job.metric.key);
+    const values = shown.map((variant) => ({
+      id: variant.id,
+      variant,
+      ...(medianOf(group.flatMap((a) => (a.variantId === variant.id ? measured(a, key) : []))) ?? { value: null }),
+    }));
+    const compared = values.filter((v) => !v.variant.baseline);
+    return {
+      job,
+      cells: rankAll(compared, job.metric.direction),
+      count: compared.filter((v) => v.value != null).length,
+      baselines: values.flatMap(({ variant, value }) =>
+        variant.baseline && value != null ? [{ variant, value }] : [],
+      ),
+    };
+  });
+  return { subjects, subject, shown, rows };
 }
 
 /** The scorecard's params for people: `width 16k`. */
@@ -728,6 +803,23 @@ export const MEDALS = ['🥇', '🥈', '🥉'];
 export const placeText = (rank: number | null | undefined, of: number) =>
   rank && of > 1 ? (MEDALS[rank - 1] ?? ordinal(rank)) : null;
 
+/** "± 0.03": a standard error, with one significant digit. */
+export const errorText = (stderr: number) => `± ${stderr.toPrecision(1)}`;
+
+/** "Rank 1 of 4 (± 0.03)": the tooltip of a ranked value. */
+export const rankTitle = (cell: Ranked, of: number) =>
+  `Rank ${cell.rank} of ${of}${cell.stderr != null ? ` (${errorText(cell.stderr)})` : ''}`;
+
+/** What an asterisk after a place means, for the "?" of a results table. */
+export const NEAR_PLACES =
+  'An asterisk marks a place that is within error of another, at 95% confidence, so their order is not sure.';
+
+/** "Within error of 1st and 3rd place." */
+export const nearText = (near: number[]) => {
+  const all = [...new Set(near)].map(ordinal);
+  return `Within error of ${all.length > 1 ? `${all.slice(0, -1).join(', ')} and ${all.at(-1)}` : all[0]} place.`;
+};
+
 /** A metric value for a table: 3 decimals, 1 decimal from 10, or a whole number from 100. */
 export const formatValue = (v: number) =>
   Math.abs(v) >= 100 ? Math.round(v).toLocaleString('en-US') : v.toFixed(Math.abs(v) >= 10 ? 1 : 3);
@@ -783,7 +875,7 @@ export function subjectBoard({
         return a ? [{ v, a }] : [];
       });
       const ranked = rankAll(
-        found.filter(({ v }) => !baseline.has(v.id)).map(({ v, a }) => ({ id: v.id, value: a.values[key] })),
+        found.filter(({ v }) => !baseline.has(v.id)).map(({ v, a }) => ({ id: v.id, ...measured(a, key)[0] })),
         direction,
       );
       const cells = new Map<string, Ranked & { artifactId: string }>();
@@ -801,7 +893,15 @@ export function subjectBoard({
     .sort((a, b) => (b.order ?? -Infinity) - (a.order ?? -Infinity) || a.subject.localeCompare(b.subject));
 }
 
-export type VariantMedian = { variant: BoardVariant; median: number; count: number };
+/** `rank`: null for a baseline. `stderr`: when the median is one value with a standard error. */
+export type VariantMedian = {
+  variant: BoardVariant;
+  median: number;
+  stderr?: number;
+  count: number;
+  rank: number | null;
+  near?: number[];
+};
 
 /** The rows of the core models, or all rows with no `core`. */
 export const coreRows = (rows: BoardRow[], core?: string[]) =>
@@ -815,6 +915,14 @@ export const coreFirst = (rows: BoardRow[], core?: string[]) =>
 export const coreCount = (rows: BoardRow[], id: string, core: string[]) =>
   coreRows(rows, core).filter((r) => r.cells.has(id) || r.baselineValues.has(id)).length;
 
+/** The value of variant `id` in a row, with its standard error. */
+export function boardValue(r: BoardRow, id: string): Measured | null {
+  const cell = r.cells.get(id);
+  if (cell) return { value: cell.value, ...(cell.stderr != null && { stderr: cell.stderr }) };
+  const value = r.baselineValues.get(id);
+  return value == null ? null : { value };
+}
+
 /** Each variant's median over the rows of a subject board, best first. With `core`: over the core
  * models only, and only for a variant with a value on each of them. */
 export function variantMedians(
@@ -824,15 +932,19 @@ export function variantMedians(
   core?: string[],
 ): VariantMedian[] {
   const used = coreRows(rows, core);
-  return variants
+  const medians = variants
     .flatMap((variant) => {
-      const xs = used.flatMap((r) => {
-        const x = r.cells.get(variant.id)?.value ?? r.baselineValues.get(variant.id);
-        return x == null ? [] : [x];
-      });
-      if (core?.length && xs.length < core.length) return [];
-      const m = median(xs);
-      return m == null ? [] : [{ variant, median: m, count: xs.length }];
+      const xs = used.flatMap((r) => boardValue(r, variant.id) ?? []);
+      const m = core?.length && xs.length < core.length ? null : medianOf(xs);
+      return m ? [{ variant, ...m, count: xs.length }] : [];
     })
-    .sort((a, b) => (better(direction, a.median, b.median) ? -1 : better(direction, b.median, a.median) ? 1 : 0));
+    .sort((a, b) => (better(direction, a.value, b.value) ? -1 : better(direction, b.value, a.value) ? 1 : 0));
+  const ranks = rankAll(
+    medians.filter((m) => !m.variant.baseline).map((m) => ({ id: m.variant.id, value: m.value, stderr: m.stderr })),
+    direction,
+  );
+  return medians.map(({ variant, value, stderr, count }) => {
+    const { rank = null, near } = ranks.get(variant.id) ?? {};
+    return { variant, median: value, ...(stderr != null && { stderr }), count, rank, ...(near && { near }) };
+  });
 }

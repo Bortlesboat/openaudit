@@ -1,0 +1,132 @@
+diff --git a/apps/nla/nla_inference.py b/apps/nla/nla_inference.py
+index dc90025..435389f 100644
+--- a/apps/nla/nla_inference.py
++++ b/apps/nla/nla_inference.py
+@@ -144,6 +144,7 @@ class NLAConfig:
+     injection_right_neighbor_id: int
+     verbalizer_prompt_template: str
+     injection_scale: float
++    num_slots: int = 1  # activation vectors in one prompt, each at its own injection token
+ 
+ 
+ _DOWNLOAD_ATTEMPTS = 3
+@@ -270,6 +271,7 @@ def load_nla_config(
+     checkpoint_dir: str | Path,
+     tokenizer: Any,
+     injection_scale_override: float | None = None,
++    num_slots: int = 1,
+ ) -> NLAConfig:
+     """Parse {checkpoint_dir}/nla_meta.yaml and assert against live tokenizer."""
+     meta_path = Path(checkpoint_dir) / "nla_meta.yaml"
+@@ -316,6 +318,7 @@ def load_nla_config(
+         injection_right_neighbor_id=t["injection_right_neighbor_id"],
+         verbalizer_prompt_template=verbalizer_template,
+         injection_scale=float(inj_scale),
++        num_slots=num_slots,
+     )
+ 
+     _validate_config_against_tokenizer(cfg, tokenizer)
+@@ -353,17 +356,20 @@ def _validate_config_against_tokenizer(cfg: NLAConfig, tokenizer: Any) -> None:
+     )
+     assert live_inj[0] != tokenizer.unk_token_id, f"{cfg.injection_char!r} maps to UNK"
+ 
+-    content = cfg.verbalizer_prompt_template.format(injection_char=cfg.injection_char)
++    content = cfg.verbalizer_prompt_template.format(injection_char=cfg.injection_char * cfg.num_slots)
+     ids = _tokenize_chat_with_merges(tokenizer, content)
+     matches = [i for i, tok in enumerate(ids) if tok == cfg.injection_token_id]
+-    assert len(matches) == 1, f"injection token appears {len(matches)}x in canonical prompt (expected 1)."
+-    p = matches[0]
+-    assert 0 < p < len(ids) - 1
++    assert len(matches) == cfg.num_slots, (
++        f"injection token appears {len(matches)}x in canonical prompt (expected {cfg.num_slots})."
++    )
++    p, last = matches[0], matches[-1]
++    assert last - p == cfg.num_slots - 1, "the injection tokens are not consecutive"
++    assert 0 < p and last < len(ids) - 1
+     assert ids[p - 1] == cfg.injection_left_neighbor_id, (
+         f"left neighbor drift: {ids[p - 1]} vs config {cfg.injection_left_neighbor_id}"
+     )
+-    assert ids[p + 1] == cfg.injection_right_neighbor_id, (
+-        f"right neighbor drift: {ids[p + 1]} vs config {cfg.injection_right_neighbor_id}"
++    assert ids[last + 1] == cfg.injection_right_neighbor_id, (
++        f"right neighbor drift: {ids[last + 1]} vs config {cfg.injection_right_neighbor_id}"
+     )
+ 
+ 
+@@ -440,7 +446,8 @@ def inject_at_marked_positions(
+     for b, p in (input_ids == inj_id).nonzero().tolist():
+         if p == 0 or p == seq_len - 1:
+             continue
+-        if input_ids[b, p - 1] != left_id or input_ids[b, p + 1] != right_id:
++        # Inside a run of injection tokens, the neighbors are injection tokens.
++        if input_ids[b, p - 1] not in (left_id, inj_id) or input_ids[b, p + 1] not in (right_id, inj_id):
+             continue
+         out[b, p] = vectors[vec_idx]
+         vec_idx += 1
+@@ -477,10 +484,10 @@ def build_injected_embeds(
+     device-neutral.
+     """
+     if prompt_content is None:
+-        content = cfg.verbalizer_prompt_template.format(injection_char=cfg.injection_char)
++        content = cfg.verbalizer_prompt_template.format(injection_char=cfg.injection_char * cfg.num_slots)
+     else:
+         assert INJECT_PLACEHOLDER in prompt_content, f"custom prompt must contain {INJECT_PLACEHOLDER!r}"
+-        content = prompt_content.replace(INJECT_PLACEHOLDER, cfg.injection_char)
++        content = prompt_content.replace(INJECT_PLACEHOLDER, cfg.injection_char * cfg.num_slots)
+ 
+     input_ids = _tokenize_chat_with_merges(tokenizer, content)
+     ids_t = torch.tensor(input_ids, dtype=torch.long).unsqueeze(0)
+@@ -489,7 +496,7 @@ def build_injected_embeds(
+         embeds = (embed(ids_t.to(embed.weight.device)) * embed_scale).float()
+ 
+     assert torch.isfinite(v_raw).all(), "activation has NaN/Inf"
+-    v_scaled = normalize_activation(v_raw.float().view(1, -1), cfg.injection_scale)
++    v_scaled = normalize_activation(v_raw.float().view(cfg.num_slots, -1), cfg.injection_scale)
+ 
+     return inject_at_marked_positions(
+         ids_t,
+diff --git a/apps/nla/verbalizer.py b/apps/nla/verbalizer.py
+index 1d19b99..f5b46e6 100644
+--- a/apps/nla/verbalizer.py
++++ b/apps/nla/verbalizer.py
+@@ -95,6 +95,7 @@ class Verbalizer:
+         cuda_graph_max_bs: int | None = None,
+         enable_torch_compile: bool = False,
+         max_model_len: int | None = None,
++        num_slots: int = 1,
+     ):
+         local_path = resolve_checkpoint_path(verbalizer_model_path)
+         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
+@@ -107,7 +108,12 @@ class Verbalizer:
+         if nla_config is not None:
+             self.cfg = nla_config
+         else:
+-            self.cfg = load_nla_config(local_path, self.tokenizer, injection_scale_override=injection_scale_override)
++            self.cfg = load_nla_config(
++                local_path,
++                self.tokenizer,
++                injection_scale_override=injection_scale_override,
++                num_slots=num_slots,
++            )
+ 
+         # Embedding table for injection (CPU is fine; tiny).
+         self.embed = load_embedding_only(local_path, dtype=torch.bfloat16).to(embed_device)
+@@ -211,7 +217,7 @@ class Verbalizer:
+         try:
+             # A zero activation is safe: normalize_activation clamps the norm.
+             await self.async_generate(
+-                np.zeros(self.cfg.d_model, dtype=np.float32),
++                np.zeros(self.cfg.d_model * self.cfg.num_slots, dtype=np.float32),
+                 extract_explanation=False,
+                 sampling=self.sampling_settings(temperature=0.0),
+                 max_new_tokens=1,
+@@ -244,7 +250,8 @@ class Verbalizer:
+         ``generate_steps_from_embeds`` takes; each backend casts to its own dtype.
+         """
+         v = torch.as_tensor(np.asarray(activation, dtype=np.float32))
+-        assert v.numel() == self.cfg.d_model, f"activation length {v.numel()} != d_model {self.cfg.d_model}"
++        want = self.cfg.d_model * self.cfg.num_slots
++        assert v.numel() == want, f"activation length {v.numel()} != {self.cfg.num_slots} x d_model = {want}"
+         injected = build_injected_embeds(self.cfg, self.tokenizer, self.embed, self.embed_scale, v, prompt)
+         return injected[0].contiguous()
+ 

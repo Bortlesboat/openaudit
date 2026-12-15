@@ -91,7 +91,7 @@ request and update the rule.
   cards from `/api/eval-hovers` once per page. Markdown links to evals get it from
   `evalSlugOf` (`lib/eval-links.ts`). In menus and breadcrumbs, show the same text with
   `EvalAbout` in a tooltip (see `about` in `components/nav/breadcrumbs.tsx`). Use a plain `Link`
-  only where the summary and topics already show (eval lists, the Evals menu), and on the
+  only where the summary and topics already show (eval lists, the navbar menus), and on the
   eval's own pages.
 
 - **Link to a model** (`/<owner>/<repo>`): use `Link`. It finds model paths (`modelPathOf` in

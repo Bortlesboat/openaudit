@@ -1,0 +1,16 @@
+{
+  "method": "natural-language-autoencoders",
+  "artifact": "nla",
+  "results": "openaudit.nlabench.results/1",
+  "params": ["blocks", "slots", "trainingSteps"],
+  "evals": {
+    "nla-latent-knowledge": "3.0",
+    "nla-claim-accuracy": "3.0",
+    "nla-hint-influence": "3.0",
+    "nla-steering": "3.0",
+    "nla-math": "3.0",
+    "nla-taboo": "3.0"
+  },
+  "models": ["Qwen/Qwen3-8B"],
+  "anyModel": false
+}

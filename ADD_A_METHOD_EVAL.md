@@ -51,7 +51,8 @@ The parts:
 - `links`: the paper, the code, the data and the site. `EvalLink` has no date, so put the year in a
   title when it helps.
 - `versions[0].metrics`: the metrics of the source, each with `direction` and a `description`. One
-  metric has `headline: true`: the pages rank on it.
+  metric has `headline: true`: the pages rank on it. A metric that counts only some samples gets
+  `split` (`ADD_AN_EVAL.md`, step 2).
 - `versions[0].scores` (evals with samples): one score for each method. The sample page marks each
   one pass or fail: a detector's call (`answer`) against the reply's label (`lie` or `honest`), else
   the score's `pass` rule or direction (`ADD_AN_EVAL.md`, step 2), as a lens score of 1 or 0. When
@@ -121,7 +122,29 @@ Workspace Lens Readout and Workspace Probe Swap evals do this.
    a test, and `apps/web/components/runs/<name>.tsx`. Add both to
    `components/runs/attempt-view.tsx`. Copy `lens-readout.ts` and `lens-readout.tsx`. A chart over
    all samples of a run goes in `components/runs/run-view.tsx` (see `swapCurves` in
-   `lib/server/probe-swap.ts`).
+   `lib/server/probe-swap.ts`). Put the judge and the weights and layers of each method in the
+   metadata key `openauditSettings`, so that the left bar shows them.
+
+**The row labels of the sample list.** The list gives each method a cell on each row, and a total.
+`detectorKeys` in `lib/server/runs.ts` picks the kind from the stored attempts:
+
+- `label`: the scores have an `answer` (a detector's call on a lie or an honest reply). The cells
+  count the replies it called wrong.
+- `share` and `hit`: some reply's `target` is a list of hidden tokens. The cells count the tokens
+  missed ("3.7 Missed", "8/8 Missed").
+- `pass`: each reply has one target (a word, a label, a claim), not a list. Each cell reads
+  "Passed" or "Missed" (over 0.5 passes, as `NLA_PASS_OVER`), and the total reads "Passed" or a
+  count such as "1/2 Missed".
+
+So store a reply's `target` as a list only when it is a list of tokens that the method must find.
+Store one target as a string or an object, and the eval is not a token eval.
+
+**A filter for a segment.** When the samples fall into natural groups that a reader would compare
+(the secret word of a Taboo model, the target of a probe), add a filter for it. Add the eval to
+`TARGET_GROUPS` in `lib/runs/sample-groups.ts` with the group's name ("Secret Word"). The menu sits
+next to the model menu, takes its choices from the replies' targets, and keeps the choice in the URL
+(`?target=<value>`), so a link opens the same list. For another kind of group, add it the same way:
+one URL parameter, read on the server, and cleared by Reset.
 
 Each sample page loads its full transcript, so keep the metadata of one item small (megabytes, not
 more). The raw files stay the source: a new version of the eval makes new logs from them.
@@ -154,7 +177,13 @@ Open these on `http://localhost:3300`:
 - `/methods/<method>` for each method that the eval tests, and the Method Evaluations list on
   `/methods`.
 - For an eval with samples, one sample page of each kind: the marks under Results, the count at
-  the top, and the view of the item's data (step 5).
+  the top, and the view of the item's data (step 5). Do the check for a reader who does not know the
+  eval in `ADD_AN_EVAL.md`, step 5.
+- The sample list of the eval, for each metric: the rows read "Passed" and "Missed" with whole
+  counts ("1/2 Missed"), or tokens missed for a token eval, and each row has a score. "Tokens" on
+  an eval with no hidden tokens, or "0.5/1", means a wrong kind (step 5).
+- Each filter (step 5): pick a value, and check that only its samples show, that the URL keeps it,
+  and that Reset clears it. Check the page at 375px.
 
 ## 8. Production (ask the user first)
 

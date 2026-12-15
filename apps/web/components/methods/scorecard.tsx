@@ -2,7 +2,8 @@ import { MEDALS } from '@/components/catalog/leaders';
 import { EvalLink } from '@/components/eval-link';
 import Link from '@/components/link';
 import { LinkRow } from '@/components/link-row';
-import { jobLabel, variantPath, type ScoreRow, type VariantView } from '@/lib/methods';
+import { WithinError } from '@/components/methods/within-error';
+import { jobLabel, rankTitle, variantPath, type ScoreRow, type VariantView } from '@/lib/methods';
 import { cn } from '@/lib/utils';
 import { CELL, Frame } from './highlight';
 import { ROW, TABLE, TABLE_BOX, THEAD } from './table';
@@ -97,10 +98,11 @@ export function Scorecard({
                       cell && cell.rank === row.count && row.count > 2 && 'text-slate-400',
                       lit(m) && CELL,
                     )}
-                    title={cell ? `Rank ${cell.rank} of ${row.count}` : empty}
+                    title={cell ? rankTitle(cell, row.count) : empty}
                   >
                     {lit(m) && <Frame edge={i === rows.length - 1 ? 'bottom' : undefined} green={first} />}
                     {cell ? cell.value.toFixed(3) : '—'}
+                    <WithinError near={cell?.near} className="-mr-1.5" />
                   </td>
                 );
               })}

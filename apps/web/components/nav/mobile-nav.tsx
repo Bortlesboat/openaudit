@@ -43,13 +43,13 @@ const METHODS: Section = { href: '/methods', label: 'Methods', short: 'Methods',
 const EVALS: Section = { href: '/evaluations', label: 'Evaluations', short: 'Evals', icon: BookCheck };
 const ORGS: Section = { href: '/organizations', label: 'Organizations', short: 'Orgs', icon: BuildingComplex };
 const MENU: Section[] = SHOW_ORGS ? [MODELS, METHODS, EVALS, ORGS] : [MODELS, METHODS, EVALS];
-// The dock has four tabs: Organizations when they show, else Evaluations. With organizations
-// hidden, an organization page has no tab (`sectionOf` still gives it Organizations).
+// The dock's tabs. With organizations hidden, an organization page has no tab (`sectionOf` still
+// gives it Organizations).
 const TABS: Section[] = [
   { href: '/', label: 'Home', short: 'Home', icon: House },
   MODELS,
   METHODS,
-  SHOW_ORGS ? ORGS : EVALS,
+  ...(SHOW_ORGS ? [ORGS] : []),
 ];
 
 /** The section of a page: an organization page is in Organizations, and a model page in Models. */
@@ -88,10 +88,8 @@ export function MobileNav({
   const [next, setNext] = useState<Dialog | null>(null);
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const pageSection = usePageSection(pathname);
-  // An eval's own pages are in Evaluations when the dock has that tab, as in the desktop navbar.
-  // Its runs and samples stay in the section of what it scores (`NavSection`).
-  const section =
-    !SHOW_ORGS && pathname.startsWith('/evaluations/') ? '/evaluations' : (pageSection ?? sectionOf(pathname));
+  // An eval's pages, runs and samples are in the section of what it scores (`NavSection`).
+  const section = pageSection ?? sectionOf(pathname);
   const active = (href: string) => section === href;
   const fromMenu = (d: Dialog) => {
     setNext(d);
@@ -211,7 +209,10 @@ export function MobileNav({
       )}
 
       <div className="pointer-events-none fixed inset-x-3 bottom-[calc(0.625rem+env(safe-area-inset-bottom))] z-20 flex items-stretch gap-2 lg:hidden">
-        <nav aria-label="Sections" className={cn(CARD, 'grid flex-[4] grid-cols-4 gap-1')}>
+        <nav
+          aria-label="Sections"
+          className={cn(CARD, 'grid gap-1', SHOW_ORGS ? 'flex-[4] grid-cols-4' : 'flex-[3] grid-cols-3')}
+        >
           {TABS.map((t) => (
             <Link
               key={t.href}

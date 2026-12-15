@@ -10,6 +10,8 @@ export type Leader = {
   href: string;
   score: string;
   bar: Score | null;
+  /** The other places that its place is within error of. */
+  near?: number[];
   released?: { model: string | null; eval: string | null };
 };
 

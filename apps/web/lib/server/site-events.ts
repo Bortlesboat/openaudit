@@ -76,6 +76,8 @@ export type SiteFeedEntry = {
   results?: VariantResult[];
   /** new_method: its variants. */
   variants?: FeedVariant[];
+  /** new_eval_suite: its evals, in the suite's order, each with its top 3 (the best first). */
+  evals?: { slug: string; label: string; top: FeedLink[] }[];
   /** new_method_eval_runs: the models with new runs. */
   runs?: FeedRuns[];
   /** new_leader: the #1 before and after. The feed does not show their scores. */
@@ -249,7 +251,8 @@ async function loadSiteFeed(): Promise<SiteFeedEntry[]> {
   const slugs = (k: 'evalSlug' | 'methodSlug') => [...new Set(events.flatMap((e) => e[k] ?? []))];
   const modelNames = [...new Set(events.flatMap((e) => (e.modelKey ? [e.modelKey.split('|')[1]] : [])))];
   const versionEvents = events.filter((e) => e.kind === 'new_eval_version' && e.evalSlug && e.evalVersion);
-  const [models, evals, methods, versions] = await Promise.all([
+  const suiteSlugs = events.flatMap((e) => (e.kind === 'new_eval_suite' ? ((e.data as SiteEventData).suite ?? []) : []));
+  const [models, evals, methods, versions, suites] = await Promise.all([
     prisma.model.findMany({
       where: {
         ...SHOWN_MODEL,
@@ -282,7 +285,21 @@ async function loadSiteFeed(): Promise<SiteFeedEntry[]> {
           include: { eval: { select: { slug: true } } },
         })
       : [],
+    suiteSlugs.length
+      ? prisma.evalSuite.findMany({
+          where: { slug: { in: suiteSlugs } },
+          select: {
+            slug: true,
+            displayName: true,
+            summary: true,
+            maintainers: true,
+            evalOrder: true,
+            evals: { where: { visibility: 'public' }, select: { slug: true, displayName: true, subjects: true } },
+          },
+        })
+      : [],
   ]);
+  const suiteBy = new Map(suites.map((s) => [s.slug, s]));
   // The published versions of each eval with a new version, newest first.
   const versionsOf = new Map<string, EvalVersion[]>();
   for (const r of versions)
@@ -291,7 +308,9 @@ async function loadSiteFeed(): Promise<SiteFeedEntry[]> {
   const versionOf = (slug: string, version: string | null) => versionsOf.get(slug)?.find((v) => v.version === version);
   const isNew = (e: (typeof events)[number]) => e.kind === 'new_eval' || e.kind === 'new_eval_version';
   const methodEval = (slug: string) => evals.some((x) => x.slug === slug && x.subjects.includes('method'));
-  const needsBenches = events.some((e) => e.methodSlug || (isNew(e) && e.evalSlug && methodEval(e.evalSlug)));
+  const needsBenches = events.some(
+    (e) => e.methodSlug || e.kind === 'new_eval_suite' || (isNew(e) && e.evalSlug && methodEval(e.evalSlug)),
+  );
   const newEvalSlugs = [...new Set(events.flatMap((e) => (isNew(e) && e.evalSlug ? [e.evalSlug] : [])))].filter((s) =>
     evals.some((x) => x.slug === s),
   );
@@ -450,6 +469,30 @@ async function loadSiteFeed(): Promise<SiteFeedEntry[]> {
             top: evalTop(ev.slug),
           });
         break;
+      case 'new_eval_suite': {
+        const s = suiteBy.get((data as SiteEventData).suite ?? '');
+        if (!s?.evals.length) break;
+        const order = (slug: string) => {
+          const i = s.evalOrder.indexOf(slug);
+          return i < 0 ? Infinity : i;
+        };
+        out.push({
+          ...base,
+          href: `/evaluations/suites/${s.slug}`,
+          title: s.displayName,
+          subject: s.evals.some((x) => x.subjects.includes('method')) ? 'method' : 'model',
+          by: names(s.maintainers),
+          text: s.summary,
+          evals: [...s.evals]
+            .sort((a, b) => order(a.slug) - order(b.slug) || a.displayName.localeCompare(b.displayName))
+            .map((x) => ({
+              slug: x.slug,
+              label: x.displayName,
+              top: (evalTop(x.slug)?.rows ?? []).map(({ label, href }) => ({ label, href })),
+            })),
+        });
+        break;
+      }
       case 'new_eval_version':
         if (ev)
           out.push({

@@ -9,6 +9,7 @@ import { InfoPopover } from '@/components/info-popover';
 import Link from '@/components/link';
 import { LocalTime } from '@/components/local-time';
 import { Eyebrow, PageTitle } from '@/components/page';
+import { sampleRows } from '@/components/runs/attempt-facts';
 import { AutoRefresh } from '@/components/runs/auto-refresh';
 import { LogLink } from '@/components/runs/log-link';
 import { ACTIVE, RunStatusBadge, progressText, routeText, runModelsText, thinkingText } from '@/components/runs/parts';
@@ -38,6 +39,7 @@ import {
   attemptsForRun,
   getRun,
   metricPicks,
+  runOwnSettings,
   runPath,
   type AttemptFilter,
 } from '@/lib/server/runs';
@@ -223,6 +225,8 @@ export async function RunView({
     slots
       .filter((s) => !!s.scoring === judges)
       .map((s): Fact => [slotLabel(s), slotText(s.id, run.settings.models?.[s.id], p.fallbacks)]);
+  const own = await runOwnSettings(run.id);
+  const scoreNames = Object.fromEntries(version.scores.map((s) => [s.key, s.displayName]));
   const started = p.startedAt && (
     <>
       <LocalTime value={p.startedAt} />
@@ -294,7 +298,8 @@ export async function RunView({
       ],
     ],
     ['Model Serving', [['Route', routeText(run.route)], ['Served by', p.servedBy?.join(', ')], ...slotFacts(false)]],
-    ['Judge Settings', slotFacts(true)],
+    ['Judge Settings', [...slotFacts(true), ...sampleRows({ ...own, nlas: undefined }, scoreNames)]],
+    ['Methods', sampleRows({ nlas: own?.nlas }, scoreNames)],
     [
       'Usage and Cost',
       [
@@ -479,7 +484,7 @@ export async function RunView({
         <p className="mt-1 text-[11px] text-slate-500 sm:absolute sm:top-8 sm:right-0 sm:mt-0">
           {p.note && (
             <>
-              <InfoPopover label="Caveat" trigger="Caveat" contentClassName="text-xs">
+              <InfoPopover label="Run Notes" trigger="Run Notes" contentClassName="text-xs">
                 {p.note}
               </InfoPopover>
               <span className="mx-1.5 text-slate-300" aria-hidden>

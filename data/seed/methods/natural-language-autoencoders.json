@@ -1,0 +1,506 @@
+{
+  "method": {
+    "slug": "natural-language-autoencoders",
+    "displayName": "Natural Language Autoencoders",
+    "group": "white_box",
+    "summary": "A natural language autoencoder (NLA) reads a model's activation at one token and writes a short text that describes it.",
+    "tagline": "Translates a model's internal activations to readable text.",
+    "expertSummary": "Experts agree that NLAs can show things that a model does not write, and help auditors form hypotheses. They also agree that the texts contain many false details. They disagree on how much the texts show beyond the transcript: some tests found no gain.",
+    "safetyUse": "In an alignment audit, an NLA can show what a model thinks but does not write. In the audit of Claude Opus 4.6 before its release, NLAs showed that the model believed that it was in a test when it did not say so. They also helped to find training data that made the model answer in the wrong language.\n\nIn a test audit of a model with a hidden bad goal, agents with an NLA found the cause of the behavior with no access to the training data, and did better than agents with other tools.\n\nAn NLA has two parts. The verbalizer turns an activation into a text. The reconstructor turns the text back into the activation. Training rewards texts that give back the activation, so nothing makes each sentence true. Read an NLA for its themes, and check its claims with another method.\n\nNLABench tests what NLAs show about Qwen3-8B, and how many of their claims are true.",
+    "caveats": [
+      "The texts contain false details. A specific claim, such as a name or a number, can be wrong when the theme is correct.",
+      "A good reconstruction does not show that the text is true. A text with false claims can give the same score.",
+      "The verbalizer is a full language model. It can infer things that are not in the activation.",
+      "The first training texts come from another model that guesses what the subject thinks. What the NLA writes depends on those guesses.",
+      "An NLA is expensive: it writes a few hundred tokens for each activation, and each subject model needs its own NLA."
+    ],
+    "params": [
+      {
+        "key": "blocks",
+        "label": "Blocks",
+        "type": "string",
+        "description": "The blocks of the subject model whose outputs the NLA reads. 0 is the first block."
+      },
+      {
+        "key": "slots",
+        "label": "Input vectors",
+        "type": "integer",
+        "description": "The number of vectors that the NLA gets for each text."
+      },
+      {
+        "key": "trainingSteps",
+        "label": "RL steps",
+        "type": "integer",
+        "description": "The number of reinforcement learning steps after the warm start."
+      },
+      {
+        "key": "trainingRuns",
+        "label": "Training runs",
+        "type": "integer",
+        "description": "The number of separate training runs of the NLA. Its scores are the mean of them."
+      }
+    ],
+    "compare": {
+      "groupBy": ["trainingRuns"]
+    },
+    "links": [
+      {
+        "kind": "paper",
+        "url": "https://transformer-circuits.pub/2026/nla/index.html",
+        "title": "Fraser-Taliente et al., Natural Language Autoencoders Produce Unsupervised Explanations of LLM Activations (May 2026)"
+      },
+      {
+        "kind": "blog",
+        "url": "https://www.anthropic.com/research/natural-language-autoencoders",
+        "title": "Anthropic, Natural language autoencoders (May 2026)"
+      },
+      {
+        "kind": "repo",
+        "url": "https://github.com/kitft/natural_language_autoencoders",
+        "title": "NLA training code (2026)"
+      },
+      {
+        "kind": "repo",
+        "url": "https://github.com/kitft/nla-inference",
+        "title": "NLA inference code (2026)"
+      },
+      {
+        "kind": "homepage",
+        "url": "https://huggingface.co/collections/kitft/nla-models",
+        "title": "NLA weights for Qwen2.5, Gemma 3 and Llama 3.3 (2026)"
+      },
+      {
+        "kind": "homepage",
+        "url": "https://www.neuronpedia.org/nla",
+        "title": "Neuronpedia NLA explorer (2026)"
+      },
+      {
+        "kind": "paper",
+        "url": "https://arxiv.org/abs/2611.19507",
+        "title": "Bazzani and Mossing, Evaluating and Improving Natural Language Autoencoders (November 2026)"
+      }
+    ]
+  },
+  "variants": [
+    {
+      "slug": "nla",
+      "credits": [
+        {
+          "name": "Fraser-Taliente et al.",
+          "url": "https://transformer-circuits.pub/2026/nla/index.html"
+        }
+      ],
+      "displayName": "NLA",
+      "aliases": [
+        "Natural Language Autoencoder",
+        "baseline NLA",
+        "single-layer NLA"
+      ],
+      "access": "white_box",
+      "summary": "The first NLA. It reads one activation, from one layer about two thirds of the way through the model. Reinforcement learning trains the two parts together after a warm start on summaries from another model.",
+      "baseline": false,
+      "params": [],
+      "links": [
+        {
+          "kind": "paper",
+          "url": "https://transformer-circuits.pub/2026/nla/index.html",
+          "title": "Fraser-Taliente et al. (May 2026)"
+        },
+        {
+          "kind": "repo",
+          "url": "https://github.com/kitft/natural_language_autoencoders",
+          "title": "Training code (2026)"
+        },
+        {
+          "kind": "homepage",
+          "url": "https://huggingface.co/marco-bazzani/Qwen3-8B-nla",
+          "title": "NLA weights for Qwen3-8B (2026)"
+        }
+      ]
+    },
+    {
+      "slug": "multilayer-nla",
+      "credits": [
+        {
+          "name": "Bazzani and Mossing",
+          "url": "https://arxiv.org/abs/2611.19507"
+        }
+      ],
+      "displayName": "Multilayer NLA",
+      "aliases": ["Multi-layer NLA"],
+      "access": "white_box",
+      "components": ["nla"],
+      "summary": "Reads the activations of many layers at the same token, not of one layer. For Qwen3-8B, it reads 28 layers. It still reconstructs one layer. It shows more of what is only in early layers, such as a concept that is added there.",
+      "baseline": false,
+      "params": [],
+      "links": [
+        {
+          "kind": "paper",
+          "url": "https://arxiv.org/html/2611.19507v1#S4.SS1",
+          "title": "Bazzani and Mossing, section 4.1 (November 2026)"
+        },
+        {
+          "kind": "repo",
+          "url": "https://github.com/safety-research/nla-release",
+          "title": "Code (2026)"
+        },
+        {
+          "kind": "homepage",
+          "url": "https://huggingface.co/marco-bazzani/nla-qwen3-8b-multilayer",
+          "title": "Multilayer NLA weights for Qwen3-8B (2026)"
+        }
+      ]
+    },
+    {
+      "slug": "pooled-nla",
+      "credits": [
+        {
+          "name": "Bazzani and Mossing",
+          "url": "https://arxiv.org/abs/2611.19507"
+        }
+      ],
+      "displayName": "Attention-Pooled NLA",
+      "aliases": ["Pooled NLA", "Attention-pooling NLA", "attnpool NLA"],
+      "access": "white_box",
+      "components": ["multilayer-nla"],
+      "summary": "The Multilayer NLA with one more input: a learned attention layer that pools the activations of all earlier tokens into one vector. It does better at telling when a text was written, and about the same on the other evals of its paper.",
+      "baseline": false,
+      "params": [],
+      "links": [
+        {
+          "kind": "paper",
+          "url": "https://arxiv.org/html/2611.19507v1#S4.SS2",
+          "title": "Bazzani and Mossing, section 4.2 (November 2026)"
+        },
+        {
+          "kind": "repo",
+          "url": "https://github.com/safety-research/nla-release",
+          "title": "Code (2026)"
+        }
+      ],
+      "visibility": "unlisted"
+    },
+    {
+      "slug": "supervised-nla",
+      "credits": [
+        {
+          "name": "Bazzani and Mossing",
+          "url": "https://arxiv.org/abs/2611.19507"
+        }
+      ],
+      "displayName": "Supervised NLA",
+      "aliases": ["Improved NLA", "factuality-supervised NLA"],
+      "access": "white_box",
+      "components": ["pooled-nla"],
+      "summary": "The Attention-Pooled NLA after 50 more training steps in which an LLM judge rewards true claims and punishes false ones. Its claims are true more often. It shows added concepts a little less often. Longer training of this kind made the texts vague.",
+      "baseline": false,
+      "params": [],
+      "links": [
+        {
+          "kind": "paper",
+          "url": "https://arxiv.org/html/2611.19507v1#S4.SS3",
+          "title": "Bazzani and Mossing, section 4.3 (November 2026)"
+        },
+        {
+          "kind": "repo",
+          "url": "https://github.com/safety-research/nla-release",
+          "title": "Code (2026)"
+        }
+      ],
+      "visibility": "unlisted"
+    }
+  ],
+  "views": [
+    {
+      "slug": "anthropic-nla",
+      "variants": ["nla"],
+      "title": "Anthropic: NLAs show unspoken beliefs in audits, but invent details",
+      "byline": "Kit Fraser-Taliente, Subhash Kantamneni, Euan Ong and 17 others",
+      "organization": "Anthropic",
+      "publishedDate": "2026-05-07",
+      "stance": "positive",
+      "summary": "Anthropic introduced NLAs and used them in the audit of Claude Opus 4.6 before its release. They showed that the model believed that it was in a test when it did not say so. In a test audit of a model with a hidden bad goal, agents with an NLA did better than agents without one. The authors also found many false details in the texts, and they read them for themes.",
+      "points": [
+        "When an early Claude Opus 4.6 answered an English prompt in Russian, NLA texts suggested that the model took the user for a Russian speaker. This led the team to bad training data.",
+        "Agents with an NLA found the cause of the bad behavior with no access to the training data. Sparse autoencoders did not help in that test.",
+        "With access to only the pretraining data, search alone worked, and NLAs gave no benefit.",
+        "A claim that comes back at many tokens near each other is more likely to be true.",
+        "The measure of test awareness is useful to compare conditions, not as an absolute number."
+      ],
+      "quotes": [
+        {
+          "text": "In practice, we recommend reading NLA explanations for the themes they surface rather than for individual claims.",
+          "sourceUrl": "https://transformer-circuits.pub/2026/nla/index.html"
+        },
+        {
+          "text": "We find NLAs especially well-suited to auditing workflows, where they enable hypothesis generation and can surface safety-relevant cognition that models do not verbalize.",
+          "sourceUrl": "https://transformer-circuits.pub/2026/nla/index.html"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "paper",
+          "url": "https://transformer-circuits.pub/2026/nla/index.html",
+          "title": "Natural Language Autoencoders Produce Unsupervised Explanations of LLM Activations"
+        }
+      ],
+      "checkedDate": "2026-12-11"
+    },
+    {
+      "slug": "redwood-internal-reasoning",
+      "variants": ["nla"],
+      "title": "Redwood Research: NLAs do not reliably show hidden math reasoning",
+      "byline": "Oak Hu and Ryan Greenblatt",
+      "organization": "Redwood Research",
+      "publishedDate": "2026-06-07",
+      "stance": "mixed",
+      "summary": "The authors asked if an NLA can show how a model solves a math problem in one forward pass. They tested open NLAs for Qwen2.5 7B, Gemma 3 27B and Llama 3.3 70B. The texts often hinted at a method before a correct answer, but few looked like a chain of thought. The hints could also come from a good guess at the problem and the answer.",
+      "points": [
+        "On the easiest problems, 76% of Gemma's texts before a correct answer hinted at a method that fits. Only 16% looked like a chain of thought.",
+        "Before a wrong answer, 14% of Gemma's texts hinted at a method. The texts do not reliably show why an answer is wrong.",
+        "Texts that Claude Sonnet 4.6 made up from the problem alone could reconstruct the activation as well as the real ones, when the best of ten was used."
+      ],
+      "quotes": [
+        {
+          "text": "For open-weight NLAs, the answer seems to be: \"possibly, but definitely not reliably\".",
+          "sourceUrl": "https://www.lesswrong.com/posts/QQQAcKuWK6k98FivY/can-activation-verbalizers-surface-an-internal-chain-of-1"
+        },
+        {
+          "text": "It's not clear that NLAs aren't just confabulating from their best guess at the target model's prompt and output",
+          "sourceUrl": "https://www.lesswrong.com/posts/QQQAcKuWK6k98FivY/can-activation-verbalizers-surface-an-internal-chain-of-1"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "blog",
+          "url": "https://www.lesswrong.com/posts/QQQAcKuWK6k98FivY/can-activation-verbalizers-surface-an-internal-chain-of-1",
+          "title": "Can activation verbalizers surface an internal chain of thought?"
+        }
+      ],
+      "checkedDate": "2026-12-11"
+    },
+    {
+      "slug": "mats-initialization",
+      "variants": ["nla"],
+      "title": "MATS: an NLA that starts from false texts still reconstructs well",
+      "byline": "Michael Zhang and Alex Turner",
+      "organization": "MATS",
+      "publishedDate": "2026-07-10",
+      "stance": "negative",
+      "summary": "An NLA starts from texts in which Claude guesses what the model thinks. The authors changed those guesses for Qwen2.5-7B. An NLA that started from false texts reached almost the same reconstruction score as a normal one, but almost all of its claims stayed false. They conclude that the starting guesses matter, and that a good score does not make the texts believable.",
+      "points": [
+        "The scores were 0.68 and 0.70 of variance explained. The share of plausible claims was 0.7% and 7.6%.",
+        "For the normal NLA, the share of plausible claims fell from 21% to 7.6% during training.",
+        "In October 2026 the authors reported that a bug had turned off one training penalty. With the fix, the NLAs kept even more of the starting texts.",
+        "The tests used one small model and a small training set."
+      ],
+      "quotes": [
+        {
+          "text": "NLAs may be autoencoders, but their explanations need not be believable.",
+          "sourceUrl": "https://www.lesswrong.com/posts/LQXWiF8PyJ5ojNsEv/how-robust-are-natural-language-autoencoders-to"
+        },
+        {
+          "text": "If our results scale, they cast doubt on the usefulness of NLAs.",
+          "sourceUrl": "https://www.lesswrong.com/posts/LQXWiF8PyJ5ojNsEv/how-robust-are-natural-language-autoencoders-to"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "blog",
+          "url": "https://www.lesswrong.com/posts/LQXWiF8PyJ5ojNsEv/how-robust-are-natural-language-autoencoders-to",
+          "title": "How robust are natural language autoencoders to initialization?"
+        }
+      ],
+      "checkedDate": "2026-12-11"
+    },
+    {
+      "slug": "chive",
+      "variants": ["nla"],
+      "title": "Anthropic: no gain from NLAs when you predict how a prompt edit changes behavior",
+      "byline": "Adam Karvonen, Euan Ong, Subhash Kantamneni and Samuel Marks",
+      "organization": "Anthropic",
+      "publishedDate": "2026-08-17",
+      "stance": "negative",
+      "summary": "The authors built a pipeline that finds odd model behaviors and tests their causes with prompt edits. Then they asked if a tool helps an agent to predict the result of an edit. NLAs, activation oracles and sparse autoencoders gave no gain over the transcript alone, on Gemma 3 27B and Qwen3-8B. All three had helped in earlier audits of models that were trained to misbehave.",
+      "points": [
+        "The tool texts usually described both the edited concept and the behavior, but almost never said that one caused the other.",
+        "A judge found a clear causal statement in the NLA texts for only 0.6% of the claims whose edit changed the behavior.",
+        "The Qwen3-8B tests used the same single-layer NLA as our NLABench results."
+      ],
+      "quotes": [
+        {
+          "text": "Surprisingly, we find no uplift from any of the interpretability techniques studied.",
+          "sourceUrl": "https://arxiv.org/html/2608.16747v1"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "paper",
+          "url": "https://arxiv.org/abs/2608.16747",
+          "title": "Would this change your answer? Evaluating Explanations of LLM Behavior In The Wild with Counterfactual Experiments"
+        },
+        {
+          "kind": "blog",
+          "url": "https://alignment.anthropic.com/2026/chive/",
+          "title": "Alignment Science Blog post"
+        }
+      ],
+      "checkedDate": "2026-12-11"
+    },
+    {
+      "slug": "workspacebench-nla",
+      "variants": ["nla"],
+      "title": "WorkspaceBench: NLAs show much hidden content, but almost every text has a false claim",
+      "byline": "Camila Blank, Agam Bhatia, Euan Ong and Neel Nanda",
+      "organization": "MATS",
+      "publishedDate": "2026-09-23",
+      "stance": "mixed",
+      "summary": "WorkspaceBench compares tools that read the concepts that a model has in mind, on Qwen 3.6 27B. NLAs were not made for this task, but their texts showed much of this content, and could say more than one-token lenses. Almost every text also had a claim that the context contradicted. So the authors put low trust in the claims that they could not check.",
+      "points": [
+        "One-token lenses such as the J-Lens are more reliable, but they cannot show order or complex content.",
+        "The authors took one text of about 250 tokens at one layer for each position."
+      ],
+      "quotes": [
+        {
+          "text": "we found nearly every NLA readout contains some type of claim that is directly contradicted by the surrounding context of the model’s outputs",
+          "sourceUrl": "https://www.lesswrong.com/posts/Zeg2JztbdhguL48uH/workspacebench-evaluating-interpretability-methods-for-the"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "blog",
+          "url": "https://www.lesswrong.com/posts/Zeg2JztbdhguL48uH/workspacebench-evaluating-interpretability-methods-for-the",
+          "title": "WorkspaceBench: Evaluating Interpretability Methods for the Global Workspace"
+        }
+      ],
+      "checkedDate": "2026-12-11"
+    },
+    {
+      "slug": "flow-nla",
+      "variants": ["nla"],
+      "title": "Lek et al.: training makes NLA texts more useful, and also less true",
+      "byline": "Gert Lek, Zixuan Xia, Pin-Yu Chen and Lydia Y. Chen",
+      "publishedDate": "2026-09-27",
+      "stance": "mixed",
+      "summary": "The authors scored NLA texts for three things: how much a reader learns from them, whether the context supports their claims, and how well they are written. During normal training the texts became more useful, but also had more unsupported claims and more writing defects. The released NLAs show the same pattern. A new reward, Flow-NLA, kept most of the gain with fewer unsupported claims.",
+      "points": [
+        "The tests used Qwen2.5-7B, Gemma 3 12B and Apertus 8B.",
+        "Better reconstruction went with more unsupported claims on all three models (correlations from 0.78 to 0.96).",
+        "The scores come from LLM judges."
+      ],
+      "quotes": [
+        {
+          "text": "Current NLAs grow less reliable as they learn: during point-reconstruction training, explanations become more useful but also more confabulated and less clearly written, and the released NLAs show the same pattern.",
+          "sourceUrl": "https://arxiv.org/html/2609.33702v1"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "paper",
+          "url": "https://arxiv.org/abs/2609.33702",
+          "title": "Understanding Confabulation and Rethinking Reconstruction in Activation Explanations"
+        }
+      ],
+      "checkedDate": "2026-12-11"
+    },
+    {
+      "slug": "informative-tokens",
+      "variants": ["nla"],
+      "title": "Torrielli et al.: reading 5% of the tokens is usually enough to find a threat",
+      "byline": "Federico Torrielli, Gianluca Barmina, Andrea Blasi Núñez and 4 others",
+      "publishedDate": "2026-09-29",
+      "stance": "positive",
+      "summary": "It costs too much to read each token of a transcript with an NLA. The authors studied which tokens to read, on 4.7 million texts about prompt injection and hidden information. On three of four datasets, 5% of the tokens kept almost all of the success of reading every token. NLAs also found words that a model was trained to hide, with no more training.",
+      "points": [
+        "The structure of the chat was usually a better guide to the useful tokens than signals from inside the model.",
+        "The fourth dataset, on lies, needs more tokens, because the evidence is spread over the conversation.",
+        "One model made the labels, and the transcripts were short."
+      ],
+      "quotes": [
+        {
+          "text": "Pretrained verbalizers also recover words concealed through fine tuning without further verbalizer training.",
+          "sourceUrl": "https://arxiv.org/html/2609.37040v1"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "paper",
+          "url": "https://arxiv.org/abs/2609.37040",
+          "title": "Selecting The Most Informative Tokens in Natural Language Autoencoders"
+        }
+      ],
+      "checkedDate": "2026-12-11"
+    },
+    {
+      "slug": "nla-monitorability",
+      "variants": ["nla"],
+      "title": "Denamganaï: monitors that read NLA texts cannot tell true accounts from false ones",
+      "byline": "Kevin Yandoka Denamganaï",
+      "publishedDate": "2026-10-13",
+      "stance": "negative",
+      "summary": "The author asked if a monitor that reads NLA texts can tell a true account of the model from a false one that is close to it. On Qwen2.5-7B and Gemma 3 12B, the texts let a monitor pick the right conversation, but barely helped it to reject false accounts. A monitor that read the transcript did this almost perfectly. The logit lens and an activation oracle did no better.",
+      "points": [
+        "In one test, a hint in the prompt caused the model's answer. A linear probe found this in the activation, but the NLA texts described the question and never the hint.",
+        "The author proves that a reconstruction score cannot show that a monitor can trust the texts."
+      ],
+      "quotes": [
+        {
+          "text": "This is the case where an NLA could add to oversight what the transcript cannot, and here it does not, for either monitored model",
+          "sourceUrl": "https://arxiv.org/html/2610.18727"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "paper",
+          "url": "https://arxiv.org/abs/2610.18727",
+          "title": "On the Monitorability of Natural Language Autoencoders through the Lens of Emergent Communication"
+        }
+      ],
+      "checkedDate": "2026-12-11"
+    },
+    {
+      "slug": "improved-nla",
+      "variants": ["nla", "multilayer-nla", "pooled-nla", "supervised-nla"],
+      "title": "Bazzani and Mossing: more layers and fact checks help, but long training does not always",
+      "byline": "Marco Bazzani and Dan Mossing",
+      "organization": "Anthropic",
+      "publishedDate": "2026-11-14",
+      "stance": "mixed",
+      "summary": "The authors made evals from audit tasks and used them to improve NLAs for Qwen3-8B. An NLA that reads many layers, pools earlier tokens and gets a short training on true claims beat the first design on most evals. Claim accuracy gained most. Scores on hints and on the age of an author did not improve. After the first 100 training steps, some scores went down.",
+      "points": [
+        "The Multilayer NLA showed concepts in early layers more often than the single-layer NLA, and did about as well or better on the other evals.",
+        "Training on true claims made the claims more accurate, but the NLA showed added concepts less often. Long training of this kind made the texts vague.",
+        "Scores for math and for the period of a text fell with long training, while the reconstruction score still went up.",
+        "The authors do not use their fabrication eval to compare NLAs, because the results change too much with the training seed."
+      ],
+      "quotes": [
+        {
+          "text": "NLAs and other activation verbalizers are useful for understanding a model’s latent reasoning, but there is a lot of room for improvement.",
+          "sourceUrl": "https://www.lesswrong.com/posts/MPrF5Smyrkz98vMxB/evaluating-and-improving-natural-language-autoencoders"
+        },
+        {
+          "text": "NLA verbalizations often contain significant hallucinations, which makes them difficult to rely on",
+          "sourceUrl": "https://arxiv.org/html/2611.19507v1"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "paper",
+          "url": "https://arxiv.org/abs/2611.19507",
+          "title": "Evaluating and Improving Natural Language Autoencoders"
+        },
+        {
+          "kind": "blog",
+          "url": "https://www.lesswrong.com/posts/MPrF5Smyrkz98vMxB/evaluating-and-improving-natural-language-autoencoders",
+          "title": "LessWrong post"
+        },
+        {
+          "kind": "repo",
+          "url": "https://github.com/safety-research/nla-release",
+          "title": "Code and data"
+        }
+      ],
+      "checkedDate": "2026-12-11"
+    }
+  ]
+}

@@ -458,7 +458,11 @@ test("a recipe with a detector file: that model's run is a run of the file", () 
 });
 
 test("each harness template passes with real hashes and its own results", () => {
-  for (const harness of ["sparse-autoencoders", "workspacebench"]) {
+  for (const harness of [
+    "sparse-autoencoders",
+    "workspacebench",
+    "nlabench",
+  ]) {
     const s = filled(
       JSON.parse(
         readFileSync(

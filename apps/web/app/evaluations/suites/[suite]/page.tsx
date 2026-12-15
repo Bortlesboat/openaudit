@@ -105,7 +105,7 @@ export default async function SuitePage({ params, searchParams }: Props) {
               </Link>
             </h2>
           )}
-          <SuiteResults data={d} sp={sp} variantRows noBaselines noCharts footer={<SubmitVariantRow />} />
+          <SuiteResults data={d} sp={sp} variantRows noBaselines noCharts plain footer={<SubmitVariantRow />} />
         </section>
       ))}
 

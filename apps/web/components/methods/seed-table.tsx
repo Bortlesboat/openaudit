@@ -2,8 +2,10 @@ import { MEDALS } from '@/components/catalog/leaders';
 import { InfoPopover } from '@/components/info-popover';
 import Link from '@/components/link';
 import { LinkRow } from '@/components/link-row';
+import { WithinError } from '@/components/methods/within-error';
 import {
   artifactPath,
+  errorText,
   evalVariantPath,
   formatValue,
   ordinal,
@@ -14,9 +16,6 @@ import {
 import { cn } from '@/lib/utils';
 import type { MetricDef } from '@openaudit/spec';
 import { ROW, TABLE, TABLE_BOX, THEAD } from './table';
-
-/** One significant digit. */
-const errorText = (stderr: number) => `± ${stderr.toPrecision(1)}`;
 
 function Head({ metric }: { metric: MetricDef }) {
   return (
@@ -65,6 +64,7 @@ function MeanCell({
       ) : placed && cell.rank ? (
         <>
           {ordinal(cell.rank)}
+          <WithinError near={cell.near} className="-mr-1.5" />
           <span className="font-normal text-slate-400"> of {of}</span>
           <span className="block text-[10px] font-normal opacity-75">{formatValue(cell.mean)}</span>
         </>
@@ -88,6 +88,12 @@ export function seedPlace(rows: SeedRow[], metrics: MetricDef[], id: string) {
   const { key } = byHeadline(rows, metrics);
   const rank = key ? rows.find((r) => r.variant.id === id)?.cells.get(key)?.rank : null;
   return placeText(rank, rows.filter((r) => !r.variant.baseline).length);
+}
+
+/** The places that the place of variant `id` on the headline metric is within error of. */
+export function seedNear(rows: SeedRow[], metrics: MetricDef[], id: string) {
+  const { key } = byHeadline(rows, metrics);
+  return key ? rows.find((r) => r.variant.id === id)?.cells.get(key)?.near : undefined;
 }
 
 /** Variants by metrics, in one group: the mean over seeds. First is green.
@@ -147,6 +153,7 @@ export function SeedTable({
                   <Link href={href(r)} className="font-medium text-sky-800 hover:underline">
                     {r.variant.displayName}
                   </Link>
+                  {(medal || only) && <WithinError near={sorted.key ? r.cells.get(sorted.key)?.near : undefined} />}
                   {r.variant.author && <span className="block text-[10px] text-slate-400">{r.variant.author}</span>}
                 </td>
                 {metrics.map((m) => (

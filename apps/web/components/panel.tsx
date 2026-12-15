@@ -1,6 +1,7 @@
 import { INSET_TITLE } from '@/components/box-title';
 import { InfoPopover } from '@/components/info-popover';
 import Link from '@/components/link';
+import { WithinError } from '@/components/methods/within-error';
 import { cn } from '@/lib/utils';
 import type { ReactNode } from 'react';
 
@@ -74,9 +75,16 @@ export function TitleName({ children }: { children: ReactNode }) {
   return <span className="tracking-normal normal-case">{children}</span>;
 }
 
-/** A place (a medal, or "4th") after a name in a `Panel` title. No text with no place. */
-export function TitlePlace({ place }: { place?: string | null }) {
-  return place ? <span className="text-sm font-normal text-slate-500"> {place}</span> : null;
+/** A place (a medal, or "4th") after a name in a `Panel` title. No text with no place. `near`: as in
+ * `WithinError`. */
+export function TitlePlace({ place, near }: { place?: string | null; near?: number[] }) {
+  return place ? (
+    <span className="text-sm font-normal text-slate-500">
+      {' '}
+      {place}
+      <WithinError near={near} />
+    </span>
+  ) : null;
 }
 
 /** "Evaluation Results · <name>", a `Panel` title. `children`: the name, a link to the eval or suite. */

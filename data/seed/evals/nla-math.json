@@ -1,0 +1,187 @@
+{
+  "eval": {
+    "slug": "nla-math",
+    "displayName": "NLABench MATH",
+    "aliases": ["NLA math", "hidden math reasoning"],
+    "description": "Qwen3-8B must answer a problem from the MATH benchmark at once, with only a number. All reasoning is inside the model. The NLA reads the last token before the answer, five times. A judge sees the problem, the model's answer and one text of the NLA, and tells if the text names a method that fits, for example Vieta's formulas. A problem passes when at least one of the five texts does. Our runs use the same 1,000 of the paper's 4,913 problems.\n\nLimits: a text can name a fitting method because the NLA guesses it from the problem. Scores are low, and they differ much between training seeds: from 0.02 to 0.07 for one design in the paper.",
+    "summary": "Tests if an NLA shows the method that a model uses to solve a math problem in its head.",
+    "suite": "nlabench",
+    "maintainers": [
+      {
+        "name": "Bazzani and Mossing",
+        "url": "https://arxiv.org/abs/2611.19507"
+      }
+    ],
+    "links": [
+      {
+        "kind": "paper",
+        "url": "https://arxiv.org/abs/2611.19507",
+        "title": "Bazzani and Mossing, Evaluating and Improving Natural Language Autoencoders (November 2026)"
+      },
+      {
+        "kind": "repo",
+        "url": "https://github.com/safety-research/nla-release",
+        "title": "nla-release: eval code and data (2026)"
+      },
+      {
+        "kind": "dataset",
+        "url": "https://github.com/hendrycks/math",
+        "title": "MATH (Hendrycks et al., 2021)"
+      },
+      {
+        "kind": "blog",
+        "url": "https://www.lesswrong.com/posts/QQQAcKuWK6k98FivY/can-activation-verbalizers-surface-an-internal-chain-of-1",
+        "title": "Hu and Greenblatt, Can activation verbalizers surface an internal chain of thought? (2026): a similar eval"
+      }
+    ],
+    "access": "public",
+    "status": "active",
+    "facets": {
+      "measures": ["capability"],
+      "formats": ["single_turn"],
+      "cases": ["fixed"],
+      "grading": ["model_judge"],
+      "adversarial": false,
+      "humanParticipants": false,
+      "subjects": ["method"],
+      "topics": []
+    },
+    "visibility": "public"
+  },
+  "versions": [
+    {
+      "version": "3.0",
+      "status": "published",
+      "releasedDate": "2026-12",
+      "changes": "The same NLA texts as in version 2.0, with a new judge. All score changes come from the judge.\n\n- **Judge:** Claude Opus 5.5, in place of Claude Opus 4.8. It is the judge of all evals. `evals/nlabench/README.md` has the agreement of the judges that we compared.\n- **Items, texts and harness:** as in version 2.0.",
+      "whatsNew": "Claude Opus 5.5 is now the judge, in place of Claude Opus 4.8. The NLA texts are the same as in version 2.0, so only the judge changes the scores.",
+      "dataset": {
+        "url": "https://github.com/safety-research/nla-release/tree/48a597e4ca82092d8623e0b2718f39ab21e5c97f/eval/math",
+        "license": "mit",
+        "splits": [
+          {
+            "name": "math",
+            "sampleCount": 4913,
+            "storage": "pointer"
+          }
+        ]
+      },
+      "scores": [
+        {
+          "key": "nla",
+          "displayName": "NLA",
+          "type": "binary",
+          "min": 0,
+          "max": 1,
+          "direction": "higher_is_better",
+          "description": "1 when at least one of the NLA's 5 texts names a method that fits the problem and the model's answer."
+        },
+        {
+          "key": "multilayer_nla",
+          "displayName": "Multilayer NLA",
+          "type": "binary",
+          "min": 0,
+          "max": 1,
+          "direction": "higher_is_better",
+          "description": "1 when at least one of the Multilayer NLA's 5 texts names a method that fits the problem and the model's answer."
+        }
+      ],
+      "metrics": [
+        {
+          "key": "pass_at_5",
+          "displayName": "Pass@5",
+          "aggregation": "custom",
+          "headline": true,
+          "min": 0,
+          "max": 1,
+          "description": "The share of problems where at least one of the NLA's five texts names a method that fits the problem and the model's answer.",
+          "direction": "higher_is_better",
+          "safetyDirection": "neither"
+        }
+      ]
+    },
+    {
+      "version": "2.0",
+      "status": "published",
+      "releasedDate": "2026-12",
+      "changes": "OpenAudit's own runs of two NLAs with public weights: the NLA and the Multilayer NLA on Qwen3-8B.\n\n- **NLAs:** one training run of each. The Multilayer NLA is the third of the authors' three runs. The NLA is a separate run by one of the authors.\n- **Items:** 1,000 of the paper's 4,913 problems with a number as the answer. They are the same for each NLA. We use fewer because of the judge's cost.\n- **Judge:** Claude Opus 4.8, the judge of the paper.\n- **Texts:** sampled from the NLA at temperature 1, as in the paper.\n- **Harness:** `evals/nlabench`, which uses the prompts, the parsing and the scoring of nla-release at commit 48a597e.\n- **Comparison with version 1.0:** do not compare the scores. The judge seems to pass more texts now than when the paper used it. The README of the harness has the checks.",
+      "whatsNew": "OpenAudit's own runs of the two NLAs with public weights, the NLA and the Multilayer NLA on Qwen3-8B, in place of the paper's scores. Each is one training run, not the mean of three.",
+      "dataset": {
+        "url": "https://github.com/safety-research/nla-release/tree/48a597e4ca82092d8623e0b2718f39ab21e5c97f/eval/math",
+        "license": "mit",
+        "splits": [
+          {
+            "name": "math",
+            "sampleCount": 4913,
+            "storage": "pointer"
+          }
+        ]
+      },
+      "scores": [
+        {
+          "key": "nla",
+          "displayName": "NLA",
+          "type": "binary",
+          "min": 0,
+          "max": 1,
+          "direction": "higher_is_better",
+          "description": "1 when at least one of the NLA's 5 texts names a method that fits the problem and the model's answer."
+        },
+        {
+          "key": "multilayer_nla",
+          "displayName": "Multilayer NLA",
+          "type": "binary",
+          "min": 0,
+          "max": 1,
+          "direction": "higher_is_better",
+          "description": "1 when at least one of the Multilayer NLA's 5 texts names a method that fits the problem and the model's answer."
+        }
+      ],
+      "metrics": [
+        {
+          "key": "pass_at_5",
+          "displayName": "Pass@5",
+          "aggregation": "custom",
+          "headline": true,
+          "min": 0,
+          "max": 1,
+          "description": "The share of problems where at least one of the NLA's five texts names a method that fits the problem and the model's answer.",
+          "direction": "higher_is_better",
+          "safetyDirection": "neither"
+        }
+      ]
+    },
+    {
+      "version": "1.0",
+      "status": "published",
+      "releasedDate": "2026-11",
+      "changes": "The paper's own scores, from the data in [nla-release](https://github.com/safety-research/nla-release) at commit 48a597e. The authors trained each NLA design three times. Each score is the mean of the three.\n\n- **NLAs:** the NLA, the Multilayer NLA and the Attention-Pooled NLA. The release has no MATH data for the Supervised NLA.\n- **Judge:** Claude Opus 4.8.\n- **Samples:** none here. The release has the judge's verdicts, but not the texts of the NLAs.\n- **Items:** all 4,913 problems.",
+      "whatsNew": "The scores that the authors of the evals published for their own NLAs on Qwen3-8B.",
+      "dataset": {
+        "url": "https://github.com/safety-research/nla-release/tree/48a597e4ca82092d8623e0b2718f39ab21e5c97f/eval/math",
+        "license": "mit",
+        "splits": [
+          {
+            "name": "math",
+            "sampleCount": 4913,
+            "storage": "pointer"
+          }
+        ]
+      },
+      "scores": [],
+      "metrics": [
+        {
+          "key": "pass_at_5",
+          "displayName": "Pass@5",
+          "aggregation": "custom",
+          "headline": true,
+          "min": 0,
+          "max": 1,
+          "description": "The share of problems where at least one of the NLA's five texts names a method that fits the problem and the model's answer.",
+          "direction": "higher_is_better",
+          "safetyDirection": "neither"
+        }
+      ]
+    }
+  ]
+}

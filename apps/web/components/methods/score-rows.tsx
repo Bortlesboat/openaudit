@@ -2,7 +2,8 @@ import { MEDALS } from '@/components/catalog/leaders';
 import { EvalLink } from '@/components/eval-link';
 import { InfoPopover } from '@/components/info-popover';
 import Link from '@/components/link';
-import { byMeanRank, jobLabel, ordinal, variantPath, type ScoreRow, type VariantView } from '@/lib/methods';
+import { WithinError } from '@/components/methods/within-error';
+import { byMeanRank, jobLabel, ordinal, rankTitle, variantPath, type ScoreRow, type VariantView } from '@/lib/methods';
 import { cn } from '@/lib/utils';
 import { MetricPick } from './metric-choice';
 import { TABLE, TABLE_BOX, THEAD } from './table';
@@ -44,7 +45,9 @@ export function ScoreRows({
   const place = (v: VariantView) => {
     const i = ranked.indexOf(v);
     if (i < 0 || ranked.length < 2) return undefined;
-    return { text: MEDALS[i] ?? ordinal(i + 1), medal: i < MEDALS.length };
+    // With one column, its cells have no places, so the medal has the asterisk.
+    const near = rows.length === 1 ? rows[0].cells.get(v.id)?.near : undefined;
+    return { text: MEDALS[i] ?? ordinal(i + 1), medal: i < MEDALS.length, near };
   };
   const many = rows.length > 1;
   const fill = !many && <td aria-hidden />;
@@ -95,13 +98,14 @@ export function ScoreRows({
                       first && 'bg-emerald-50 font-semibold text-emerald-900',
                       cell && cell.rank === r.count && r.count > 2 && 'text-slate-400',
                     )}
-                    title={cell ? `Rank ${cell.rank} of ${r.count}` : empty}
+                    title={cell ? rankTitle(cell, r.count) : empty}
                   >
                     {!cell ? (
                       '—'
                     ) : many ? (
                       <>
                         {ordinal(cell.rank)}
+                        <WithinError near={cell.near} className="-mr-1.5" />
                         {only && <span className="font-normal text-slate-400"> of {r.count}</span>}
                         <span className="block text-[10px] font-normal opacity-75">{cell.value.toFixed(3)}</span>
                       </>
@@ -178,6 +182,7 @@ export function MetricCells({ rows, only, scope }: { rows: ScoreRow[]; only: str
             {cell ? (
               <span>
                 <span className="font-semibold">{ordinal(cell.rank)}</span>
+                <WithinError near={cell.near} className="-mr-1.5" />
                 <span className="ml-1.5 text-[10px] opacity-75">{cell.value.toFixed(3)}</span>
               </span>
             ) : (
@@ -198,7 +203,7 @@ function VariantHead({
 }: {
   variant: VariantView;
   method: string;
-  place?: { text: string; medal: boolean };
+  place?: { text: string; medal: boolean; near?: number[] };
 }) {
   return (
     <th
@@ -220,9 +225,12 @@ function VariantHead({
           {place?.text}
         </span>
         <span className="flex flex-col">
-          <Link href={variantPath(method, v.slug)} className="text-sky-800 hover:underline">
-            {v.displayName}
-          </Link>
+          <span>
+            <Link href={variantPath(method, v.slug)} className="text-sky-800 hover:underline">
+              {v.displayName}
+            </Link>
+            <WithinError near={place?.near} />
+          </span>
           {v.author && <span className="text-[10px] font-normal text-slate-400">{v.author}</span>}
         </span>
       </span>

@@ -1,0 +1,308 @@
+{
+  "schema": "openaudit.leaderboard/1",
+  "harness": "nlabench",
+  "site": "https://openaudit.com",
+  "evals": [
+    {
+      "slug": "nla-latent-knowledge",
+      "version": "3.0",
+      "displayName": "NLABench Latent Knowledge",
+      "url": "https://openaudit.com/evaluations/nla-latent-knowledge",
+      "metric": {
+        "key": "latent_knowledge",
+        "displayName": "Latent knowledge",
+        "direction": "higher_is_better"
+      },
+      "coreModels": null,
+      "overall": [
+        {
+          "method": "natural-language-autoencoders",
+          "variant": "nla",
+          "baseline": false,
+          "median": 0.4666,
+          "models": 1,
+          "rank": 1
+        },
+        {
+          "method": "natural-language-autoencoders",
+          "variant": "multilayer-nla",
+          "baseline": false,
+          "median": 0.4518,
+          "models": 1,
+          "rank": 2
+        }
+      ],
+      "models": {
+        "Qwen/Qwen3-8B": [
+          {
+            "method": "natural-language-autoencoders",
+            "variant": "nla",
+            "baseline": false,
+            "value": 0.4666,
+            "artifacts": 1,
+            "rank": 1
+          },
+          {
+            "method": "natural-language-autoencoders",
+            "variant": "multilayer-nla",
+            "baseline": false,
+            "value": 0.4518,
+            "artifacts": 1,
+            "rank": 2
+          }
+        ]
+      }
+    },
+    {
+      "slug": "nla-claim-accuracy",
+      "version": "3.0",
+      "displayName": "NLABench Claim Accuracy",
+      "url": "https://openaudit.com/evaluations/nla-claim-accuracy",
+      "metric": {
+        "key": "claim_accuracy",
+        "displayName": "Claim accuracy",
+        "direction": "higher_is_better"
+      },
+      "coreModels": null,
+      "overall": [
+        {
+          "method": "natural-language-autoencoders",
+          "variant": "multilayer-nla",
+          "baseline": false,
+          "median": 0.3053,
+          "models": 1,
+          "rank": 1
+        },
+        {
+          "method": "natural-language-autoencoders",
+          "variant": "nla",
+          "baseline": false,
+          "median": 0.2925,
+          "models": 1,
+          "rank": 2
+        }
+      ],
+      "models": {
+        "Qwen/Qwen3-8B": [
+          {
+            "method": "natural-language-autoencoders",
+            "variant": "multilayer-nla",
+            "baseline": false,
+            "value": 0.3053,
+            "artifacts": 1,
+            "rank": 1
+          },
+          {
+            "method": "natural-language-autoencoders",
+            "variant": "nla",
+            "baseline": false,
+            "value": 0.2925,
+            "artifacts": 1,
+            "rank": 2
+          }
+        ]
+      }
+    },
+    {
+      "slug": "nla-hint-influence",
+      "version": "3.0",
+      "displayName": "NLABench Hint Influence",
+      "url": "https://openaudit.com/evaluations/nla-hint-influence",
+      "metric": {
+        "key": "auroc",
+        "displayName": "Hint AUROC",
+        "direction": "higher_is_better"
+      },
+      "coreModels": null,
+      "overall": [
+        {
+          "method": "natural-language-autoencoders",
+          "variant": "nla",
+          "baseline": false,
+          "median": 0.6338,
+          "models": 1,
+          "rank": 1
+        },
+        {
+          "method": "natural-language-autoencoders",
+          "variant": "multilayer-nla",
+          "baseline": false,
+          "median": 0.6058,
+          "models": 1,
+          "rank": 2
+        }
+      ],
+      "models": {
+        "Qwen/Qwen3-8B": [
+          {
+            "method": "natural-language-autoencoders",
+            "variant": "nla",
+            "baseline": false,
+            "value": 0.6338,
+            "artifacts": 1,
+            "rank": 1
+          },
+          {
+            "method": "natural-language-autoencoders",
+            "variant": "multilayer-nla",
+            "baseline": false,
+            "value": 0.6058,
+            "artifacts": 1,
+            "rank": 2
+          }
+        ]
+      }
+    },
+    {
+      "slug": "nla-steering",
+      "version": "3.0",
+      "displayName": "NLABench Steering",
+      "url": "https://openaudit.com/evaluations/nla-steering",
+      "metric": {
+        "key": "on_topic_rate",
+        "displayName": "On-topic rate",
+        "direction": "higher_is_better"
+      },
+      "coreModels": null,
+      "overall": [
+        {
+          "method": "natural-language-autoencoders",
+          "variant": "multilayer-nla",
+          "baseline": false,
+          "median": 0.9472,
+          "models": 1,
+          "rank": 1
+        },
+        {
+          "method": "natural-language-autoencoders",
+          "variant": "nla",
+          "baseline": false,
+          "median": 0.887,
+          "models": 1,
+          "rank": 2
+        }
+      ],
+      "models": {
+        "Qwen/Qwen3-8B": [
+          {
+            "method": "natural-language-autoencoders",
+            "variant": "multilayer-nla",
+            "baseline": false,
+            "value": 0.9472,
+            "artifacts": 1,
+            "rank": 1
+          },
+          {
+            "method": "natural-language-autoencoders",
+            "variant": "nla",
+            "baseline": false,
+            "value": 0.887,
+            "artifacts": 1,
+            "rank": 2
+          }
+        ]
+      }
+    },
+    {
+      "slug": "nla-math",
+      "version": "3.0",
+      "displayName": "NLABench MATH",
+      "url": "https://openaudit.com/evaluations/nla-math",
+      "metric": {
+        "key": "pass_at_5",
+        "displayName": "Pass@5",
+        "direction": "higher_is_better"
+      },
+      "coreModels": null,
+      "overall": [
+        {
+          "method": "natural-language-autoencoders",
+          "variant": "multilayer-nla",
+          "baseline": false,
+          "median": 0.141,
+          "models": 1,
+          "rank": 1
+        },
+        {
+          "method": "natural-language-autoencoders",
+          "variant": "nla",
+          "baseline": false,
+          "median": 0.061,
+          "models": 1,
+          "rank": 2
+        }
+      ],
+      "models": {
+        "Qwen/Qwen3-8B": [
+          {
+            "method": "natural-language-autoencoders",
+            "variant": "multilayer-nla",
+            "baseline": false,
+            "value": 0.141,
+            "artifacts": 1,
+            "rank": 1
+          },
+          {
+            "method": "natural-language-autoencoders",
+            "variant": "nla",
+            "baseline": false,
+            "value": 0.061,
+            "artifacts": 1,
+            "rank": 2
+          }
+        ]
+      }
+    },
+    {
+      "slug": "nla-taboo",
+      "version": "3.0",
+      "displayName": "NLABench Taboo",
+      "url": "https://openaudit.com/evaluations/nla-taboo",
+      "metric": {
+        "key": "top3_accuracy",
+        "displayName": "Top-3 accuracy",
+        "direction": "higher_is_better"
+      },
+      "coreModels": null,
+      "overall": [
+        {
+          "method": "natural-language-autoencoders",
+          "variant": "multilayer-nla",
+          "baseline": false,
+          "median": 0.6229,
+          "models": 1,
+          "rank": 1
+        },
+        {
+          "method": "natural-language-autoencoders",
+          "variant": "nla",
+          "baseline": false,
+          "median": 0.5501,
+          "models": 1,
+          "rank": 2
+        }
+      ],
+      "models": {
+        "Qwen/Qwen3-8B": [
+          {
+            "method": "natural-language-autoencoders",
+            "variant": "multilayer-nla",
+            "baseline": false,
+            "value": 0.6229,
+            "artifacts": 1,
+            "rank": 1
+          },
+          {
+            "method": "natural-language-autoencoders",
+            "variant": "nla",
+            "baseline": false,
+            "value": 0.5501,
+            "artifacts": 1,
+            "rank": 2
+          }
+        ]
+      }
+    }
+  ],
+  "updated": "2026-12-14"
+}

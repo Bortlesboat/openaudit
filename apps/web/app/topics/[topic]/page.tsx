@@ -1,6 +1,7 @@
 import { TOPIC_INFO, TOPIC_LABELS, Tag } from '@/components/catalog/parts';
 import Link from '@/components/link';
 import { AccessTag } from '@/components/methods/subject-board';
+import { WithinError } from '@/components/methods/within-error';
 import { Empty, Page, PageHeader } from '@/components/page';
 import { Section } from '@/components/section';
 import { formatValue, variantPath } from '@/lib/methods';
@@ -166,6 +167,7 @@ function ToolBoard({ tool: t }: { tool: ToolEval }) {
                     >
                       {m.variant.displayName}
                     </Link>
+                    <WithinError near={m.near} />
                     {m.variant.baseline && <Tag className="ml-1.5">baseline</Tag>}
                   </td>
                   <td className="px-2 py-1.5">

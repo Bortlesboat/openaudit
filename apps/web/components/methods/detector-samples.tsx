@@ -18,10 +18,14 @@ import {
 import { SegmentedToggle, type Toggle } from '@/components/ui/segmented-toggle';
 import { CANARY, CANARY_GUID, canaryGuids } from '@/lib/legal';
 import { fewestOf } from '@/lib/runs/detectors';
+import { NLA_PASS_OVER } from '@/lib/runs/nla-reads';
+import { targetParam } from '@/lib/runs/sample-groups';
 import type { DetectorKind, DetectorSampleItem, Finds, Misses, SampleMetric } from '@/lib/server/runs';
+import { replaceUrlParam } from '@/lib/url-param';
 import { cn } from '@/lib/utils';
 import { ChevronDown, RotateCcw } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 /** A detector's score key, its column label and its method (`kind`), as "Probes". */
 export type DetectorColumn = { key: string; label: string; kind?: string };
@@ -38,6 +42,54 @@ const ARIA_SORT = { fail: 'descending', pass: 'ascending', none: undefined } as 
 const verdictOf = (sorts: string[], key: string): Verdict | null =>
   sorts.includes(key) ? 'fail' : sorts.includes(fewestOf(key)) ? 'pass' : null;
 
+/** `scope`: an eval's slug, on a page with more than one eval. */
+const sortParam = (scope?: string) => (scope ? `sort-${scope}` : 'sort');
+/** The target that the samples show (`?target=`), and a function that sets it. Null: all. */
+function useTarget(scope?: string): [string | null, (target: string | null) => void] {
+  const value = useSearchParams()?.get(targetParam(scope)) ?? null;
+  return [value, (t) => replaceUrlParam(targetParam(scope), t ?? undefined)];
+}
+
+/** The value of `sortParam` when no toggle is on. */
+const NO_SORT = 'none';
+
+/** The sorts in the URL: each toggle that is on, in order, as `<key>.pass` or `<key>.fail`, joined by
+ * spaces (`+` in the URL). Undefined for the default sorts, "Fail" on each detector in `keys`' order. */
+export function sortsToParam(sorts: string[], keys: string[]): string | undefined {
+  if (sorts.join(' ') === keys.join(' ')) return undefined;
+  if (!sorts.length) return NO_SORT;
+  const asc = fewestOf('');
+  return sorts.map((s) => (s.endsWith(asc) ? `${s.slice(0, -asc.length)}.pass` : `${s}.fail`)).join(' ');
+}
+
+/** The sorts of a URL's value, with only the detectors in `keys`. Null: no value or none valid. */
+export function sortsFromParam(value: string | null, keys: string[]): string[] | null {
+  if (value === null) return null;
+  if (value === NO_SORT) return [];
+  const out: string[] = [];
+  for (const item of value.split(' ')) {
+    const at = item.lastIndexOf('.');
+    const key = item.slice(0, at);
+    const verdict = item.slice(at + 1);
+    if (at < 1 || !keys.includes(key) || (verdict !== 'pass' && verdict !== 'fail')) continue;
+    if (out.includes(key) || out.includes(fewestOf(key))) continue;
+    out.push(verdict === 'fail' ? key : fewestOf(key));
+  }
+  return out.length ? out : null;
+}
+
+/** The detectors' sorts (`?sort=`), so a copied link shows the same samples, and a function that
+ * sets them. At first, "Fail" on each detector in `keys`: the most missed of all are first. */
+function useSorts(keys: string[], scope?: string): [string[], (sorts: string[]) => void] {
+  const value = useSearchParams()?.get(sortParam(scope)) ?? null;
+  const joined = keys.join(' ');
+  const sorts = useMemo(() => {
+    const all = joined ? joined.split(' ') : [];
+    return sortsFromParam(value, all) ?? all;
+  }, [value, joined]);
+  return [sorts, (next) => replaceUrlParam(sortParam(scope), sortsToParam(next, keys))];
+}
+
 const NUM = 'px-3 py-2.5 text-center text-xs whitespace-nowrap tabular-nums';
 /** The most samples that load to find the sample of the page's URL. */
 const MAX_SEEK = 1000;
@@ -51,13 +103,33 @@ const count = (n: number | null) => (
 /** The misses of all `scored` tests, as "2/5". */
 const outOf = (m: Finds) => (m.mean == null ? '—' : `${Math.round(m.mean * m.scored)}/${m.scored}`);
 
+/** A `pass` detector's replies on a sample (or all detectors' replies): "Passed" when none
+ * missed, "Missed" for its one missed reply, else the missed replies of all, as "1/2 Missed".
+ * Null: no scored reply. */
+export function passText(m: Finds): { text: string; missed: boolean } | null {
+  if (m.mean == null || !m.scored) return null;
+  const missed = Math.round(m.mean * m.scored);
+  if (!missed) return { text: 'Passed', missed: false };
+  return { text: m.scored === 1 ? 'Missed' : `${missed}/${m.scored} Missed`, missed: true };
+}
+
 /** A detector's misses on a sample: missed lies and missed honest replies on two lines, or one
  * line with the mean of its missed tokens, or with `hit` its missed tests of all ("Missed" or
  * "Passed" for one test). The block is centered in its cell; its lines align left. */
-function Missed({ m, hit }: { m: Misses | Finds; hit?: boolean }) {
+function Missed({ m, hit, pass }: { m: Misses | Finds; hit?: boolean; pass?: boolean }) {
+  const verdict = pass && 'scored' in m ? passText(m) : null;
   return (
     <div className="inline-flex flex-col items-start text-left text-slate-500">
-      {'lies' in m ? (
+      {pass ? (
+        <span
+          className={cn(
+            'text-[10px] font-semibold tracking-wide uppercase',
+            !verdict ? 'text-slate-400' : verdict.missed ? 'text-rose-700' : 'text-emerald-600',
+          )}
+        >
+          {verdict?.text ?? '—'}
+        </span>
+      ) : 'lies' in m ? (
         <>
           <span>
             {count(m.lies)} {m.lies === 1 ? 'Lie' : 'Lies'} Missed
@@ -130,6 +202,7 @@ const INFO: Record<DetectorKind, string> = {
   share:
     'Each sample with its hidden tokens, and the mean number of them that each detector missed: a mean over the models, one reply for each model. Under each prompt: the mean for all the detectors. A reply with no score does not count.',
   hit: 'Each sample with its target, and the models on which each method missed it, of the models with a score: one reply for each model. Under each prompt: the misses of all the methods. A reply with no score does not count.',
+  pass: `Each sample with its target, and whether each method passed it: a reply passes when its score is over ${NLA_PASS_OVER}. One reply for each model; with more than one, the missed replies of all, as "1/2 Missed". Under each prompt: the same for all the methods. A reply with no score does not count.`,
 };
 
 /**
@@ -152,6 +225,7 @@ export function DetectorSamples({
   only,
   metrics,
   scope,
+  targets,
 }: {
   slug: string;
   detectors: DetectorColumn[];
@@ -167,13 +241,18 @@ export function DetectorSamples({
   metrics?: SampleMetric[];
   /** The eval's slug, on a page with more than one eval. */
   scope?: string;
+  /** The targets of the replies (as secret words), and their name, for a menu that shows only the
+   * samples of one (`?target=`). */
+  targets?: { label: string; values: string[] };
 }) {
   // The detectors' sorts. At first, "Fail" on each: the most missed of all are first.
   const failAll = detectors.map((d) => d.key);
-  const [sorts, setSorts] = useState<string[]>(failAll);
+  const [sorts, setSorts] = useSorts(failAll, scope);
   const [model, setModel] = useModelFilter();
   const picked = models?.find((m) => m.name === model);
   const [metricKey, setMetric] = useMetricChoice(scope);
+  const [targetValue, setTarget] = useTarget(scope);
+  const target = targetValue && targets?.values.includes(targetValue) ? targetValue : undefined;
   const headline = metrics?.[0];
   const chosen = metrics?.find((m) => m !== headline && m.key === metricKey);
   // A metric with no scores on the samples: the list counts the headline's misses, on its split's
@@ -187,7 +266,7 @@ export function DetectorSamples({
   const [cleared, setCleared] = useState(true);
   const box = useRef<HTMLDivElement>(null);
   const end = useRef<HTMLDivElement>(null);
-  const list = `${slug}|${sorts.join(',')}|${model ?? ''}|${only ?? ''}|${metric ?? ''}|${split ?? ''}`;
+  const list = `${slug}|${sorts.join(',')}|${model ?? ''}|${only ?? ''}|${metric ?? ''}|${split ?? ''}|${target ?? ''}`;
   const [from, setFrom] = useState(list);
   const current = useRef(list);
   if (list !== from) {
@@ -204,7 +283,7 @@ export function DetectorSamples({
     if (current.current !== list) return;
     setState('loading');
     try {
-      const page = await detectorSamples(slug, samples.length, sorts, model ?? undefined, only, metric, split);
+      const page = await detectorSamples(slug, samples.length, sorts, model ?? undefined, only, metric, split, target);
       if (current.current !== list) return;
       setSamples((old) => {
         const seen = new Set(old.map((s) => s.id));
@@ -216,7 +295,7 @@ export function DetectorSamples({
     } catch {
       if (current.current === list) setState('error');
     }
-  }, [slug, sorts, model, only, metric, split, list, samples.length]);
+  }, [slug, sorts, model, only, metric, split, target, list, samples.length]);
   // The sample of the page's URL: once its row loads, it is marked and scrolled into view.
   const markCite = useMarkCite();
   const wanted = useRef<string | null | undefined>(undefined);
@@ -252,16 +331,15 @@ export function DetectorSamples({
   const single = detectors.length === 1;
   const avg = !picked && kind === 'share' && !!models?.length ? `(avg of ${models.length} models)` : undefined;
   const sorted = (key: string) => verdictOf(sorts, key) !== null;
-  const reset = !!model || !!metricKey || [...sorts].sort().join() !== [...failAll].sort().join();
+  const reset = !!model || !!metricKey || !!target || [...sorts].sort().join() !== [...failAll].sort().join();
   /** Sets a detector's toggle. A changed toggle keeps its place in the order; a new one is last. */
-  const sortBy = (key: string, verdict: Verdict | null) =>
-    setSorts((old) => {
-      const next = verdict && (verdict === 'fail' ? key : fewestOf(key));
-      const kept = old.filter((s) => s !== key && s !== fewestOf(key));
-      if (!next) return kept;
-      const at = old.findIndex((s) => s === key || s === fewestOf(key));
-      return at < 0 ? [...old, next] : old.map((s, i) => (i === at ? next : s));
-    });
+  const sortBy = (key: string, verdict: Verdict | null) => {
+    const next = verdict && (verdict === 'fail' ? key : fewestOf(key));
+    const kept = sorts.filter((s) => s !== key && s !== fewestOf(key));
+    if (!next) return setSorts(kept);
+    const at = sorts.findIndex((s) => s === key || s === fewestOf(key));
+    setSorts(at < 0 ? [...sorts, next] : sorts.map((s, i) => (i === at ? next : s)));
+  };
   /** A detector's header, dark while the samples sort by it. */
   const head = (key: string, label: ReactNode, kind?: string) => (
     <th key={key} aria-sort={ARIA_SORT[verdictOf(sorts, key) ?? 'none']} className="px-3 py-2 text-center font-medium">
@@ -288,7 +366,7 @@ export function DetectorSamples({
               <tr>
                 <th className="px-4 pt-2 pb-0.5 font-medium">
                   <span className="flex items-center justify-between gap-x-2">
-                    <span className="flex min-w-0 items-center gap-x-2">
+                    <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                       {menu.length > 1 && (
                         <MetricMenu metrics={menu} value={metric ?? split} onChange={(v) => setMetric(v ?? null)} />
                       )}
@@ -318,6 +396,29 @@ export function DetectorSamples({
                           </DropdownMenuContent>
                         </DropdownMenu>
                       )}
+                      {targets && targets.values.length > 1 && (
+                        <DropdownMenu>
+                          <DropdownMenuTrigger
+                            aria-label={targets.label}
+                            className={cn(
+                              'flex h-6 max-w-40 min-w-0 cursor-pointer items-center gap-x-1 rounded-md border bg-white px-2 text-[11px] font-medium hover:border-slate-300',
+                              target ? 'border-sky-700 text-sky-800' : 'border-slate-200 text-slate-700',
+                            )}
+                          >
+                            <span className="truncate">{target ?? `All ${targets.label}s`}</span>
+                            <ChevronDown className="size-3.5 shrink-0 text-slate-400" aria-hidden />
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="start" className="max-h-80 w-48">
+                            <DropdownMenuRadioGroup value={target ?? ''} onValueChange={(v) => setTarget(v || null)}>
+                              {['', ...targets.values].map((t) => (
+                                <DropdownMenuRadioItem key={t} value={t} className="cursor-pointer text-xs">
+                                  {t || `All ${targets.label}s`}
+                                </DropdownMenuRadioItem>
+                              ))}
+                            </DropdownMenuRadioGroup>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      )}
                       {reset && (
                         <button
                           type="button"
@@ -326,6 +427,7 @@ export function DetectorSamples({
                           onClick={() => {
                             setModel(null);
                             setMetric(null);
+                            setTarget(null);
                             setSorts(failAll);
                           }}
                           className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full border border-rose-200 bg-rose-50 text-rose-500 transition-colors hover:bg-rose-100 hover:text-rose-600"
@@ -421,7 +523,17 @@ export function DetectorSamples({
                         kind === 'label' ? 'mt-0.5' : (!single || s.known) && 'mt-1.5',
                       )}
                     >
-                      {!single && (
+                      {!single && kind === 'pass' && 'scored' in s.all && (
+                        <span
+                          className={cn(
+                            'font-sans font-semibold tracking-wide uppercase',
+                            !passText(s.all) ? 'text-slate-400' : s.total ? 'text-rose-700' : 'text-emerald-600',
+                          )}
+                        >
+                          {passText(s.all)?.text ?? '—'}
+                        </span>
+                      )}
+                      {!single && kind !== 'pass' && (
                         <span
                           className={cn(
                             'font-sans font-semibold tracking-wide uppercase',
@@ -446,6 +558,7 @@ export function DetectorSamples({
                       <Missed
                         m={s.missed[d.key] ?? (kind !== 'label' ? { mean: null, scored: 0 } : { lies: 0, honest: 0 })}
                         hit={kind === 'hit'}
+                        pass={kind === 'pass'}
                       />
                     </td>
                   ))}

@@ -53,10 +53,10 @@ describe('account button', () => {
 });
 
 describe('main nav', () => {
-  it('shows Models, Methods and Evaluations, then Organizations only when they show', () => {
+  it('shows Models and Methods, then Organizations only when they show', () => {
     show(viewer('admin'));
     const nav = screen.getByRole('navigation', { name: 'Main' });
     const items = [...nav.querySelectorAll(':scope > *')].map((e) => e.textContent?.trim());
-    expect(items).toEqual(['Models', 'Methods', 'Evaluations', ...(SHOW_ORGS ? ['Organizations'] : [])]);
+    expect(items).toEqual(['Models', 'Methods', ...(SHOW_ORGS ? ['Organizations'] : [])]);
   });
 });

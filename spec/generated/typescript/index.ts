@@ -886,6 +886,10 @@ export interface MetricDef {
    * The number to show first. At most one per version.
    */
   headline?: boolean;
+  /**
+   * The split of the version's samples that a `custom` metric counts, when its key is not that split's name. The sample lists show that split for the metric.
+   */
+  split?: string;
   description?: string;
 }
 /**

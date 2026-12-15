@@ -1,0 +1,14 @@
+{
+  "marco-bazzani/Qwen3-8B-nla": {
+    "revision": "12c6ed1b1e684bdb8a788c989e2f3d15f9790db3",
+    "model": "Qwen/Qwen3-8B",
+    "blocks": "24",
+    "source": "model card"
+  },
+  "marco-bazzani/nla-qwen3-8b-multilayer": {
+    "revision": "d8978a760da846f3dd6ff9cc9bce20e006e4115f",
+    "model": "Qwen/Qwen3-8B",
+    "blocks": "8-35",
+    "source": "model card"
+  }
+}

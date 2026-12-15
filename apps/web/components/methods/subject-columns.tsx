@@ -3,6 +3,7 @@
 import { MEDALS } from '@/components/catalog/leaders';
 import { InfoPopover } from '@/components/info-popover';
 import Link from '@/components/link';
+import { WithinError } from '@/components/methods/within-error';
 import { RunLink, useRunViewerIfAny } from '@/components/pdf-viewer';
 import {
   coreCount,
@@ -11,6 +12,7 @@ import {
   formatValue,
   median,
   ordinal,
+  rankTitle,
   variantMedians,
   variantPath,
   type BoardRow,
@@ -138,6 +140,7 @@ function Columns({
   );
   const ranked = medians.map((m) => m.variant);
   const best = medians.length > 1 ? medians[0].median : undefined;
+  const nearOf = new Map(medians.map((m) => [m.variant.id, m.near]));
   const shown = [...ranked, ...present.filter((v) => !ranked.includes(v))];
   const listed = only
     ? shown.filter((v) => v.id === only)
@@ -145,9 +148,10 @@ function Columns({
       ? condense(ranked, (v) => v.id === highlight)
       : shown;
   /** "2nd" above the value. */
-  const placed = (rank: number, value: string) => (
+  const placed = (rank: number, value: string, near?: number[]) => (
     <>
       {ordinal(rank)}
+      <WithinError near={near} className="-mr-1.5" />
       <span className="block text-[10px] font-normal opacity-75">{value}</span>
     </>
   );
@@ -275,8 +279,8 @@ function Columns({
             // With core models, a variant without a value on each has no rank and no median.
             const have = core && !v.baseline ? coreCount(ranks, v.id, core) : null;
             const m = have != null && have < core!.length ? null : median(xs);
-            const top = !v.baseline && m != null && m === best;
             const mine = !only && v.id === highlight;
+            const top = !v.baseline && m != null && m === best;
             const place = ranked.indexOf(v) + 1;
             return (
               <tr key={v.id} className="hover:bg-slate-50/60">
@@ -301,9 +305,12 @@ function Columns({
                       {medal(v) ?? (only && place > 0 && ranked.length > 1 ? ordinal(place) : null)}
                     </span>
                     <span className="flex flex-col">
-                      <Link href={variantPath(v.method.slug, v.slug)} className="text-sky-800 hover:underline">
-                        {v.displayName}
-                      </Link>
+                      <span>
+                        <Link href={variantPath(v.method.slug, v.slug)} className="text-sky-800 hover:underline">
+                          {v.displayName}
+                        </Link>
+                        {(medal(v) || only) && <WithinError near={nearOf.get(v.id)} />}
+                      </span>
                       {v.author && <span className="text-[10px] font-normal text-slate-400">{v.author}</span>}
                     </span>
                   </span>
@@ -325,9 +332,11 @@ function Columns({
                     </span>
                   ) : m == null ? (
                     '—'
-                  ) : only && place > 0 && ranked.length > 1
-                      ? placed(place, formatValue(m))
-                      : formatValue(m)}
+                  ) : only && place > 0 && ranked.length > 1 ? (
+                    placed(place, formatValue(m), nearOf.get(v.id))
+                  ) : (
+                    formatValue(m)
+                  )}
                 </td>
                 {rows.map((r, j) => {
                   const cell = r.cells.get(v.id);
@@ -346,12 +355,12 @@ function Columns({
                         c.className,
                         mine && CELL,
                       )}
-                      title={cell ? `Rank ${cell.rank} of ${r.cells.size}` : undefined}
+                      title={cell ? rankTitle(cell, r.cells.size) : undefined}
                     >
                       {mine && <Frame row edge={j === rows.length - 1 ? 'right' : undefined} green={first} />}
                       {lit(r) && <Frame edge={last ? 'bottom' : undefined} green={first} tone={tone} />}
                       {cell && only && r.cells.size > 1
-                        ? placed(cell.rank, formatValue(cell.value))
+                        ? placed(cell.rank, formatValue(cell.value), cell.near)
                         : cell
                           ? formatValue(cell.value)
                           : base != null

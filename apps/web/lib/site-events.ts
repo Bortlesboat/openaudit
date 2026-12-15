@@ -8,6 +8,7 @@ import type { Prisma, PrismaClient } from '#prisma';
 export const SITE_EVENT_KINDS = [
   'model_audited',
   'new_eval',
+  'new_eval_suite',
   'new_eval_version',
   'new_method',
   'new_variant',
@@ -21,6 +22,8 @@ export type LeaderRef = { label: string; href: string; score: string };
 
 /** The data of each kind. */
 export type SiteEventData = {
+  /** new_eval_suite: the suite's slug. */
+  suite?: string;
   /** new_eval_version: the version's changes (Markdown). */
   changes?: string;
   /** new_method: the variants that came with it (the feed shows the public ones). */
@@ -63,6 +66,21 @@ export function newEvalEvent(e: Named & { slug: string; summary?: string | null 
     evalSlug: e.slug,
     title: e.displayName,
     summary: e.summary ?? null,
+  };
+}
+
+/** A new suite of evals. Its evals, new with it, have no events of their own. */
+export function newEvalSuiteEvent(
+  s: Named & { slug: string; summary?: string | null },
+  at: Date,
+): SiteEventInput {
+  return {
+    key: `eval-suite:${s.slug}`,
+    kind: 'new_eval_suite',
+    occurredAt: at,
+    title: s.displayName,
+    summary: s.summary ?? null,
+    data: { suite: s.slug },
   };
 }
 
@@ -165,7 +183,8 @@ export function leaderChanges(before: MethodLeaders, after: MethodLeaders, at: D
   return out;
 }
 
-type EvalLike = Named & { id: string; slug: string; summary?: string | null };
+type EvalLike = Named & { id: string; slug: string; summary?: string | null; suiteId?: string | null };
+type SuiteLike = Named & { id: string; slug: string; summary?: string | null };
 type VersionLike = {
   id: string;
   evalId: string;
@@ -178,9 +197,11 @@ type MethodLike = Named & { id: string; slug: string; tagline?: string | null; s
 type VariantLike = Named & { methodId: string; slug: string; summary?: string | null };
 
 /**
- * The events of an eval import: each new eval, and each version that is published now (new, or a
- * draft before) of an eval that had another version already. `created`: the new evals. `written`:
- * the versions that the import creates or updates. `old`: the versions in the database before it.
+ * The events of an eval import: each new suite, each new eval that is not in a new suite, and each
+ * version that is published now (new, or a draft before) of an eval that had another version
+ * already. `created`: the new evals. `written`: the versions that the import creates or updates.
+ * `old`: the versions in the database before it. `suites`: the new suites (one event each, for them
+ * and their evals).
  */
 export function evalEvents(
   created: EvalLike[],
@@ -188,12 +209,19 @@ export function evalEvents(
   old: VersionLike[],
   evals: EvalLike[],
   at: Date,
+  suites: SuiteLike[] = [],
 ): SiteEventInput[] {
   const fresh = new Set(created.map((e) => e.id));
+  const newSuites = new Set(suites.map((s) => s.id));
+  const inNewSuite = new Set(evals.filter((e) => e.suiteId && newSuites.has(e.suiteId)).map((e) => e.id));
   const before = new Map(old.map((v) => [v.id, v]));
-  const out = created.map((e) => newEvalEvent(e, at));
+  const out = [
+    ...suites.map((s) => newEvalSuiteEvent(s, at)),
+    ...created.filter((e) => !inNewSuite.has(e.id)).map((e) => newEvalEvent(e, at)),
+  ];
   for (const v of written) {
-    if (v.status !== 'published' || fresh.has(v.evalId) || before.get(v.id)?.status === 'published') continue;
+    if (v.status !== 'published' || fresh.has(v.evalId) || inNewSuite.has(v.evalId)) continue;
+    if (before.get(v.id)?.status === 'published') continue;
     if (!old.some((x) => x.evalId === v.evalId && x.id !== v.id)) continue;
     const e = evals.find((x) => x.id === v.evalId);
     if (e) out.push(newEvalVersionEvent(e, v, at));

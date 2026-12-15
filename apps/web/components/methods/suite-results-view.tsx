@@ -5,7 +5,7 @@ import { Ranked } from '@/components/methods/condense';
 import { ScoreRows } from '@/components/methods/score-rows';
 import { Scorecard } from '@/components/methods/scorecard';
 import { SeedCharts } from '@/components/methods/seed-charts';
-import { SeedTable, seedPlace } from '@/components/methods/seed-table';
+import { SeedTable, seedNear, seedPlace } from '@/components/methods/seed-table';
 import { SparsityCharts } from '@/components/methods/sparsity-charts';
 import { FLUSH } from '@/components/methods/table';
 import { Panel, ResultsTitle, TitleName, TitlePlace } from '@/components/panel';
@@ -17,11 +17,14 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import {
+  NEAR_PLACES,
   baseParts,
   baseSlug,
   formatParam,
+  hasNear,
   matchKey,
   pickedText,
+  plainScorecard,
   scorecardView,
   seedCharts,
   seededViews,
@@ -46,6 +49,7 @@ export type SuiteInput = MethodInput & { method: MethodInput['method'] & { slug:
  * The results table is titled `title`. `eyebrow` and `sub`: as in `Panel`, for the results
  * table. `variantRows`: the results table has a row for each
  * variant, best first. `noBaselines`: the results table has no baselines. `noCharts`: no charts.
+ * `plain`: also a results table for evals in suites with no `matched` rule (`plainScorecard`).
  * `footer`: under the last row of each table.
  */
 export function SuiteResultsView({
@@ -61,6 +65,7 @@ export function SuiteResultsView({
   variantRows,
   noBaselines,
   noCharts,
+  plain,
   footer,
 }: {
   input: SuiteInput;
@@ -75,14 +80,16 @@ export function SuiteResultsView({
   variantRows?: boolean;
   noBaselines?: boolean;
   noCharts?: boolean;
+  plain?: boolean;
   footer?: ReactNode;
 }) {
   const [choices, setChoices] = useState<Choices>(initial);
   const { method, params: defs, artifacts } = input;
   const view = useMemo(() => scorecardView(input, choices), [input, choices]);
   const seeded = useMemo(() => seededViews(input, choices), [input, choices]);
+  const board = useMemo(() => (plain ? plainScorecard(input, choices.on) : null), [plain, input, choices.on]);
   const { match, bases, base, keys, options, picked, at, group, shown, rows, jobs } = view;
-  if (!(match && at != null) && !seeded.length) return null;
+  if (!(match && at != null) && !seeded.length && !board?.rows.length) return null;
   const xKey = matchKey(match);
   const defOf = new Map(defs.map((d) => [d.key, d]));
   const groupText = pickedText(keys, picked, defs);
@@ -225,6 +232,46 @@ export function SuiteResultsView({
         ) : null}
       </div>
 
+      {board?.subject && board.rows.length > 0 && (
+        <Panel
+          title={title}
+          action={
+            board.subjects.length > 1 ? (
+              <Choice
+                label="Model"
+                value={baseSlug(board.subject)}
+                options={board.subjects.map((s) => ({ value: baseSlug(s), label: names[s] ?? s }))}
+                onValueChange={(on) => choose({ on })}
+              />
+            ) : (
+              <span className="text-[11px] font-medium text-slate-700">
+                <span className="font-normal text-slate-400">Model</span> {names[board.subject] ?? board.subject}
+              </span>
+            )
+          }
+          info={
+            <>
+              Each value is the main score of the evaluation&apos;s newest version, on the same model. With more than
+              one artifact, it is their median. The scales differ, so compare values only in one column. A dash: no
+              result. Green: first place.{' '}
+              {board.rows.length > 1
+                ? 'Rows go by mean rank over the evaluations, best first.'
+                : 'Rows go by rank, best first.'}{' '}
+              {hasNear(board.rows) && NEAR_PLACES}
+            </>
+          }
+        >
+          <ScoreRows
+            rows={noBaselines ? board.rows.map((r) => ({ ...r, baselines: [] })) : board.rows}
+            variants={noBaselines ? board.shown.filter((v) => !v.baseline) : board.shown}
+            method={method.slug}
+            empty="No result on this model"
+            className={cn(FLUSH, 'min-w-0')}
+          />
+          {footer}
+        </Panel>
+      )}
+
       {seeded.map((s) => {
         const by = s.key ? (defOf.get(s.key)?.label ?? s.key) : 'Group';
         const one = current && variantSeedView(input, current.id, s.job.eval.slug);
@@ -243,7 +290,10 @@ export function SuiteResultsView({
                   <EvalLink slug={s.job.eval.slug} className="text-sky-800 hover:underline">
                     {s.job.eval.displayName}
                   </EvalLink>
-                  <TitlePlace place={seedPlace(s.rows, s.metrics, current.id)} />
+                  <TitlePlace
+                    place={seedPlace(s.rows, s.metrics, current.id)}
+                    near={seedNear(s.rows, s.metrics, current.id)}
+                  />
                 </>
               ) : brief ? (
                 <ResultsTitle>
@@ -263,8 +313,9 @@ export function SuiteResultsView({
               !current && (
                 <>
                   {s.job.eval.summary} Each variant has the same recipe, trained with {s.seeds} seeds. Each value is the
-                  mean over the seeds. Hover a value for its standard error. Green: first place. Hover a metric name for
-                  what it measures. Click a row for the results of its variant at each{' '}
+                  mean over the seeds. Green: first place. Hover a value for its standard error.{' '}
+                  {s.rows.some((r) => seedNear(s.rows, s.metrics, r.variant.id)) && `${NEAR_PLACES} `} Hover a metric
+                  name for what it measures. Click a row for the results of its variant at each{' '}
                   {s.key ? by.toLowerCase() : 'setting'}.
                 </>
               )

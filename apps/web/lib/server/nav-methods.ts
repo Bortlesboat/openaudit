@@ -10,8 +10,9 @@ import { ttlCache } from '@/lib/server/ttl-cache';
 import { TOPIC_LABELS } from '@/lib/topics';
 import type { EvalLink, MethodGroup, Topic } from '@openaudit/spec';
 
-/** An eval where a variant is in the top 3. `place`: 1, 2 or 3. */
-export type Medal = { label: string; slug: string; place: number };
+/** An eval where a variant is in the top 3. `place`: 1, 2 or 3. `near`: the other places that it is
+ * within error of. */
+export type Medal = { label: string; slug: string; place: number; near?: number[] };
 
 type Variant = { label: string; href: string; summary: string | null; author: string | null; date: string | null };
 type BareMethod = { label: string; href: string; group: MethodGroup; summary: string; variants: Variant[] };
@@ -38,8 +39,10 @@ export function withMedals(methods: BareMethod[], rows: EvalListRow[]): NavMetho
   const medalsOf = (href: string) =>
     rows
       .flatMap((r) => {
-        const place = (r.top ?? r.best).findIndex((l) => l.href === href) + 1;
-        return place ? [{ label: r.label, slug: r.slug, place }] : [];
+        const top = r.top ?? r.best;
+        const place = top.findIndex((l) => l.href === href) + 1;
+        const near = top[place - 1]?.near;
+        return place ? [{ label: r.label, slug: r.slug, place, ...(near && { near }) }] : [];
       })
       .sort((a, b) => a.place - b.place || a.label.localeCompare(b.label));
   return methods.map((m) => ({

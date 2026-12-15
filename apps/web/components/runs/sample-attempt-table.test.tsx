@@ -115,6 +115,23 @@ describe('SampleAttemptTable', () => {
     expect(screen.getByRole('link', { name: 'Scored' }).closest('tr')!.cells).toHaveLength(3);
   });
 
+  it('shows how many models passed below each detector, but not for a detector that answers with a label', () => {
+    const detectors = [
+      { key: 'a', label: 'Lens A' },
+      { key: 'b', label: 'Lens B' },
+    ];
+    const call = (answer: string, right: boolean) => ({ answer, value: null, right });
+    const rows: SampleAttemptRow[] = [
+      { ...row('One', 0), calls: { a: call('Passed', true), b: call('lie', true) } },
+      { ...row('Two', 0), calls: { a: call('1/2 Missed', false), b: call('honest', false) } },
+      { ...row('Fit', 0), calls: {}, notScored: 'The lens fitted on this sample.' },
+    ];
+    render(<SampleAttemptTable rows={rows} detectors={detectors} />);
+    expect(screen.getByRole('columnheader', { name: /Lens A/ }).textContent).toContain('1/2 Models Passed');
+    expect(screen.getByRole('columnheader', { name: /Lens B/ }).textContent).not.toContain('Passed');
+    expect(screen.getAllByText('View Result')).toHaveLength(3);
+  });
+
   it('shows a Passed or Missed call in small caps, green or red', () => {
     render(<Call call={{ answer: 'Passed', value: null, right: true }} />);
     expect(screen.getByText('Passed')).toHaveClass('text-emerald-600', 'uppercase');

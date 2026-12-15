@@ -99,9 +99,6 @@ export function AttemptLogLinks({ found, attempt }: { found: Found; attempt: Sho
           </Download>
         </span>
       )}
-      <span className="block text-slate-500">
-        Run log as JSON: <code className="font-mono text-[11px]">inspect log convert --to json FILE</code>
-      </span>
     </>
   );
 }

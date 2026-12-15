@@ -7,8 +7,15 @@ import { useMemo, useState, type ReactNode } from 'react';
 /** A value that a column sorts by. Null: last, in both directions. */
 export type SortValue = string | number | null;
 /** A column. `sorts: false`: its header does not sort. `info`: an icon after the label, out of
- * the sort button. */
-export type SortColumn = { key: string; label: ReactNode; className?: string; sorts?: false; info?: ReactNode };
+ * the sort button. `note`: a line below the label. */
+export type SortColumn = {
+  key: string;
+  label: ReactNode;
+  className?: string;
+  sorts?: false;
+  info?: ReactNode;
+  note?: ReactNode;
+};
 /** A table row, with its value for each column that sorts. */
 export type SortRow = { key: string; values: Record<string, SortValue>; node: ReactNode };
 type Sort = { column: string; dir: 'asc' | 'desc' } | null;
@@ -100,6 +107,7 @@ export function SortTable({
                   </button>
                   {c.info && <span className="inline-flex shrink-0">{c.info}</span>}
                 </span>
+                {c.note && <span className="block text-[10px]/4 font-normal text-slate-400">{c.note}</span>}
               </th>
             );
           })}

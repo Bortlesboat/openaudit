@@ -1,0 +1,12 @@
+{
+  "nlaRelease": {
+    "repo": "https://github.com/safety-research/nla-release",
+    "commit": "48a597e4ca82092d8623e0b2718f39ab21e5c97f"
+  },
+  "neuronpedia": {
+    "repo": "https://github.com/hijohnnylin/neuronpedia",
+    "commit": "ec5ddb70186445f6e485c259bb46b17cd5e0907a",
+    "path": "apps/nla",
+    "patch": "patches/neuronpedia-nla-multislot.patch"
+  }
+}

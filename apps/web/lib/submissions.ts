@@ -130,6 +130,27 @@ export const HARNESSES: Record<string, Harness[]> = {
         'The read plan of each question (its layers and token positions) is for Qwen3.6-27B. A summarizer and a Claude judge score the readouts: about $50 to $160 of API calls for each lens with the Batch API.',
     },
   ],
+  'natural-language-autoencoders': [
+    {
+      path: 'evals/nlabench',
+      evals: [
+        'nla-latent-knowledge',
+        'nla-claim-accuracy',
+        'nla-hint-influence',
+        'nla-steering',
+        'nla-math',
+        'nla-taboo',
+      ],
+      artifact: 'NLA',
+      formats: [
+        "A Hugging Face repo with the verbalizer's weights, its tokenizer and nla_meta.yaml. It can read one block or more of the model: give them with --blocks.",
+      ],
+      smoke: { model: 'Qwen/Qwen3-8B', time: 'about 15 minutes on one GPU with --limit 3, and $2 of judge calls' },
+      models: ['Qwen/Qwen3-8B'],
+      anyModel: false,
+      modelData: 'The items are for Qwen3-8B: its wrong answers, and the versions of it that hide a word.',
+    },
+  ],
   probes: [VARIED_DECEPTION],
   'llm-monitors': [VARIED_DECEPTION],
   'logprob-classifiers': [VARIED_DECEPTION],

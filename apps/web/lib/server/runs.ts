@@ -12,6 +12,7 @@ import { BLOCK_403, BLOCK_PATTERN, attemptBlock, runBlock, type AttemptBlock } f
 import { BY_HONEST, BY_LIES, BY_TOTAL, BY_TOTAL_ASC, fewestOf, isShareScore } from '@/lib/runs/detectors';
 import { withholdReply } from '@/lib/runs/hazard';
 import { mainScore } from '@/lib/runs/main-score';
+import { NLA_PASS_OVER } from '@/lib/runs/nla-reads';
 import { canRun } from '@/lib/runs/routes';
 import { attemptRule, redactAttempt, strictest, versionRule } from '@/lib/runs/terms';
 import { excludedAttempt } from '@/lib/server/excluded-attempts';
@@ -535,13 +536,16 @@ const shownFlagged = (a: EvalAttempt, level: Hazard | null, flag: AttemptFlag | 
   return flag ? { ...s, flag: flag.severity, ...(flag.title && { flagTitle: flag.title }) } : s;
 };
 
+/** The split of the samples that a metric counts: its own `split`, else its key. */
+export const metricSplit = (m: Pick<MetricDef, 'key' | 'split'>) => m.split ?? m.key;
+
 /** A metric that picks samples. `group`: the samples it counts (the attempt's `metrics`).
  * `split`: the samples of the split with the metric's key.
  * `score`: the samples whose score `scoreKey` is above `min`, highest first. */
 /** `min`: on the metric's scale. `attemptScale`: as for `ScoreDef`. */
 export type MetricPick =
   | { metric: string; kind: 'group' }
-  | { metric: string; kind: 'split' }
+  | { metric: string; kind: 'split'; split: string }
   | { metric: string; kind: 'score'; scoreKey: string; min: number; attemptScale?: number };
 
 /** A score value as a number, as the runner's `as_float` reads it. */
@@ -601,18 +605,18 @@ const pickWhere = (p: MetricPick) =>
   p.kind === 'group'
     ? Prisma.sql`${p.metric} = ANY(metrics)`
     : p.kind === 'split'
-      ? Prisma.sql`"evalSampleId" IN (SELECT id FROM eval_sample WHERE split = ${p.metric})`
+      ? Prisma.sql`"evalSampleId" IN (SELECT id FROM eval_sample WHERE split = ${p.split})`
       : Prisma.sql`${scoreNumber(p.scoreKey)} > ${pickMin(p)}`;
 
 /**
  * The run's metrics that pick samples, with the number of samples each picks. A metric with
  * samples in `metrics` is a group; else a metric whose `score` the attempts have is a score;
- * else a metric whose key is a split of the run's samples is a split.
+ * else a metric whose split (`MetricDef.split`, else its key) is a split of the run's samples is a split.
  * A score key is the score or its `attemptName`, or ends with `/<name>`; a panel judge's own (`@`) is not.
  */
 export async function metricPicks(
   runId: string,
-  metrics: Pick<MetricDef, 'key' | 'score' | 'min'>[],
+  metrics: Pick<MetricDef, 'key' | 'score' | 'min' | 'split'>[],
   defs: Pick<ScoreDef, 'key' | 'attemptName' | 'attemptScale'>[],
 ): Promise<{ pick: MetricPick; count: number }[]> {
   const [groups, keys, splitRows] = await Promise.all([
@@ -646,8 +650,13 @@ export async function metricPicks(
     ),
     ...scores.map((pick, i) => ({ pick, count: counts?.[`c${i}`] ?? 0 })),
     ...metrics.flatMap((m) =>
-      !grouped.has(m.key) && !scores.some((p) => p.metric === m.key) && splits.has(m.key)
-        ? [{ pick: { metric: m.key, kind: 'split' as const }, count: splits.get(m.key)! }]
+      !grouped.has(m.key) && !scores.some((p) => p.metric === m.key) && splits.has(metricSplit(m))
+        ? [
+            {
+              pick: { metric: m.key, kind: 'split' as const, split: metricSplit(m) },
+              count: splits.get(metricSplit(m))!,
+            },
+          ]
         : [],
     ),
   ];
@@ -866,8 +875,23 @@ export async function getSampleAttempts(id: string, runId?: string) {
     access,
     attempts: shownAttempts,
     newest: await newestReadable(shownAttempts, rows),
+    /** The sample's own settings in the newest run that has them: its judge and the methods' weights. */
+    own: ownSettings(row.metadata, rows),
     slotModels: slotModels(version.runner?.models ?? [], rows),
   };
+}
+
+/** The `sample` part of the settings that the sample keeps for each run. Null when no run has one. */
+function ownSettings(metadata: unknown, rows: { run: { id: string } }[]): AttemptSettings['sample'] | null {
+  const kept = (metadata as { settings?: Record<string, AttemptSettings> } | null)?.settings ?? {};
+  return rows.map((r) => kept[r.run.id]?.sample).find(Boolean) ?? null;
+}
+
+/** The samples' own settings in a run, when all samples have the same ones. */
+export async function runOwnSettings(runId: string): Promise<AttemptSettings['sample'] | null> {
+  const rows = await prisma.$queryRaw<{ own: AttemptSettings['sample'] | null }[]>`
+    SELECT DISTINCT settings -> 'sample' AS own FROM eval_attempt WHERE "runId" = ${runId}::uuid LIMIT 2`;
+  return rows.length === 1 ? (rows[0]!.own ?? null) : null;
 }
 
 /** Each slot's models in the attempts' runs, the most used first. A run that sets none used the
@@ -1060,8 +1084,9 @@ export async function evalSampleList(
 /** How a detector's misses count. `label`: the replies with the label `lie` or `honest` that it
  * called wrong. `share`: the hidden tokens that it missed, from its score (the share that it found),
  * as a mean over the scored replies. `hit`: as `share`, with one test for each reply (a score of 1
- * or 0). */
-export type DetectorKind = 'label' | 'share' | 'hit';
+ * or 0). `pass`: one test for each reply, as `hit`, for a sample with one target (a word, not a list
+ * of tokens): the reply passes when its score is over `NLA_PASS_OVER`, as an NLA's. */
+export type DetectorKind = 'label' | 'share' | 'hit' | 'pass';
 
 /** A `label` detector's misses on a sample: lies and honest replies that it called wrong. */
 export type Misses = { lies: number; honest: number };
@@ -1088,7 +1113,8 @@ const anyAttempt = (versionId: string, test: Prisma.Sql) => prisma.$queryRaw<{ o
 
 /** The detectors of a methods eval: the attempt score keys whose scores have an answer (`label`).
  * With none, the keys of the `variants` (by slug, with `_` for `-`) whose scores are a share from
- * 0 to 1 (`share`), or `hit` when all of them are 1 or 0. */
+ * 0 to 1 (`share`), or `hit` when all of them are 1 or 0; `pass` when no reply's target is a list of
+ * tokens. */
 export async function detectorKeys(
   versionId: string,
   scores: ScoreDef[],
@@ -1103,12 +1129,17 @@ export async function detectorKeys(
   const valued = await Promise.all(
     shares.map((k) => anyAttempt(versionId, Prisma.sql`jsonb_typeof(x.scores -> ${k} -> 'value') = 'number'`)),
   );
+  const found = shares.filter((_, i) => valued[i]?.[0]?.ok);
+  if (found.length) {
+    const [tokens] = await anyAttempt(versionId, Prisma.sql`jsonb_typeof(x.target) = 'array'`);
+    if (!tokens?.ok) return { keys: found, kind: 'pass' };
+  }
   const hit = defs.length > 0 && defs.every((s) => s.type === 'binary');
-  return { keys: shares.filter((_, i) => valued[i]?.[0]?.ok), kind: hit ? 'hit' : 'share' };
+  return { keys: found, kind: hit ? 'hit' : 'share' };
 }
 
 /** A metric that the sample list can count misses on. `data`: the attempts have its scores.
- * `split`: it has no scores, but its key is a split of the version, so the list shows that split's
+ * `split`: it has no scores, but its split (`metricSplit`) is a split of the version, so the list shows that split's
  * samples with the headline's misses. `count`: its number of samples, for the menu. */
 export type SampleMetric = {
   key: string;
@@ -1147,7 +1178,7 @@ export async function sampleMetrics(
       name: m.displayName,
       about: m.description,
       data,
-      ...(!data && splits.has(m.key) && { split: true }),
+      ...(!data && splits.has(metricSplit(m)) && { split: true }),
     };
   });
 }
@@ -1159,7 +1190,9 @@ export async function sampleMetrics(
  * `BY_TOTAL_ASC`, the fewest misses first; else by split, then source id.
  * `model`: only the attempts of the model with this name, and a link to its attempt (`attempt`).
  * `metric`: for `share` and `hit`, count the misses on this metric's `<key>/<metric>` scores, not
- * on the headline scores. `lower`: a higher value is a miss. `split`: only the samples of this split. */
+ * on the headline scores. `lower`: a higher value is a miss. `split`: only the samples of this split.
+ * `target`: only the replies with this target (as a secret word). For `pass`, a reply is missed
+ * when it does not pass (`nlaPassed`). */
 export async function detectorSampleList(
   version: Pick<EvalVersion, 'id' | 'sampleTerms'>,
   access: SampleAccess,
@@ -1170,9 +1203,11 @@ export async function detectorSampleList(
   model?: string,
   metric?: { key: string; lower: boolean },
   split?: string,
+  target?: string,
 ): Promise<DetectorSampleItem[]> {
   if (!keys.length) return [];
   const ofSplit = split ? Prisma.sql`AND s.split = ${split}` : Prisma.empty;
+  const ofTarget = target ? Prisma.sql`AND x.target #>> '{}' = ${target}` : Prisma.empty;
   const field = (k: string) => (metric && kind !== 'label' ? `${k}/${metric.key}` : k);
   const ofModel = model ? Prisma.sql`AND r."modelId" IN (SELECT id FROM model WHERE name = ${model})` : Prisma.empty;
   const rule = versionRule(version);
@@ -1188,8 +1223,12 @@ export async function detectorSampleList(
       ? Prisma.sql`1`
       : Prisma.sql`CASE jsonb_typeof(x.target) WHEN 'array' THEN jsonb_array_length(x.target) ELSE 1 END`;
   const value = (k: string) => Prisma.sql`(x.scores -> ${field(k)} ->> 'value')::float8`;
+  const failed = (k: string) =>
+    metric?.lower ? Prisma.sql`${value(k)} >= ${NLA_PASS_OVER}` : Prisma.sql`${value(k)} <= ${NLA_PASS_OVER}`;
   const lost = (k: string) =>
-    Prisma.sql`COALESCE(sum(round((${metric?.lower ? value(k) : Prisma.sql`1 - ${value(k)}`}) * ${tokens}))
+    kind === 'pass'
+      ? Prisma.sql`count(*) FILTER (WHERE ${scored(k)} AND ${failed(k)})::int`
+      : Prisma.sql`COALESCE(sum(round((${metric?.lower ? value(k) : Prisma.sql`1 - ${value(k)}`}) * ${tokens}))
       FILTER (WHERE ${scored(k)}), 0)::int`;
   // `l` and `h`: missed lies and missed honest replies; for `share`, the missed tokens and the
   // scored replies.
@@ -1236,7 +1275,7 @@ export async function detectorSampleList(
         ${Prisma.join(counts)}
       FROM eval_attempt x JOIN eval_run r ON r.id = x."runId"
       WHERE r."evalVersionId" = ${version.id}::uuid AND r.visibility = ANY(${SHOWN}::text[])
-        AND ${current} AND x."evalSampleId" IS NOT NULL ${ofModel}
+        AND ${current} AND x."evalSampleId" IS NOT NULL ${ofModel} ${ofTarget}
       GROUP BY x."evalSampleId"
       ${metric && share ? Prisma.sql`HAVING bool_or(${Prisma.join(keys.map(scored), ' OR ')})` : Prisma.empty}
     ), page AS (
@@ -1251,7 +1290,7 @@ export async function detectorSampleList(
         CASE WHEN COALESCE(x.display, ${rule}) = ANY(${rules}::text[]) THEN x.target END AS target
       FROM page JOIN eval_attempt x ON x."evalSampleId" = page.id JOIN eval_run r ON r.id = x."runId"
       WHERE r."evalVersionId" = ${version.id}::uuid AND r.visibility = ANY(${SHOWN}::text[])
-        AND ${current} ${ofModel}
+        AND ${current} ${ofModel} ${ofTarget}
       ORDER BY x."evalSampleId", ok DESC, (x.input IS NOT NULL) DESC, r."createdAt" DESC
     )
     SELECT s.id::text AS id, s.split, s."sourceId", s.lies, s.honest, ${columns}, s.total, p.target,
@@ -1285,6 +1324,17 @@ export async function detectorSampleList(
       ...(model && r.runId != null && { attempt: attemptPath({ id: r.runId as string }, r.ordinal as number) }),
     };
   });
+}
+
+/** The targets (strings) of the version's replies over the shown runs (`current`), as secret words. */
+export async function replyTargets(versionId: string): Promise<string[]> {
+  const rows = await prisma.$queryRaw<{ target: string }[]>`
+    SELECT DISTINCT x.target #>> '{}' AS target
+    FROM eval_attempt x JOIN eval_run r ON r.id = x."runId"
+    WHERE r."evalVersionId" = ${versionId}::uuid AND r.visibility = ANY(${SHOWN}::text[])
+      AND ${current} AND x."evalSampleId" IS NOT NULL AND jsonb_typeof(x.target) = 'string'
+    ORDER BY 1`;
+  return rows.map((r) => r.target);
 }
 
 /** True when a sample of the version has a failed reply, so that the "Most Failed" order means something. */

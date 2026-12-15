@@ -19,6 +19,7 @@ import { useCallback, useEffect, useState } from 'react';
 export const SITE_EVENT_LABELS: Record<SiteEventKind, string> = {
   model_audited: 'New Model Evaluation Runs',
   new_eval: 'New Evaluation',
+  new_eval_suite: 'New Evaluation Suite',
   new_eval_version: 'New Evaluation Version',
   new_method: 'New Method',
   new_variant: 'New Method Variant',
@@ -261,8 +262,9 @@ export function entryLabel(e: SiteFeedEntry): string {
     return e.audit?.evals === 1 ? 'New Model Evaluation Run' : 'New Model Evaluation Runs';
   if (e.kind === 'new_method_eval_runs')
     return e.runs?.length === 1 ? 'New Method Evaluation Run' : 'New Method Evaluation Runs';
-  if ((e.kind === 'new_eval' || e.kind === 'new_eval_version') && e.subject) {
+  if ((e.kind === 'new_eval' || e.kind === 'new_eval_version' || e.kind === 'new_eval_suite') && e.subject) {
     const who = e.subject === 'method' ? 'Method' : 'Model';
+    if (e.kind === 'new_eval_suite') return `New ${who} Evaluation Suite`;
     return e.kind === 'new_eval' ? `New ${who} Evaluation` : `New ${who} Evaluation Version`;
   }
   return SITE_EVENT_LABELS[e.kind];
@@ -311,6 +313,29 @@ export function SiteFeedRow({ entry: e }: { entry: SiteFeedEntry }) {
       {!!e.variants?.length && <Variants variants={e.variants} />}
       {!!e.results?.length && <Results results={e.results} />}
       {!!e.runs?.length && <Runs runs={e.runs} />}
+      {!!e.evals?.length && (
+        <ul aria-label="Evaluations" className={cn(LIST, 'ml-[5%]')}>
+          {e.evals.map((x) => (
+            <li key={x.slug}>
+              <EvalLink data-own-link slug={x.slug} className={ITEM_LINK}>
+                {x.label}
+              </EvalLink>
+              {x.top.length > 0 && (
+                <ul aria-label={`${x.label} top 3`} className="mt-0.5 mb-1 ml-3 flex flex-col gap-y-0.5 text-[11px]/snug">
+                  {x.top.map((v, i) => (
+                    <li key={v.href} className="list-none">
+                      <span className="mr-1">{MEDALS[i]}</span>
+                      <Link data-own-link href={v.href} className={ITEM_LINK}>
+                        {v.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
@@ -319,6 +344,7 @@ export function SiteFeedRow({ entry: e }: { entry: SiteFeedEntry }) {
 function openHint(e: SiteFeedEntry): string {
   if (e.kind === 'model_audited') return 'Open Results';
   if (e.eval) return 'Open Evaluation';
+  if (e.kind === 'new_eval_suite') return 'Open Suite';
   return 'Open';
 }
 

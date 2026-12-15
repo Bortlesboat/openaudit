@@ -33,14 +33,16 @@ export type WsbLens = {
 /** A model that the harness uses: its id, and the name to show. */
 export type WsbModel = { model: string; name: string };
 
-/** The family's settings. `route`: how the judge runs ("Batch API"). `metric`: the family's metric
- * ("pass_rate" or "pair_rate"). `readouts`: by score key, who made that lens's readouts. */
+/** A sample's own settings. `route`: how the judge runs ("Batch API"). `metric`: a WorkspaceBench
+ * family's metric ("pass_rate" or "pair_rate"). `readouts`: by score key, who made that lens's
+ * readouts. `nlas`: by score key, each NLA's weights, and the layers that it reads ("24", "8-35"). */
 export type WsbSettings = {
   judge?: WsbModel;
   summarizer?: WsbModel;
   route?: string;
   metric?: string;
   readouts?: Record<string, { by: string; url?: string }>;
+  nlas?: Record<string, { repo: string; url: string; layers: string }>;
 };
 
 /** A WorkspaceBench question's readouts (`workspacebench-logs.py`). `regex`: the family has no

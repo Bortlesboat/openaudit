@@ -73,6 +73,12 @@ has no mark there. So give each score that the sample page shows a direction or 
 sense, and `none` when its mark would mislead (APE's persuasion score: a high score is bad only on a
 harmful topic).
 
+**A metric that counts a subset.** When a `custom` metric scores only some samples (one topic, one
+kind of question), give it `split`: the name of that split in the version's `splits`. Then the
+sample lists show that split for the metric, and each sample in it has a score. Without `split`,
+the list for that metric shows all samples, and most of them have no score. The key can then be
+any name (`historical_period` with `split: "period"`).
+
 The marks show only on the run and sample pages, and in their pass and fail filters. The results and
 the cards use the score values and the metrics, not the marks.
 
@@ -142,6 +148,25 @@ Check the output for the pass or fail warning. Then open the run at `http://loca
 - The sample pages show the scores with their seed names, and pass and fail the right way round.
   Read one sample of each kind, and check its mark against the transcript.
 - The mark at the top of a sample page and the marks under Results agree.
+
+Then read one sample page of each kind, and the sheet that opens from the eval's samples, as a person
+who does not know the eval. Compare with a good one, such as a sample of `workspace-lens-readout`. Fix
+the page or the log if you cannot answer these from what shows:
+
+- What does this sample test? One line is enough.
+- What is the target, and why is it the target of this sample? Give it its own name ("Secret Word",
+  not "Target") when that helps. Show what the judge knows and the model does not.
+- What did the model do? When there is no reply, say why.
+- What did the judge, or the rule, see and decide? Show a list as separate items, and show each label
+  in words, not as a code. Check some verdicts against the raw files: the page must not say less, or
+  something else, than the judge did.
+- For a method: which token and which layers does it read, and which weights are they?
+- The left bar has the judge and each other setting that changes the result as its own row, not in
+  "Run Notes" or "Other". A log gives them in the sample metadata key `openauditSettings`
+  (`attempt_settings.py`, and `sampleRows` in `attempt-facts.tsx`).
+
+Do not explain too much. Show a fact with a short label, not a paragraph. Help text goes behind a `?`.
+Do not show the same fact two times in one column, and leave out metadata that tells the reader nothing.
 
 ## 6. Fix stored marks
 

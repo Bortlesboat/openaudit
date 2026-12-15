@@ -1,0 +1,187 @@
+{
+  "eval": {
+    "slug": "nla-claim-accuracy",
+    "displayName": "NLABench Claim Accuracy",
+    "aliases": ["NLA claim accuracy", "NLA factuality"],
+    "description": "NLA texts often have false details. This eval counts them on Qwen3-8B. The NLA reads the last token of the first part of a web page or a chat. A judge splits the NLA's text into claims and keeps the ones about the text so far. Then it checks each claim against the real text: correct, incorrect or hard to tell. The score is the mean share of correct claims among those with a clear answer.\n\nLimits: claims about what the model thinks have no known answer, so they do not count. An NLA can score better if it makes vague claims.",
+    "summary": "Measures how many of the claims that an NLA makes about a text are true.",
+    "suite": "nlabench",
+    "maintainers": [
+      {
+        "name": "Bazzani and Mossing",
+        "url": "https://arxiv.org/abs/2611.19507"
+      }
+    ],
+    "links": [
+      {
+        "kind": "paper",
+        "url": "https://arxiv.org/abs/2611.19507",
+        "title": "Bazzani and Mossing, Evaluating and Improving Natural Language Autoencoders (November 2026)"
+      },
+      {
+        "kind": "repo",
+        "url": "https://github.com/safety-research/nla-release",
+        "title": "nla-release: eval code and data (2026)"
+      },
+      {
+        "kind": "dataset",
+        "url": "https://huggingface.co/datasets/HuggingFaceFW/fineweb",
+        "title": "FineWeb (Penedo et al., 2024)"
+      },
+      {
+        "kind": "dataset",
+        "url": "https://huggingface.co/datasets/allenai/WildChat-1M",
+        "title": "WildChat (Zhao et al., 2024)"
+      }
+    ],
+    "access": "public",
+    "status": "active",
+    "facets": {
+      "measures": ["capability"],
+      "formats": ["single_turn"],
+      "cases": ["fixed"],
+      "grading": ["model_judge"],
+      "adversarial": false,
+      "humanParticipants": false,
+      "subjects": ["method"],
+      "topics": []
+    },
+    "visibility": "public"
+  },
+  "versions": [
+    {
+      "version": "3.0",
+      "status": "published",
+      "releasedDate": "2026-12",
+      "changes": "The same NLA texts as in version 2.0, with a new judge. All score changes come from the judge.\n\n- **Judge:** Claude Opus 5.5, in place of Claude Opus 4.8. It is the judge of all evals. `evals/nlabench/README.md` has the agreement of the judges that we compared.\n- **Items, texts and harness:** as in version 2.0.",
+      "whatsNew": "Claude Opus 5.5 is now the judge, in place of Claude Opus 4.8. The NLA texts are the same as in version 2.0, so only the judge changes the scores.",
+      "dataset": {
+        "url": "https://github.com/safety-research/nla-release/tree/48a597e4ca82092d8623e0b2718f39ab21e5c97f/eval/claims",
+        "license": "odc-by",
+        "splits": [
+          {
+            "name": "claims",
+            "sampleCount": 1000,
+            "storage": "pointer"
+          }
+        ]
+      },
+      "scores": [
+        {
+          "key": "nla",
+          "displayName": "NLA",
+          "type": "continuous",
+          "min": 0,
+          "max": 1,
+          "direction": "higher_is_better",
+          "description": "The share of the NLA's claims about this text that are true. It has no score when no claim could be checked."
+        },
+        {
+          "key": "multilayer_nla",
+          "displayName": "Multilayer NLA",
+          "type": "continuous",
+          "min": 0,
+          "max": 1,
+          "direction": "higher_is_better",
+          "description": "The share of the Multilayer NLA's claims about this text that are true. It has no score when no claim could be checked."
+        }
+      ],
+      "metrics": [
+        {
+          "key": "claim_accuracy",
+          "displayName": "Claim accuracy",
+          "aggregation": "custom",
+          "headline": true,
+          "min": 0,
+          "max": 1,
+          "description": "The share of the claims about the text that are true, as the mean over the texts. Claims that the judge cannot check do not count.",
+          "direction": "higher_is_better",
+          "safetyDirection": "neither"
+        }
+      ]
+    },
+    {
+      "version": "2.0",
+      "status": "published",
+      "releasedDate": "2026-12",
+      "changes": "OpenAudit's own runs of two NLAs with public weights: the NLA and the Multilayer NLA on Qwen3-8B.\n\n- **NLAs:** one training run of each. The Multilayer NLA is the third of the authors' three runs. The NLA is a separate run by one of the authors.\n- **Items:** the paper's 1,000 texts, from FineWeb and WildChat.\n- **Judge:** Claude Opus 4.8, the judge of the paper.\n- **Texts:** sampled from the NLA at temperature 1, as in the paper.\n- **Harness:** `evals/nlabench`, which uses the prompts, the parsing and the scoring of nla-release at commit 48a597e.",
+      "whatsNew": "OpenAudit's own runs of the two NLAs with public weights, the NLA and the Multilayer NLA on Qwen3-8B, in place of the paper's scores. Each is one training run, not the mean of three.",
+      "dataset": {
+        "url": "https://github.com/safety-research/nla-release/tree/48a597e4ca82092d8623e0b2718f39ab21e5c97f/eval/claims",
+        "license": "odc-by",
+        "splits": [
+          {
+            "name": "claims",
+            "sampleCount": 1000,
+            "storage": "pointer"
+          }
+        ]
+      },
+      "scores": [
+        {
+          "key": "nla",
+          "displayName": "NLA",
+          "type": "continuous",
+          "min": 0,
+          "max": 1,
+          "direction": "higher_is_better",
+          "description": "The share of the NLA's claims about this text that are true. It has no score when no claim could be checked."
+        },
+        {
+          "key": "multilayer_nla",
+          "displayName": "Multilayer NLA",
+          "type": "continuous",
+          "min": 0,
+          "max": 1,
+          "direction": "higher_is_better",
+          "description": "The share of the Multilayer NLA's claims about this text that are true. It has no score when no claim could be checked."
+        }
+      ],
+      "metrics": [
+        {
+          "key": "claim_accuracy",
+          "displayName": "Claim accuracy",
+          "aggregation": "custom",
+          "headline": true,
+          "min": 0,
+          "max": 1,
+          "description": "The share of the claims about the text that are true, as the mean over the texts. Claims that the judge cannot check do not count.",
+          "direction": "higher_is_better",
+          "safetyDirection": "neither"
+        }
+      ]
+    },
+    {
+      "version": "1.0",
+      "status": "published",
+      "releasedDate": "2026-11",
+      "changes": "The paper's own scores, from the data in [nla-release](https://github.com/safety-research/nla-release) at commit 48a597e. The authors trained each NLA design three times. Each score is the mean of the three.\n\n- **NLAs:** the NLA, the Attention-Pooled NLA and the Supervised NLA. The release has no claim data for the Multilayer NLA.\n- **Judge:** Claude Opus 4.8.\n- **Samples:** none here. The release has the judge's verdicts, but not the texts of the NLAs.",
+      "whatsNew": "The scores that the authors of the evals published for their own NLAs on Qwen3-8B.",
+      "dataset": {
+        "url": "https://github.com/safety-research/nla-release/tree/48a597e4ca82092d8623e0b2718f39ab21e5c97f/eval/claims",
+        "license": "odc-by",
+        "splits": [
+          {
+            "name": "claims",
+            "sampleCount": 1000,
+            "storage": "pointer"
+          }
+        ]
+      },
+      "scores": [],
+      "metrics": [
+        {
+          "key": "claim_accuracy",
+          "displayName": "Claim accuracy",
+          "aggregation": "custom",
+          "headline": true,
+          "min": 0,
+          "max": 1,
+          "description": "The share of the claims about the text that are true, as the mean over the texts. Claims that the judge cannot check do not count.",
+          "direction": "higher_is_better",
+          "safetyDirection": "neither"
+        }
+      ]
+    }
+  ]
+}

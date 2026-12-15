@@ -5,11 +5,11 @@ import { useAsk } from '@/components/ask/ask-store';
 import { HelpButtons } from '@/components/hero-buttons';
 import Link from '@/components/link';
 import { BetaBadge } from '@/components/nav/beta-badge';
-import { EvalsMenu } from '@/components/nav/evals-menu';
 import { MethodsMenu } from '@/components/nav/methods-menu';
 import { MobileNav } from '@/components/nav/mobile-nav';
 import { ModelsMenu } from '@/components/nav/models-menu';
 import { NAV_ITEM } from '@/components/nav/nav-menu';
+import { usePageSection } from '@/components/nav/nav-section';
 import { OrgsMenu } from '@/components/nav/orgs-menu';
 import { ReportButton } from '@/components/nav/report-dialog';
 import { NAV_SEARCH, SearchToggle } from '@/components/nav/site-search';
@@ -43,7 +43,6 @@ type NavLink = { href: string; label: string; icon?: LucideIcon };
 const PUBLIC_LINKS: NavLink[] = [
   { href: '/models', label: 'Models' },
   { href: '/methods', label: 'Methods' },
-  { href: '/evaluations', label: 'Evaluations' },
   ...(SHOW_ORGS ? [{ href: '/organizations', label: 'Organizations' }] : []),
 ];
 
@@ -85,7 +84,9 @@ export default function NavbarClient({
   adminTodo?: number;
 }) {
   const pathname = usePathname();
-  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  // An eval's pages are in the section of what it scores (`NavSection`).
+  const pageSection = usePageSection(pathname);
+  const isActive = (href: string) => pageSection === href || pathname === href || pathname.startsWith(`${href}/`);
   const todo = viewer?.role === 'admin' ? adminTodo : 0;
   const account = !signIn ? null : viewer ? <AccountMenu viewer={viewer} todo={todo} /> : <SignInLink />;
 
@@ -125,8 +126,6 @@ export default function NavbarClient({
                 <ModelsMenu key={l.href} active={isActive(l.href)} />
               ) : l.href === '/organizations' ? (
                 <OrgsMenu key={l.href} active={isActive(l.href)} orgs={menus.orgs} />
-              ) : l.href === '/evaluations' ? (
-                <EvalsMenu key={l.href} active={isActive(l.href)} />
               ) : l.href === '/methods' ? (
                 <MethodsMenu key={l.href} active={isActive(l.href)} methods={menus.methods} />
               ) : l.href === '/topics' ? (

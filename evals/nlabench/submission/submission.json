@@ -1,0 +1,38 @@
+{
+  "schema": "openaudit.submission/1",
+  "method": "natural-language-autoencoders",
+  "variant": "my-nla",
+  "displayName": "My NLA",
+  "summary": "One or two sentences: what your NLA does that the others do not.",
+  "authors": [{ "name": "Your Name", "url": "https://example.com" }],
+  "contact": "you@example.com",
+  "license": "Apache-2.0",
+  "links": [
+    {
+      "kind": "paper",
+      "url": "https://arxiv.org/abs/0000.00000",
+      "title": "Your paper (2026)"
+    },
+    {
+      "kind": "repo",
+      "url": "https://github.com/you/my-nla",
+      "title": "my-nla code"
+    }
+  ],
+  "artifacts": [
+    {
+      "model": "Qwen/Qwen3-8B",
+      "url": "https://huggingface.co/you/my-nla/blob/0000000000000000000000000000000000000000/model-00001-of-00004.safetensors",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "params": { "blocks": "24", "slots": 1, "trainingSteps": 500 }
+    }
+  ],
+  "recipe": {
+    "summary": "How you made the NLA, in a few sentences: its inputs, its warm start and its reward.",
+    "fitData": "The data that you trained on, and how much of it.",
+    "selection": "How you chose the settings and the checkpoint, and on which data.",
+    "evalItemsUsed": "none",
+    "script": "https://github.com/you/my-nla/blob/<commit>/train.py",
+    "compute": "For example: 20 hours on eight H100s."
+  }
+}

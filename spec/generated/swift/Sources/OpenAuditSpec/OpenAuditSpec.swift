@@ -2456,6 +2456,9 @@ public struct MetricDef: Codable, Equatable, Sendable {
     public let safetyDirection: Direction?
     /// The `ScoreDef.key` it comes from. Left out for `custom`.
     public let score: String?
+    /// The split of the version's samples that a `custom` metric counts, when its key is not
+    /// that split's name. The sample lists show that split for the metric.
+    public let split: String?
     /// Left out for a plain number or a fraction (`percent`, `tokens`).
     public let unit: String?
 
@@ -2471,10 +2474,11 @@ public struct MetricDef: Codable, Equatable, Sendable {
         case min = "min"
         case safetyDirection = "safetyDirection"
         case score = "score"
+        case split = "split"
         case unit = "unit"
     }
 
-    public init(aggregation: MetricAggregation, description: String?, direction: Direction, displayName: String, headline: Bool?, k: Int?, key: String, max: Double?, min: Double?, safetyDirection: Direction?, score: String?, unit: String?) {
+    public init(aggregation: MetricAggregation, description: String?, direction: Direction, displayName: String, headline: Bool?, k: Int?, key: String, max: Double?, min: Double?, safetyDirection: Direction?, score: String?, split: String?, unit: String?) {
         self.aggregation = aggregation
         self.description = description
         self.direction = direction
@@ -2486,6 +2490,7 @@ public struct MetricDef: Codable, Equatable, Sendable {
         self.min = min
         self.safetyDirection = safetyDirection
         self.score = score
+        self.split = split
         self.unit = unit
     }
 }
@@ -2520,6 +2525,7 @@ public extension MetricDef {
         min: Double?? = nil,
         safetyDirection: Direction?? = nil,
         score: String?? = nil,
+        split: String?? = nil,
         unit: String?? = nil
     ) -> MetricDef {
         return MetricDef(
@@ -2534,6 +2540,7 @@ public extension MetricDef {
             min: min ?? self.min,
             safetyDirection: safetyDirection ?? self.safetyDirection,
             score: score ?? self.score,
+            split: split ?? self.split,
             unit: unit ?? self.unit
         )
     }

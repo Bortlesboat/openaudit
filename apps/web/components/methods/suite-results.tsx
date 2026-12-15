@@ -6,7 +6,7 @@ export type Search = Record<string, string | undefined>;
 
 /** The results of one method on a set of evals. `sp`: the first choices. `evalPage`: on the page of
  * its one eval. `brief`, `current`, `title`, `eyebrow`, `sub`, `variantRows`, `noBaselines`,
- * `noCharts` and `footer`: as in `SuiteResultsView`. */
+ * `noCharts`, `plain` and `footer`: as in `SuiteResultsView`. */
 export function SuiteResults({
   data,
   sp,
@@ -19,6 +19,7 @@ export function SuiteResults({
   variantRows,
   noBaselines,
   noCharts,
+  plain,
   footer,
 }: {
   data: MethodData;
@@ -32,6 +33,7 @@ export function SuiteResults({
   variantRows?: boolean;
   noBaselines?: boolean;
   noCharts?: boolean;
+  plain?: boolean;
   footer?: ReactNode;
 }) {
   const { method, variants, params, evals, artifacts, subjects } = data;
@@ -50,6 +52,7 @@ export function SuiteResults({
       variantRows={variantRows}
       noBaselines={noBaselines}
       noCharts={noCharts}
+      plain={plain}
       footer={footer}
     />
   );

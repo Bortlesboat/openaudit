@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { coreRows, median, rankAll, type BoardRow, type BoardVariant } from '@/lib/methods';
+import { boardValue, coreRows, medianOf, rankAll, type BoardRow, type BoardVariant } from '@/lib/methods';
 import { replaceUrlParam } from '@/lib/url-param';
 import type { Direction } from '@openaudit/spec';
 import { ChevronDown } from 'lucide-react';
@@ -58,13 +58,13 @@ function About({ about, children }: { about?: string; children: ReactElement }) 
  * models (with `core`: the core models, and only for a variant with a value on each), ranked. */
 export function partRow(b: MetricBoard, variants: BoardVariant[], model: string | null, core?: string[]): BoardRow {
   const rows = model ? b.rows.filter((r) => r.subject === model) : coreRows(b.rows, core);
-  const full = (xs: number[]) => model || !core?.length || xs.length === core.length;
+  const full = (xs: unknown[]) => model || !core?.length || xs.length === core.length;
   const valueOf = (id: string) => {
-    const xs = rows.flatMap((r) => r.cells.get(id)?.value ?? r.baselineValues.get(id) ?? []);
-    return full(xs) ? median(xs) : null;
+    const xs = rows.flatMap((r) => boardValue(r, id) ?? []);
+    return full(xs) ? medianOf(xs) : null;
   };
   const ranked = rankAll(
-    variants.filter((v) => !v.baseline).map((v) => ({ id: v.id, value: valueOf(v.id) })),
+    variants.filter((v) => !v.baseline).map((v) => ({ id: v.id, ...(valueOf(v.id) ?? { value: null }) })),
     b.direction,
   );
   const cells: BoardRow['cells'] = new Map();
@@ -74,7 +74,7 @@ export function partRow(b: MetricBoard, variants: BoardVariant[], model: string 
       .filter((v) => v.baseline)
       .flatMap((v) => {
         const x = valueOf(v.id);
-        return x == null ? [] : [[v.id, x] as const];
+        return x ? [[v.id, x.value] as const] : [];
       }),
   );
   return { subject: b.key, order: null, cells, baselineValues };

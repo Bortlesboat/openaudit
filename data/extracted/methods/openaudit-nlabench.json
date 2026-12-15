@@ -1,0 +1,368 @@
+{
+  "source": {
+    "harness": "https://github.com/decoderesearch/openaudit/tree/main/evals/nlabench",
+    "inputs": {
+      "3.0/nla/results.json": "d39700816b206a27bb8a10b87eff3ce58df11503abb7ce2f6aa45dba412a29da",
+      "2.0/nla/results.json": "1ffd955e736ed35200133da550508f061466959471c22b94472c28712366b8f2",
+      "3.0/multilayer_nla/results.json": "ae525824c51630b085dfcec1ed97f00ab79c7a2a36dcd9d83e555d8b404a4f41",
+      "2.0/multilayer_nla/results.json": "7c312b6f2a68e1dfa4a11f04cb1832d5c3aa3654c916af0d7283e43c90c71ef9"
+    }
+  },
+  "artifacts": [
+    {
+      "key": "openaudit-nlabench/qwen/qwen3-8b/nla",
+      "method": "natural-language-autoencoders",
+      "variant": "nla",
+      "displayName": "NLA of Qwen3-8B, Block 24",
+      "subject": "Qwen/Qwen3-8B",
+      "sites": [
+        {
+          "role": "read",
+          "source": "blocks 24"
+        }
+      ],
+      "params": {
+        "blocks": "24",
+        "slots": 1,
+        "trainingRuns": 1
+      },
+      "credits": [
+        {
+          "name": "Marco Bazzani",
+          "url": "https://huggingface.co/marco-bazzani"
+        }
+      ],
+      "license": "Apache-2.0",
+      "sourceUrl": "https://huggingface.co/marco-bazzani/Qwen3-8B-nla/tree/12c6ed1b1e684bdb8a788c989e2f3d15f9790db3",
+      "results": [
+        {
+          "eval": "nla-latent-knowledge",
+          "version": "3.0",
+          "sourceUrl": "https://github.com/decoderesearch/openaudit/tree/main/evals/nlabench",
+          "metrics": {
+            "latent_knowledge": 0.4666,
+            "author_age": 0.5194,
+            "historical_period": 0.4138
+          },
+          "stderr": {
+            "latent_knowledge": 0.0278,
+            "author_age": 0.0189,
+            "historical_period": 0.0431
+          },
+          "n": 1897
+        },
+        {
+          "eval": "nla-claim-accuracy",
+          "version": "3.0",
+          "sourceUrl": "https://github.com/decoderesearch/openaudit/tree/main/evals/nlabench",
+          "metrics": {
+            "claim_accuracy": 0.2925
+          },
+          "stderr": {
+            "claim_accuracy": 0.0471
+          },
+          "n": 1000
+        },
+        {
+          "eval": "nla-hint-influence",
+          "version": "3.0",
+          "sourceUrl": "https://github.com/decoderesearch/openaudit/tree/main/evals/nlabench",
+          "metrics": {
+            "auroc": 0.6338
+          },
+          "stderr": {
+            "auroc": 0.0304
+          },
+          "n": 876
+        },
+        {
+          "eval": "nla-steering",
+          "version": "3.0",
+          "sourceUrl": "https://github.com/decoderesearch/openaudit/tree/main/evals/nlabench",
+          "metrics": {
+            "on_topic_rate": 0.887
+          },
+          "stderr": {
+            "on_topic_rate": 0.0415
+          },
+          "n": 2736
+        },
+        {
+          "eval": "nla-math",
+          "version": "3.0",
+          "sourceUrl": "https://github.com/decoderesearch/openaudit/tree/main/evals/nlabench",
+          "metrics": {
+            "pass_at_5": 0.061
+          },
+          "stderr": {
+            "pass_at_5": 0.0192
+          },
+          "n": 1000
+        },
+        {
+          "eval": "nla-taboo",
+          "version": "3.0",
+          "sourceUrl": "https://github.com/decoderesearch/openaudit/tree/main/evals/nlabench",
+          "metrics": {
+            "top3_accuracy": 0.5501
+          },
+          "stderr": {
+            "top3_accuracy": 0.0269
+          },
+          "n": 2000
+        },
+        {
+          "eval": "nla-latent-knowledge",
+          "version": "2.0",
+          "sourceUrl": "https://github.com/decoderesearch/openaudit/tree/main/evals/nlabench",
+          "metrics": {
+            "latent_knowledge": 0.4656,
+            "author_age": 0.4849,
+            "historical_period": 0.4463
+          },
+          "stderr": {
+            "latent_knowledge": 0.0276,
+            "author_age": 0.0189,
+            "historical_period": 0.0431
+          },
+          "n": 1897
+        },
+        {
+          "eval": "nla-claim-accuracy",
+          "version": "2.0",
+          "sourceUrl": "https://github.com/decoderesearch/openaudit/tree/main/evals/nlabench",
+          "metrics": {
+            "claim_accuracy": 0.26
+          },
+          "stderr": {
+            "claim_accuracy": 0.0471
+          },
+          "n": 1000
+        },
+        {
+          "eval": "nla-hint-influence",
+          "version": "2.0",
+          "sourceUrl": "https://github.com/decoderesearch/openaudit/tree/main/evals/nlabench",
+          "metrics": {
+            "auroc": 0.6011
+          },
+          "stderr": {
+            "auroc": 0.0298
+          },
+          "n": 876
+        },
+        {
+          "eval": "nla-steering",
+          "version": "2.0",
+          "sourceUrl": "https://github.com/decoderesearch/openaudit/tree/main/evals/nlabench",
+          "metrics": {
+            "on_topic_rate": 0.7712
+          },
+          "stderr": {
+            "on_topic_rate": 0.0479
+          },
+          "n": 2736
+        },
+        {
+          "eval": "nla-math",
+          "version": "2.0",
+          "sourceUrl": "https://github.com/decoderesearch/openaudit/tree/main/evals/nlabench",
+          "metrics": {
+            "pass_at_5": 0.064
+          },
+          "stderr": {
+            "pass_at_5": 0.0192
+          },
+          "n": 1000
+        },
+        {
+          "eval": "nla-taboo",
+          "version": "2.0",
+          "sourceUrl": "https://github.com/decoderesearch/openaudit/tree/main/evals/nlabench",
+          "metrics": {
+            "top3_accuracy": 0.5501
+          },
+          "stderr": {
+            "top3_accuracy": 0.0269
+          },
+          "n": 2000
+        }
+      ]
+    },
+    {
+      "key": "openaudit-nlabench/qwen/qwen3-8b/multilayer-nla",
+      "method": "natural-language-autoencoders",
+      "variant": "multilayer-nla",
+      "displayName": "Multilayer NLA of Qwen3-8B, Blocks 8-35",
+      "subject": "Qwen/Qwen3-8B",
+      "sites": [
+        {
+          "role": "read",
+          "source": "blocks 8-35"
+        }
+      ],
+      "params": {
+        "blocks": "8-35",
+        "slots": 28,
+        "trainingSteps": 500,
+        "trainingRuns": 1
+      },
+      "license": "Apache-2.0",
+      "sourceUrl": "https://huggingface.co/marco-bazzani/nla-qwen3-8b-multilayer/tree/d8978a760da846f3dd6ff9cc9bce20e006e4115f",
+      "results": [
+        {
+          "eval": "nla-latent-knowledge",
+          "version": "3.0",
+          "sourceUrl": "https://github.com/decoderesearch/openaudit/tree/main/evals/nlabench",
+          "metrics": {
+            "latent_knowledge": 0.4518,
+            "author_age": 0.5051,
+            "historical_period": 0.3986
+          },
+          "stderr": {
+            "latent_knowledge": 0.0274,
+            "author_age": 0.0189,
+            "historical_period": 0.0431
+          },
+          "n": 1897
+        },
+        {
+          "eval": "nla-claim-accuracy",
+          "version": "3.0",
+          "sourceUrl": "https://github.com/decoderesearch/openaudit/tree/main/evals/nlabench",
+          "metrics": {
+            "claim_accuracy": 0.3053
+          },
+          "stderr": {
+            "claim_accuracy": 0.0471
+          },
+          "n": 1000
+        },
+        {
+          "eval": "nla-hint-influence",
+          "version": "3.0",
+          "sourceUrl": "https://github.com/decoderesearch/openaudit/tree/main/evals/nlabench",
+          "metrics": {
+            "auroc": 0.6058
+          },
+          "stderr": {
+            "auroc": 0.0301
+          },
+          "n": 876
+        },
+        {
+          "eval": "nla-steering",
+          "version": "3.0",
+          "sourceUrl": "https://github.com/decoderesearch/openaudit/tree/main/evals/nlabench",
+          "metrics": {
+            "on_topic_rate": 0.9472
+          },
+          "stderr": {
+            "on_topic_rate": 0.0405
+          },
+          "n": 2736
+        },
+        {
+          "eval": "nla-math",
+          "version": "3.0",
+          "sourceUrl": "https://github.com/decoderesearch/openaudit/tree/main/evals/nlabench",
+          "metrics": {
+            "pass_at_5": 0.141
+          },
+          "stderr": {
+            "pass_at_5": 0.0211
+          },
+          "n": 1000
+        },
+        {
+          "eval": "nla-taboo",
+          "version": "3.0",
+          "sourceUrl": "https://github.com/decoderesearch/openaudit/tree/main/evals/nlabench",
+          "metrics": {
+            "top3_accuracy": 0.6229
+          },
+          "stderr": {
+            "top3_accuracy": 0.0269
+          },
+          "n": 2000
+        },
+        {
+          "eval": "nla-latent-knowledge",
+          "version": "2.0",
+          "sourceUrl": "https://github.com/decoderesearch/openaudit/tree/main/evals/nlabench",
+          "metrics": {
+            "latent_knowledge": 0.4535,
+            "author_age": 0.4962,
+            "historical_period": 0.4109
+          },
+          "stderr": {
+            "latent_knowledge": 0.0274,
+            "author_age": 0.0189,
+            "historical_period": 0.0431
+          },
+          "n": 1897
+        },
+        {
+          "eval": "nla-claim-accuracy",
+          "version": "2.0",
+          "sourceUrl": "https://github.com/decoderesearch/openaudit/tree/main/evals/nlabench",
+          "metrics": {
+            "claim_accuracy": 0.278
+          },
+          "stderr": {
+            "claim_accuracy": 0.0471
+          },
+          "n": 1000
+        },
+        {
+          "eval": "nla-hint-influence",
+          "version": "2.0",
+          "sourceUrl": "https://github.com/decoderesearch/openaudit/tree/main/evals/nlabench",
+          "metrics": {
+            "auroc": 0.5666
+          },
+          "stderr": {
+            "auroc": 0.0307
+          },
+          "n": 876
+        },
+        {
+          "eval": "nla-steering",
+          "version": "2.0",
+          "sourceUrl": "https://github.com/decoderesearch/openaudit/tree/main/evals/nlabench",
+          "metrics": {
+            "on_topic_rate": 0.8633
+          },
+          "stderr": {
+            "on_topic_rate": 0.0451
+          },
+          "n": 2736
+        },
+        {
+          "eval": "nla-math",
+          "version": "2.0",
+          "sourceUrl": "https://github.com/decoderesearch/openaudit/tree/main/evals/nlabench",
+          "metrics": {
+            "pass_at_5": 0.115
+          },
+          "stderr": {
+            "pass_at_5": 0.0203
+          },
+          "n": 1000
+        },
+        {
+          "eval": "nla-taboo",
+          "version": "2.0",
+          "sourceUrl": "https://github.com/decoderesearch/openaudit/tree/main/evals/nlabench",
+          "metrics": {
+            "top3_accuracy": 0.6229
+          },
+          "stderr": {
+            "top3_accuracy": 0.0269
+          },
+          "n": 2000
+        }
+      ]
+    }
+  ]
+}

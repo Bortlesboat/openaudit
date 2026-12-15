@@ -20,7 +20,7 @@ function subscribe(l: () => void) {
   };
 }
 
-/** Puts the page in Methods or Models in the mobile dock. Use it where the path does not
+/** Puts the page in Methods or Models in the navbar and the mobile dock. Use it where the path does not
  * tell: an eval, its runs and its samples are in the section of what the eval scores. */
 export function NavSection({ method }: { method: boolean }) {
   const pathname = usePathname();

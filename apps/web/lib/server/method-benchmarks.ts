@@ -51,13 +51,21 @@ const bar = (metric: MetricDef, value: number, values: number[]): Score | null =
   return { metric: metric.displayName, value, safetyDirection: d, range: [Math.min(...values), Math.max(...values)] };
 };
 
-const leader = (data: MethodData, variantId: string, metric: MetricDef, value: number, values: number[]): Leader => {
+const leader = (
+  data: MethodData,
+  variantId: string,
+  metric: MetricDef,
+  value: number,
+  values: number[],
+  near?: number[],
+): Leader => {
   const v = data.variants.find((x) => x.id === variantId)!;
   return {
     label: v.displayName,
     href: variantPath(data.method.slug, v.slug),
     score: value.toFixed(3),
     bar: bar(metric, value, values),
+    ...(near && { near }),
   };
 };
 
@@ -115,6 +123,7 @@ export async function loadMethodBenchmarks(): Promise<MethodBenchmark[]> {
                 metric,
                 c.value,
                 ranked.map(([, x]) => x.value),
+                c.near,
               ),
             ),
             baselines: baselinePlaces(
@@ -146,6 +155,7 @@ export async function loadMethodBenchmarks(): Promise<MethodBenchmark[]> {
               metric,
               c.mean,
               ranked.map(([, x]) => x.mean),
+              c.near,
             ),
           ),
           baselines: baselinePlaces(
@@ -183,6 +193,7 @@ export async function loadMethodBenchmarks(): Promise<MethodBenchmark[]> {
             m.median,
             ranked.map((x) => x.median),
           ),
+          ...(m.near && { near: m.near }),
         })),
         baselines: baselinePlaces(
           metric,

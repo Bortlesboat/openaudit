@@ -25,11 +25,11 @@ describe('sectionOf', () => {
 });
 
 describe('Sections', () => {
-  it('shows the Orgs tab when organizations show, else the Evals tab', () => {
+  it('shows the Orgs tab only when organizations show, and no Evals tab', () => {
     render(<MobileNav account={null} signedIn={false} />);
     const tabs = screen.getByRole('navigation', { name: 'Sections' }).textContent;
     expect(tabs?.includes('Orgs')).toBe(SHOW_ORGS);
-    expect(tabs?.includes('Evals')).toBe(!SHOW_ORGS);
+    expect(tabs?.includes('Evals')).toBe(false);
   });
 });
 
