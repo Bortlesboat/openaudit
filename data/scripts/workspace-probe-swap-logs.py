@@ -83,6 +83,10 @@ VEERARAJU = (
     "WikiText-103 (64 prompts), from the Neuronpedia repository. The OpenAudit harness "
     "(evals/workspace-lenses) ran each lens next to the logit lens."
 )
+VEERARAJU_JLENS = (
+    "The J-Lens is Veeraraju's fit on WikiText-103 (1000 prompts), from the Neuronpedia "
+    "repository. The OpenAudit harness (evals/workspace-lenses) ran it next to the logit lens."
+)
 VEERARAJU_ALL = (
     "The J-Lens, the J++ Lens and the R-Lens are Veeraraju's fits on WikiText-103, from the "
     "Neuronpedia repository. The OpenAudit harness (evals/workspace-lenses) ran each lens next to "
@@ -95,6 +99,7 @@ LENS_TEXT = {
     "Qwen/Qwen3.5-27B": VEERARAJU,
     "meta-llama/Llama-3.3-70B-Instruct": VEERARAJU,
     "mistralai/Mistral-Small-3.1-24B-Instruct-2503": VEERARAJU_ALL,
+    "Qwen/QwQ-32B": VEERARAJU_JLENS,
 }
 NAMES = {
     "r_lens": "R-Lens",
@@ -110,6 +115,15 @@ WHY_NOT = {
 
 def lens_key(name: str) -> str:
     return next(key for end, key in LENS_KEYS if name.endswith(end))
+
+
+def lens_keys(lenses: dict[str, str]) -> dict[str, str]:
+    """The score key of each lens of a header. The harness names your lens `submission`: its key
+    is by its file name."""
+    return {
+        name: lens_key(Path(file).stem if name == "submission" else name)
+        for name, file in lenses.items()
+    }
 
 
 def gpu_text(gpus: list[str]) -> str:
@@ -152,7 +166,7 @@ def build(folder: Path, items: dict[str, dict]) -> tuple[Path, dict[str, float]]
     trials = pd.read_parquet(folder / f"{slug}_probe_swap_trials.parquet")
     subject = header["model"]
     model = f"hf/{subject}"
-    keys = {name: lens_key(name) for name in header["lenses"]}
+    keys = lens_keys(header["lenses"])
     best = {keys[n]: s for n, s in best_scales(trials).items()}
     files = {keys[n]: Path(f).name for n, f in header["lenses"].items() if f != "logit"}
     when = datetime.fromtimestamp(

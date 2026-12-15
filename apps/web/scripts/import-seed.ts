@@ -35,6 +35,7 @@ import {
   methodEvalRunsEvents,
   methodEvents,
   recordSiteEvents,
+  type SiteEventData,
 } from '@/lib/site-events';
 import {
   MODEL_INCLUDE,
@@ -1258,6 +1259,12 @@ async function importMethods(
   const pr = plan('Method results', results, oldResults, resultKey);
   report(pr, (r) => `${artifacts.find((a) => a.id === r.artifactId)?.key} ${r.metric} = ${r.value}`);
   const at = new Date();
+  // The runs of the run events there are, for a batch that joins one.
+  const storedRuns = new Map(
+    (
+      await prisma.siteEvent.findMany({ where: { kind: 'new_method_eval_runs' }, select: { key: true, data: true } })
+    ).map((e) => [e.key, (e.data as SiteEventData).runs ?? []]),
+  );
   // Each variant's results on each model on each eval, before and after: for new runs.
   const evalOf = new Map(versions.map((v) => [v.id, v.evalId]));
   const runsOn = (rs: MethodResult[], arts: Map<string, MethodArtifact>) =>
@@ -1278,9 +1285,12 @@ async function importMethods(
       variants,
       new Set([...pm.create, ...pvar.create].map((x) => x.id)),
       at,
+      storedRuns,
     ),
   ];
-  for (const e of events) console.log(`  + ${e.kind}: ${e.title}`);
+  // A batch that joins an earlier event (JOINED_RUN_BATCHES) updates it: its runs and title.
+  const joined = events.filter((e) => storedRuns.has(e.key));
+  for (const e of events) console.log(`  ${joined.includes(e) ? '~' : '+'} ${e.kind}: ${e.title}`);
   if (!APPLY) return;
 
   const missing = [...new Set(results.map((r) => r.evalVersionId))].filter((id) => !knownVersions.has(id));
@@ -1311,6 +1321,12 @@ async function importMethods(
   }
   for (const r of pr.update) await prisma.methodResult.update({ where: { id: r.id }, data: methodResultToRow(r) });
   await recordSiteEvents(prisma, events);
+  for (const e of joined) {
+    await prisma.siteEvent.update({
+      where: { key: e.key },
+      data: { title: e.title, data: e.data as Prisma.InputJsonValue },
+    });
+  }
 }
 
 /**

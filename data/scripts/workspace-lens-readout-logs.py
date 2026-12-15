@@ -89,6 +89,10 @@ VEERARAJU = (
     "WikiText-103 (64 prompts), from the Neuronpedia repository. The OpenAudit harness "
     "(evals/workspace-lenses) ran each lens next to the logit lens."
 )
+VEERARAJU_JLENS = (
+    "The J-Lens is Veeraraju's fit on WikiText-103 (1000 prompts), from the Neuronpedia "
+    "repository. The OpenAudit harness (evals/workspace-lenses) ran it next to the logit lens."
+)
 VEERARAJU_ALL = (
     "The J-Lens, the J++ Lens and the R-Lens are Veeraraju's fits on WikiText-103, from the "
     "Neuronpedia repository. The OpenAudit harness (evals/workspace-lenses) ran each lens next to "
@@ -100,6 +104,7 @@ RUNS = {
     "Qwen/Qwen3.5-27B": ("one H200", VEERARAJU),
     "meta-llama/Llama-3.3-70B-Instruct": ("two H200s", VEERARAJU),
     "mistralai/Mistral-Small-3.1-24B-Instruct-2503": ("one H200", VEERARAJU_ALL),
+    "Qwen/QwQ-32B": ("one H200", VEERARAJU_JLENS),
     "Qwen/Qwen3.5-9B": ("one H200", CB_JLENS),
     "Qwen/Qwen3.5-122B-A10B": ("three H200s", CB_JLENS),
     "deepseek-ai/DeepSeek-V4-Flash": (
@@ -125,6 +130,15 @@ def lens_key(name: str) -> str:
     return next(key for end, key in LENS_KEYS if name.endswith(end))
 
 
+def lens_keys(lenses: dict[str, str]) -> dict[str, str]:
+    """The score key of each lens of a header. The harness names your lens `submission`: its key
+    is by its file name."""
+    return {
+        name: lens_key(Path(file).stem if name == "submission" else name)
+        for name, file in lenses.items()
+    }
+
+
 def why_not(row: dict) -> str | None:
     if not row.get("lenses"):
         return "token"
@@ -144,7 +158,7 @@ def build(path: Path, logs: str) -> tuple[Path, dict[str, float]]:
     layers = header["layers"]
     readout = READOUT_LAYERS.get(subject, layers)
     at = [layers.index(x) for x in readout]
-    keys = {name: lens_key(name) for name in header["lenses"]}
+    keys = lens_keys(header["lenses"])
     model = f"hf/{subject}"
     when = datetime.fromtimestamp(path.stat().st_mtime, UTC).isoformat()
     recall: dict[str, dict[str, list[float]]] = {k: {} for k in keys.values()}

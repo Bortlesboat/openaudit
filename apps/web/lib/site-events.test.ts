@@ -181,6 +181,37 @@ describe('methodEvalRunsEvents', () => {
     expect(out[0].key).not.toBe(out[1].key);
   });
 
+  it('joins a batch to the earlier event of JOINED_RUN_BATCHES: its key, its runs and the new ones', () => {
+    const QWQ = 'Qwen/QwQ-32B';
+    const key = 'method-eval-runs:readout:92cc05ab';
+    const stored = new Map([[key, [{ method: 'workspace-lenses', variant: 'jpp-lens', subject: GEMMA }]]]);
+    const after = [...before, on('e1', 'j', QWQ)];
+    const [e, ...rest] = methodEvalRunsEvents(before, after, evals, [lenses], variants, new Set(), AT, stored);
+    expect(rest).toEqual([]);
+    expect(e).toMatchObject({
+      key,
+      title: 'Workspace Lens Readout: gemma-3-27b-it, QwQ-32B',
+      data: {
+        runs: [
+          { method: 'workspace-lenses', variant: 'jpp-lens', subject: GEMMA },
+          { method: 'workspace-lenses', variant: 'jacobian-lens', subject: QWQ },
+        ],
+      },
+    });
+    // A batch with another model keeps its own key.
+    const mixed = methodEvalRunsEvents(
+      before,
+      [...after, on('e1', 'j', MISTRAL)],
+      evals,
+      [lenses],
+      variants,
+      new Set(),
+      AT,
+      stored,
+    );
+    expect(mixed[0].key).not.toBe(key);
+  });
+
   it('gives nothing for a new method or when run again', () => {
     const after = [...before, on('e1', 'jpp', MISTRAL)];
     expect(methodEvalRunsEvents(before, after, evals, [lenses], variants, new Set(['m2']), AT)).toEqual([]);

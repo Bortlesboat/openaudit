@@ -35,20 +35,38 @@
           "method": "workspace-lenses",
           "variant": "jacobian-lens",
           "baseline": false,
-          "median": 0.336,
-          "models": 10,
+          "median": 0.334,
+          "models": 11,
           "rank": 3
         },
         {
           "method": "workspace-lenses",
           "variant": "logit-lens",
           "baseline": false,
-          "median": 0.318,
-          "models": 10,
+          "median": 0.305,
+          "models": 11,
           "rank": 4
         }
       ],
       "models": {
+        "Qwen/QwQ-32B": [
+          {
+            "method": "workspace-lenses",
+            "variant": "jacobian-lens",
+            "baseline": false,
+            "value": 0.239,
+            "artifacts": 1,
+            "rank": 1
+          },
+          {
+            "method": "workspace-lenses",
+            "variant": "logit-lens",
+            "baseline": false,
+            "value": 0.214,
+            "artifacts": 1,
+            "rank": 2
+          }
+        ],
         "Qwen/Qwen3.5-122B-A10B": [
           {
             "method": "workspace-lenses",
@@ -407,20 +425,38 @@
           "method": "workspace-lenses",
           "variant": "jacobian-lens",
           "baseline": false,
-          "median": 0.456,
-          "models": 9,
+          "median": 0.452,
+          "models": 10,
           "rank": 3
         },
         {
           "method": "workspace-lenses",
           "variant": "logit-lens",
           "baseline": false,
-          "median": 0.215,
-          "models": 9,
+          "median": 0.2105,
+          "models": 10,
           "rank": 4
         }
       ],
       "models": {
+        "Qwen/QwQ-32B": [
+          {
+            "method": "workspace-lenses",
+            "variant": "jacobian-lens",
+            "baseline": false,
+            "value": 0.356,
+            "artifacts": 1,
+            "rank": 1
+          },
+          {
+            "method": "workspace-lenses",
+            "variant": "logit-lens",
+            "baseline": false,
+            "value": 0.119,
+            "artifacts": 1,
+            "rank": 2
+          }
+        ],
         "Qwen/Qwen3.5-122B-A10B": [
           {
             "method": "workspace-lenses",
@@ -714,5 +750,5 @@
       }
     }
   ],
-  "updated": "2026-12-11"
+  "updated": "2026-12-15"
 }

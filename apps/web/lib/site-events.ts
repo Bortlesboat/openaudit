@@ -147,17 +147,49 @@ function hash(text: string) {
   return h.toString(16).padStart(8, '0');
 }
 
+/** The key of a batch's event: the eval and a hash of the runs. */
+const runsKey = (slug: string, h: string) => `method-eval-runs:${slug}:${h}`;
+
+/**
+ * Later runs that join an earlier batch's event instead of getting their own: the hash of the
+ * earlier batch's key, and the models whose new runs join it. The event keeps its key and date; its
+ * runs and title gain the new ones.
+ */
+export const JOINED_RUN_BATCHES: { hash: string; subjects: string[] }[] = [
+  // Veeraraju's lenses: QwQ-32B (2026-12-15) joins the gemma-3, Llama 3.3, Mistral Small 3.1 and
+  // Qwen3.5-27B runs (2026-12-11).
+  { hash: '92cc05ab', subjects: ['Qwen/QwQ-32B'] },
+];
+
+const byRun = (a: EvalRun, b: EvalRun) =>
+  a.subject.localeCompare(b.subject) || a.method.localeCompare(b.method) || a.variant.localeCompare(b.variant);
+
 /** A batch of new runs on a method eval: variants that were there before got results on models
- * that had none of them. Keyed by the eval and the runs, so a later batch gets its own event. */
-export function newMethodEvalRunsEvent(e: Named & { slug: string }, runs: EvalRun[], at: Date): SiteEventInput {
-  const subjects = [...new Set(runs.map((r) => r.subject))];
+ * that had none of them. Keyed by the eval and the runs, so a later batch gets its own event,
+ * unless it joins an earlier one (`JOINED_RUN_BATCHES`): then the event has the key of that one,
+ * with its `stored` runs and the new ones. */
+export function newMethodEvalRunsEvent(
+  e: Named & { slug: string },
+  runs: EvalRun[],
+  at: Date,
+  stored: Map<string, EvalRun[]> = new Map(),
+): SiteEventInput {
+  const joins = JOINED_RUN_BATCHES.find((j) => runs.every((r) => j.subjects.includes(r.subject)));
+  const key = joins
+    ? runsKey(e.slug, joins.hash)
+    : runsKey(e.slug, hash(runs.map((r) => `${r.method}/${r.variant}|${r.subject}`).join('\n')));
+  const all = new Map(
+    [...(joins ? (stored.get(key) ?? []) : []), ...runs].map((r) => [`${r.method}/${r.variant}|${r.subject}`, r]),
+  );
+  const list = [...all.values()].sort(byRun);
+  const subjects = [...new Set(list.map((r) => r.subject))];
   return {
-    key: `method-eval-runs:${e.slug}:${hash(runs.map((r) => `${r.method}/${r.variant}|${r.subject}`).join('\n'))}`,
+    key,
     kind: 'new_method_eval_runs',
     occurredAt: at,
     evalSlug: e.slug,
     title: `${e.displayName}: ${subjects.map((s) => s.split('/').pop()).join(', ')}`,
-    data: { runs },
+    data: { runs: list },
   };
 }
 
@@ -260,7 +292,8 @@ export type RunOn = { evalId: string; variantId: string; subject: string };
  * before, the variants that were there before and have results now on a model that had none of
  * them on the eval. New evals, methods and variants have their own events. `before` and `after`:
  * the results in the database before and after the import; `fresh`: the ids of the methods and
- * variants that the import creates.
+ * variants that the import creates; `stored`: the runs of the run events in the database, by key, for
+ * a batch that joins one of them.
  */
 export function methodEvalRunsEvents(
   before: RunOn[],
@@ -270,6 +303,7 @@ export function methodEvalRunsEvents(
   variants: (VariantLike & { id: string })[],
   fresh: Set<string>,
   at: Date,
+  stored: Map<string, EvalRun[]> = new Map(),
 ): SiteEventInput[] {
   const key = (r: RunOn) => `${r.evalId}|${r.variantId}|${r.subject}`;
   const had = new Set(before.map(key));
@@ -285,11 +319,7 @@ export function methodEvalRunsEvents(
   }
   return [...found].flatMap(([evalId, runs]) => {
     const e = evals.find((x) => x.id === evalId);
-    const list = [...runs.values()].sort(
-      (a, b) =>
-        a.subject.localeCompare(b.subject) || a.method.localeCompare(b.method) || a.variant.localeCompare(b.variant),
-    );
-    return e ? [newMethodEvalRunsEvent(e, list, at)] : [];
+    return e ? [newMethodEvalRunsEvent(e, [...runs.values()].sort(byRun), at, stored)] : [];
   });
 }
 

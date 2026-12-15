@@ -803,8 +803,8 @@ async function write(dev: Db, prod: Db, p: Plan, issues = true, sampleSettings =
 
 /**
  * Copies the Latest Updates events that production does not have (by key; the id stays), and sets
- * `hidden` and `summary` of the ones it has to dev's, so a hide or a new text on dev shows on
- * production. Refs are natural keys, so nothing maps. Nothing when production has no `site_event` yet.
+ * `hidden`, `title`, `summary` and `data` of the ones it has to dev's, so a hide, a new text or runs
+ * that joined an event on dev show on production. Refs are natural keys, so nothing maps. Nothing when production has no `site_event` yet.
  */
 async function syncEvents(dev: Db, prod: Db): Promise<number> {
   const { rows: has } = await prod.query<{ ok: boolean }>(`SELECT to_regclass('public.site_event') IS NOT NULL AS ok`);
@@ -820,9 +820,9 @@ async function syncEvents(dev: Db, prod: Db): Promise<number> {
     [json],
   );
   await prod.query(
-    `UPDATE site_event p SET hidden = s.hidden, summary = s.summary
+    `UPDATE site_event p SET hidden = s.hidden, title = s.title, summary = s.summary, data = s.data
      FROM json_populate_recordset(NULL::site_event, $1::json) s
-     WHERE p.key = s.key AND (p.hidden, p.summary) IS DISTINCT FROM (s.hidden, s.summary)`,
+     WHERE p.key = s.key AND (p.hidden, p.title, p.summary, p.data) IS DISTINCT FROM (s.hidden, s.title, s.summary, s.data)`,
     [json],
   );
   return res.rowCount ?? 0;
