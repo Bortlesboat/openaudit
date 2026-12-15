@@ -42,6 +42,7 @@ export const metadata: Metadata = {
   title: { template: `%s | ${SITE_NAME}`, default: `${SITE_NAME}: ${SITE_TAGLINE}` },
   description: DESCRIPTION,
   metadataBase: new URL(NEXT_PUBLIC_URL),
+  alternates: { types: { 'application/rss+xml': [{ url: '/rss.xml', title: `${SITE_NAME} Updates` }] } },
   openGraph: { siteName: SITE_NAME, locale: 'en_US', type: 'website', title: SITE_NAME, description: DESCRIPTION },
   twitter: { card: 'summary_large_image' },
 };

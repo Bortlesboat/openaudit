@@ -16,6 +16,7 @@ export const TOP_ROUTES = new Set([
   'organizations',
   'privacy',
   'robots.txt',
+  'rss.xml',
   'runs',
   'samples',
   'settings',

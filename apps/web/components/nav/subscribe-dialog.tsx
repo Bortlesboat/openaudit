@@ -16,7 +16,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { SUBSCRIBE_TURNSTILE_ACTION, UPDATE_LISTS } from '@/lib/updates';
 import { cn } from '@/lib/utils';
-import { Bell } from 'lucide-react';
+import { Bell, Rss } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 
 // The navbar's "Updates" button. A signed-in user goes to Settings. Others give an
@@ -117,7 +117,16 @@ export function SubscribeDialog({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Get Updates</DialogTitle>
-          <DialogDescription className="text-xs">Max one email per week, unsubscribe anytime.</DialogDescription>
+          <a
+            href="/rss.xml"
+            className="my-1 flex w-fit items-center gap-x-1.5 rounded-full bg-amber-500 px-3 py-1 text-xs font-semibold text-white hover:bg-amber-600 max-sm:self-center"
+          >
+            <Rss className="size-3.5" />
+            RSS Feed
+          </a>
+          <DialogDescription className="-mb-2 pt-1 text-xs">
+            Subscribe to email updates (max 1 per week).
+          </DialogDescription>
         </DialogHeader>
         {state.kind === 'sent' ? (
           <div className="flex flex-col gap-y-4">
@@ -140,11 +149,11 @@ export function SubscribeDialog({
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
             />
-            <label className="-mb-1.5 flex cursor-pointer items-start gap-2.5 text-xs text-slate-700">
+            <label className="-mb-1.5 flex cursor-pointer items-center gap-2.5 text-xs text-slate-700">
               <input
                 type="checkbox"
                 required
-                className="mt-0.5 size-4 shrink-0 accent-sky-700"
+                className="m-0 size-4 shrink-0 accent-sky-700"
                 checked={agreed}
                 onChange={(e) => setAgreed(e.target.checked)}
               />

@@ -1,9 +1,8 @@
 'use client';
 
 import { setSiteEventHiddenAction } from '@/app/admin/updates/actions';
-import { SITE_EVENT_LABELS } from '@/components/home-updates';
 import { Button } from '@/components/ui/button';
-import type { SiteEventKind } from '@/lib/site-events';
+import { SITE_EVENT_LABELS, type SiteEventKind } from '@/lib/site-events';
 import { cn } from '@/lib/utils';
 import { useRouter } from 'nextjs-toploader/app';
 import { useTransition } from 'react';

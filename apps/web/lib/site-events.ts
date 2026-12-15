@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from '#prisma';
+import type { SiteFeedEntry } from '@/lib/server/site-events';
 
 // The home page's Latest Updates (`site_event`). The writers (card publish, the seed import, the
 // backfill) build events here and add them with `recordSiteEvents`, which skips an event whose
@@ -70,10 +71,7 @@ export function newEvalEvent(e: Named & { slug: string; summary?: string | null 
 }
 
 /** A new suite of evals. Its evals, new with it, have no events of their own. */
-export function newEvalSuiteEvent(
-  s: Named & { slug: string; summary?: string | null },
-  at: Date,
-): SiteEventInput {
+export function newEvalSuiteEvent(s: Named & { slug: string; summary?: string | null }, at: Date): SiteEventInput {
   return {
     key: `eval-suite:${s.slug}`,
     kind: 'new_eval_suite',
@@ -333,4 +331,31 @@ export async function recordSiteEvents(db: Pick<PrismaClient, 'siteEvent'>, even
   if (!events.length) return 0;
   const { count } = await db.siteEvent.createMany({ data: events.map(toRow), skipDuplicates: true });
   return count;
+}
+
+/** Each kind's name, where the entry is not known. The feed names an eval's subject: see `entryLabel`. */
+export const SITE_EVENT_LABELS: Record<SiteEventKind, string> = {
+  model_audited: 'New Model Evaluation Runs',
+  new_eval: 'New Evaluation',
+  new_eval_suite: 'New Evaluation Suite',
+  new_eval_version: 'New Evaluation Version',
+  new_method: 'New Method',
+  new_variant: 'New Method Variant',
+  new_leader: 'New Leader',
+  new_method_eval_runs: 'New Method Evaluation Runs',
+};
+
+/** An entry's kind, with the subject of its eval: `New Method Evaluation Version`. A model's runs:
+ * `Run` for one evaluation; new runs on a method eval: `Run` for one model. */
+export function entryLabel(e: SiteFeedEntry): string {
+  if (e.kind === 'model_audited')
+    return e.audit?.evals === 1 ? 'New Model Evaluation Run' : 'New Model Evaluation Runs';
+  if (e.kind === 'new_method_eval_runs')
+    return e.runs?.length === 1 ? 'New Method Evaluation Run' : 'New Method Evaluation Runs';
+  if ((e.kind === 'new_eval' || e.kind === 'new_eval_version' || e.kind === 'new_eval_suite') && e.subject) {
+    const who = e.subject === 'method' ? 'Method' : 'Model';
+    if (e.kind === 'new_eval_suite') return `New ${who} Evaluation Suite`;
+    return e.kind === 'new_eval' ? `New ${who} Evaluation` : `New ${who} Evaluation Version`;
+  }
+  return SITE_EVENT_LABELS[e.kind];
 }

@@ -10,22 +10,10 @@ import type { FeedPage } from '@/lib/feed';
 import { shortCount } from '@/lib/feed';
 import { MEDALS, ordinal, placeText } from '@/lib/methods';
 import type { FeedAudit, FeedRuns, FeedVariant, SiteFeedEntry, VariantResult } from '@/lib/server/site-events';
-import type { SiteEventKind } from '@/lib/site-events';
+import { entryLabel } from '@/lib/site-events';
 import { cn } from '@/lib/utils';
-import { MessageSquareWarning } from 'lucide-react';
+import { MessageSquareWarning, Rss } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
-
-/** Each kind's name, where the entry is not known. The feed names an eval's subject: see `entryLabel`. */
-export const SITE_EVENT_LABELS: Record<SiteEventKind, string> = {
-  model_audited: 'New Model Evaluation Runs',
-  new_eval: 'New Evaluation',
-  new_eval_suite: 'New Evaluation Suite',
-  new_eval_version: 'New Evaluation Version',
-  new_method: 'New Method',
-  new_variant: 'New Method Variant',
-  new_leader: 'New Leader',
-  new_method_eval_runs: 'New Method Evaluation Runs',
-};
 
 const NAME =
   'relative z-10 min-w-0 truncate text-[13px] font-semibold text-slate-800 group-hover/entry:text-sky-800 hover:underline';
@@ -255,21 +243,6 @@ function TitleNote({ e }: { e: SiteFeedEntry }) {
   );
 }
 
-/** An entry's kind, with the subject of its eval: `New Method Evaluation Version`. A model's runs:
- * `Run` for one evaluation; new runs on a method eval: `Run` for one model. */
-export function entryLabel(e: SiteFeedEntry): string {
-  if (e.kind === 'model_audited')
-    return e.audit?.evals === 1 ? 'New Model Evaluation Run' : 'New Model Evaluation Runs';
-  if (e.kind === 'new_method_eval_runs')
-    return e.runs?.length === 1 ? 'New Method Evaluation Run' : 'New Method Evaluation Runs';
-  if ((e.kind === 'new_eval' || e.kind === 'new_eval_version' || e.kind === 'new_eval_suite') && e.subject) {
-    const who = e.subject === 'method' ? 'Method' : 'Model';
-    if (e.kind === 'new_eval_suite') return `New ${who} Evaluation Suite`;
-    return e.kind === 'new_eval' ? `New ${who} Evaluation` : `New ${who} Evaluation Version`;
-  }
-  return SITE_EVENT_LABELS[e.kind];
-}
-
 /** One update: what kind it is, the model, eval or method, and its text in full. */
 export function SiteFeedRow({ entry: e }: { entry: SiteFeedEntry }) {
   return (
@@ -321,7 +294,10 @@ export function SiteFeedRow({ entry: e }: { entry: SiteFeedEntry }) {
                 {x.label}
               </EvalLink>
               {x.top.length > 0 && (
-                <ul aria-label={`${x.label} top 3`} className="mt-0.5 mb-1 ml-3 flex flex-col gap-y-0.5 text-[11px]/snug">
+                <ul
+                  aria-label={`${x.label} top 3`}
+                  className="mt-0.5 mb-1 ml-3 flex flex-col gap-y-0.5 text-[11px]/snug"
+                >
                   {x.top.map((v, i) => (
                     <li key={v.href} className="list-none">
                       <span className="mr-1">{MEDALS[i]}</span>
@@ -362,9 +338,17 @@ export function HomeUpdates({ first, className }: { first: FeedPage<SiteFeedEntr
       chain
       wheelFrom="left"
       insetHead={
-        <h2 className="flex h-7 w-full items-center justify-center text-sm font-semibold text-slate-400">
-          Recent Updates
-        </h2>
+        <div className="relative flex h-7 w-full items-center justify-center">
+          <h2 className="text-sm font-semibold text-slate-400">Recent Updates</h2>
+          <a
+            href="/rss.xml"
+            aria-label="RSS Feed"
+            title="RSS Feed"
+            className="absolute right-0 flex size-7 items-center justify-center rounded-full text-slate-400 hover:bg-sky-50 hover:text-sky-800"
+          >
+            <Rss className="size-3.5" />
+          </a>
+        </div>
       }
       headClassName={cn(HOME_HEAD, 'pb-0')}
       boxClassName={HOME_BOX}

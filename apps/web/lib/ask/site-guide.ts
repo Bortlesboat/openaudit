@@ -62,7 +62,7 @@ Organizations
 - /<org>/models : the organization's models.
 
 Account
-- /signin, /settings : sign in, and the settings (email updates). Updates in the navbar subscribes to email updates: at most one email each week.
+- /signin, /settings : sign in, and the settings (email updates). Updates in the navbar subscribes to email updates: at most one email each week. /rss.xml is an RSS feed of Latest Updates.
 
 # Words that the site uses
 

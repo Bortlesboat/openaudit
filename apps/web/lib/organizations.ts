@@ -19,6 +19,7 @@ export const TOP_LEVEL_ROUTES = new Set([
   'organizations',
   'privacy',
   'robots.txt',
+  'rss.xml',
   'runs',
   'samples',
   'settings',
