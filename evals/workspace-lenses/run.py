@@ -269,11 +269,13 @@ def main() -> None:
 
     import scoring
     import torch as t
+    from cpu_threads import cap_torch_threads
     from jpp_cli import LOGIT_LENS_SPEC, load_lenses
     from probe_swap import write_swaps
     from readout_samples import write_samples
     from workspace_lens.lenses.jacobian_lens import JacobianLens
 
+    cap_torch_threads()
     start = time.time()
     model = load_model(
         args.model,

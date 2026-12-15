@@ -29,6 +29,7 @@ import torch as t
 
 sys.path.insert(0, "scripts")
 
+from cpu_threads import cap_torch_threads
 from jpp_cli import load_lenses
 from lens_evals.causal_evals.probe_swap import (
     PROBE_SWAP_PATH,
@@ -113,6 +114,7 @@ def main() -> None:
     scales = [float(x) for x in args.scales.split(",")]
     out = Path(args.out_dir)
 
+    cap_torch_threads()
     start = time.time()
     model = get_hf_model(
         args.model,

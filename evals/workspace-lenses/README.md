@@ -72,6 +72,8 @@ You do not need to run all of them: one model is enough. A lens on another model
 
 `--limit N` runs only the first N readout items, to debug. Do not submit a run with `--limit`.
 
+The scripts set torch's CPU threads to the CPUs the container may use (its cgroup quota), because a pod can show all of the host's cores and too many threads make the probe swap many times slower. Set `OMP_NUM_THREADS` to choose the number yourself.
+
 Scores on different GPU types can be different by about 0.005, because of bf16 numerics. Our runs use H200 GPUs. For example, an identity lens on Qwen/Qwen3.5-9B on an RTX 5090 gets `recall_at_10` 0.245, and our logit lens on an H200 gets 0.246.
 
 ## Your lens
