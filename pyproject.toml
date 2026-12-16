@@ -9,8 +9,9 @@ dev = ["openaudit-spec", "openaudit-runner[classifiers]", "pytest>=8"]
 
 [tool.uv]
 package = false
-# Lock only for the Python versions we run (3.12+ locally, 3.13 in CI and the runner image).
-environments = ["python_full_version >= '3.11.5'"]
+# Lock only for the Python versions and platforms we run (3.12+ locally, 3.13 in CI and the
+# runner image; not Pyodide). Narrower than requires-python so soupsieve resolves to 4.x.
+environments = ["python_full_version >= '3.11.5' and sys_platform != 'emscripten'"]
 
 [tool.uv.workspace]
 members = ["spec/generated/python", "apps/runner"]
