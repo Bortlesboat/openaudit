@@ -1,0 +1,40 @@
+# Known vulnerabilities in the locked JS and Python dependencies. Dependabot alerts cover the same
+# ground on GitHub; this run also fails loudly on a schedule.
+name: Dependency audit
+
+on:
+  schedule:
+    - cron: '0 14 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  js:
+    name: pnpm audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      # The audit reads only the lockfile, so no install.
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: pnpm audit --audit-level high
+
+  python:
+    name: pip-audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: '3.13'
+      # Git dependencies have no PyPI advisories, and pip-audit cannot read them.
+      - run: |
+          uv export --frozen --all-packages --all-extras --all-groups --no-hashes --no-emit-workspace \
+            --format requirements-txt | grep -v " @ " > "$RUNNER_TEMP/requirements.txt"
+          uvx pip-audit -r "$RUNNER_TEMP/requirements.txt" --no-deps --disable-pip --strict --progress-spinner off

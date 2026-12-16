@@ -4,7 +4,7 @@ updates:
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
     groups:
       minor-and-patch:
         update-types: [minor, patch]
@@ -16,10 +16,14 @@ updates:
   - package-ecosystem: uv
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
     groups:
+      # Its own pull request, so its changes are checked on their own.
+      inspect-ai:
+        patterns: [inspect-ai]
       minor-and-patch:
         update-types: [minor, patch]
+        exclude-patterns: [inspect-ai]
     ignore:
       - dependency-name: '*'
         update-types: [version-update:semver-major]
@@ -31,7 +35,7 @@ updates:
   - package-ecosystem: github-actions
     directories: [/, /.github/actions/*]
     schedule:
-      interval: weekly
+      interval: monthly
     groups:
       actions:
         patterns: ['*']
