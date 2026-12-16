@@ -636,10 +636,12 @@ function seedGroups(artifacts: ArtifactPoint[], variants: VariantView[], params:
     params,
   )[0];
   const fixed = (a: ArtifactPoint) => !!key && baselines.has(a.variantId) && groupValue(a, key) === '';
+  // A variant with no value of the key (no target L0) is in no group: it adds no empty choice, and
+  // does not move the default (middle) group. Its own page still lists its seeds, unranked.
   const values = key
-    ? [...new Set(artifacts.filter((a) => !fixed(a)).map((a) => groupValue(a, key)))].sort(
-        (a, b) => Number(a) - Number(b) || a.localeCompare(b),
-      )
+    ? [...new Set(artifacts.filter((a) => !fixed(a)).map((a) => groupValue(a, key)))]
+        .filter((v) => v !== '')
+        .sort((a, b) => Number(a) - Number(b) || a.localeCompare(b))
     : [];
   const of = (value: string) => (a: ArtifactPoint) => !key || fixed(a) || groupValue(a, key) === value;
   return { key, values, fixed, of };

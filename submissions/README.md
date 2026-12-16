@@ -22,15 +22,16 @@ For a new method that a harness can run, see [A new method](#a-new-method). For 
 
 ## Steps
 
-1. Run the harness on your variant. You do not need to run all of our models: one model is enough. For workspace lenses, a lens on other models is also good. The other harnesses only have data for their own models. Varied Deception ranks on its core models, so run one of them; we fit your recipe on the others.
-2. Put large files, such as weights, on Hugging Face. Link to each file at a commit.
-3. Copy the harness's `submission/submission.json` to `submissions/<method>/<variant>/` and fill it in. Copy the harness's `results.json` into the same folder. Put your code (`.py` files) in `code/` in the same folder.
-4. Write `README.md`, with a [summary](#the-summary) first.
-5. Run `node submissions/check.mjs`. Then open a pull request.
+1. Read how the harness ranks: its `submission/README.md`, and `rank` in its `submission/rules.json`. Some evals rank a grid of artifacts on a model (for SAEs, target L0s and seeds), not one. Plan your runs to match.
+2. Run the harness on your variant. You do not need to run all of our models: one model is enough. For workspace lenses, a lens on other models is also good. The other harnesses only have data for their own models. Varied Deception ranks on its core models, so run one of them; we fit your recipe on the others.
+3. Put large files, such as weights, on Hugging Face. Link to each file at a commit. This includes each artifact behind a number in your README, not only its `results.json`.
+4. Copy the harness's `submission/submission.json` to `submissions/<method>/<variant>/` and fill it in. Copy the harness's `results.json` into the same folder. Put your code (`.py` files) in `code/` in the same folder.
+5. Write `README.md`, with a [summary](#the-summary) first.
+6. Run `node submissions/check.mjs`. Then open a pull request.
 
 A complete example, with code, tests and real runs: [`examples/methods/probes/example-apollo-recipe`](examples/methods/probes/example-apollo-recipe). Other examples: a small change to a recipe, with a research log ([`example-tail-8-probe`](examples/methods/probes/example-tail-8-probe)), and a new method with a recipe that has no training data ([`paraphrase-consistency`](examples/methods/paraphrase-consistency)).
 
-To see where your results would rank before you submit, run `node submissions/rank.mjs <your results.json>`. It compares them with the harness's `leaderboard.json`. It is a preview: only our run goes on the site.
+To see where your results would rank before you submit, run `node submissions/rank.mjs submissions/<method>/<variant>`. It ranks them as the site does, with the harness's `leaderboard.json`, and says why an artifact would not rank. It is a preview: only our run goes on the site.
 
 ## The files
 
@@ -40,14 +41,16 @@ To see where your results would rank before you submit, run `node submissions/ra
 - `variant`: the slug of your variant (lowercase letters, digits and hyphens). It is also the folder name.
 - `displayName`, `summary`: the name on the site, and what your variant does that the others do not.
 - `authors`, `contact`, `license`, `links`: who made it, an email for our questions, the license of your files, and the paper and code (`paper`, `repo`, `blog`, `homepage`, `dataset`).
-- `artifacts`: one file for each model, with its sha256 and its params. A `.py` file gives its `path` in `code/`; a weights file gives its Hugging Face `url` at a commit. The harness's `submission/README.md` tells which params. For a harness that fits a recipe (Varied Deception), artifacts are optional.
+- `artifacts`: each file on each model, with its sha256 and its params. Where a harness ranks more than one artifact on a model (target L0s and seeds), give each its own entry: its params tell it apart. A `.py` file gives its `path` in `code/`; a weights file gives its Hugging Face `url` at a commit. The harness's `submission/README.md` tells which params. For a harness that fits a recipe (Varied Deception), artifacts are optional.
 - `recipe` (optional): how you made the variant. See below.
 
-`results.json`: the output of the harness.
+`results.json`: the output of the harness. It has one run for each model: the run of each other artifact on a model goes in `runs/`.
 
 `README.md`: the [summary](#the-summary) first. Then, if you want, more about your variant.
 
-`research-log.md` (optional): the research log of your AI agent, if you agree to share it.
+`research-log.md`: first, the guide version (if an AI agent used [the agent guide](https://openaudit.com/contribute/agents.md)), the AI models and tools that did the work, the total cost in dollars (GPU and API calls), and about how many hours you spent. Then, if you agree to share them, your prompts and the rest of your agent's research log.
+
+`runs/` (optional): the `results.json` of each other artifact on a model, and of each other run that your README reports, for example other seeds or a sweep of a setting (`runs/seed-1.json`). They let us check each number. When you say that a setting is a paper's, cite its table or section.
 
 `code/` (for code): the `.py` files of your variant, and their tests in `code/tests/test_<name>.py`. We review the code in the pull request. It runs in the harness's environment, so it cannot add packages: if you need one, ask in the pull request. Load weights as safetensors or with `torch.load(..., weights_only=True)`. To run the tests with the harness's packages (`<harness>` is the folder in `evals/`). The command makes a temporary environment with the packages that the harness's `run.py` pins, and runs pytest in it:
 
@@ -82,7 +85,7 @@ The recipe is optional, but it helps us a lot. A variant that is fit or tuned on
 - `selection`: how you chose the settings, and on which data.
 - `evalItemsUsed`: `none`, or the items of our evals that you used, and how. The harness's `submission/README.md` tells which items you can use.
 - `script`: the script or the commit that makes the variant.
-- `compute`: the GPUs and the time.
+- `compute`: the GPU type, the hours and the cost in dollars (GPU and API calls), for the submitted runs and for all the work (pilots and sweeps).
 
 A harness that fits a recipe (Varied Deception) also takes `file`, the recipe file in `code/` (`path`) with its sha256, and `trainData`, the data of the fit. Then the recipe is required for a rank. See the harness's `submission/README.md`.
 

@@ -334,6 +334,30 @@ describe('seeds', () => {
     expect(variantSeedView(input, 'm-a', 'other')).toBeNull();
     expect(variantSeedView({ ...input, artifacts }, 'm-c', 'synth')).toBeNull();
   });
+  it('leaves a variant with seeds but no target L0 out of the groups and the default', () => {
+    const loose = (seed: number) => {
+      const { targetL0: _, ...params } = synth('m-c', 0, seed, 0.9).params;
+      return { ...synth('m-c', 0, seed, 0.9), params };
+    };
+    const input = {
+      method: { compare: SAE },
+      variants: [
+        ...variants,
+        { id: 'm-c', slug: 'c', displayName: 'C', baseline: false, access: 'white_box' as const },
+      ],
+      params: defs,
+      evals: [
+        { ...evalView('synth', 'higher_is_better', []), metrics: [{ ...metrics[0], headline: true }, metrics[1]] },
+      ],
+      artifacts: [...artifacts, synth('m-b', 35, 0, 0.5), synth('m-b', 45, 0, 0.5), loose(0)],
+    };
+    const [seeded] = seededViews(input, {});
+    expect([seeded.key, seeded.values, seeded.value]).toEqual(['targetL0', ['25', '35', '45'], '35']);
+    expect(seeded.rows.some((r) => r.variant.id === 'm-c')).toBe(false);
+    const own = variantSeedView(input, 'm-c', 'synth')!;
+    expect(own.seeds.map((s) => [s.value, s.seed])).toEqual([['', 0]]);
+    expect(own.groups.every((g) => !g.means.some((r) => r.variant.id === 'm-c'))).toBe(true);
+  });
   it('puts a baseline with no target L0 and another width in each group', () => {
     const fixed = (seed: number, mcc: number) => {
       const a = synth('m-raw', 0, seed, mcc, 360);

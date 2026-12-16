@@ -1,13 +1,22 @@
 // Imports a method variant submission (submissions/<method>/<variant>/) from OUR runs of its
 // files: writes data/extracted/methods/submission-<method>-<variant>.json and prints the variant
-// entry for data/seed/methods/<method>.json. The submitter's results.json only gets a compare.
+// entry for data/seed/methods/<method>.json. The submitter's results.json and runs/ only get a
+// compare. Give one results.json of ours for each artifact (more than one artifact can be on a
+// model: seeds, target L0s); each artifact takes our newest run of its file (sha256).
 //   node data/scripts/import-submission.mjs submissions/<method>/<variant> <our results.json> ...
 // --allow-dirty accepts our runs of a harness with local changes (for a test).
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { checkSubmission, rulesFor } from "../../submissions/check.mjs";
+import { checkSubmission, rulesFor, runOf } from "../../submissions/check.mjs";
+import { typedParams } from "../../submissions/site-views.mjs";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const REPO_URL = "https://github.com/decoderesearch/openaudit";
@@ -51,9 +60,19 @@ const readJson = (path) => {
     return null;
   }
 };
-const theirs = readJson(join(dir, "results.json"))?.runs ?? {};
+// The submitter's runs: results.json and runs/.
+const runsDir = join(dir, "runs");
+const theirs = [
+  readJson(join(dir, "results.json")),
+  ...(existsSync(runsDir)
+    ? readdirSync(runsDir)
+        .filter((f) => f.endsWith(".json"))
+        .sort()
+        .map((f) => ({ ...readJson(join(runsDir, f)), file: `runs/${f}` }))
+    : []),
+].filter(Boolean);
 
-// Our run of each artifact: the newest run of its model.
+// Our runs of each model, newest first.
 const ours = new Map();
 for (const [path, r] of oursResults) {
   if (r.schema !== method.results) {
@@ -61,10 +80,30 @@ for (const [path, r] of oursResults) {
     process.exit(1);
   }
   for (const run of Object.values(r.runs)) {
-    const old = ours.get(run.model);
-    if (!old || old.date < run.date) ours.set(run.model, run);
+    ours.set(run.model, [...(ours.get(run.model) ?? []), run]);
   }
 }
+for (const runs of ours.values())
+  runs.sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
+// Our newest run of an artifact's file. A recipe fit has no file: our newest run of the model.
+const ourRun = (a) =>
+  (ours.get(a.model) ?? []).find(
+    (run) =>
+      !a.sha256 ||
+      !s.artifacts.length ||
+      run[method.artifact]?.sha256 === a.sha256,
+  ) ?? ours.get(a.model)?.[0];
+
+// The params that tell apart the artifacts on one model, for their keys and names.
+const apart = (a) => {
+  const others = s.artifacts.filter((b) => b.model === a.model && b !== a);
+  if (!others.length) return [];
+  return Object.keys(a.params ?? {})
+    .filter((k) => others.some((b) => b.params?.[k] !== a.params[k]))
+    .sort()
+    .map((k) => [k, String(a.params[k])]);
+};
+const dropped = new Set();
 
 // A recipe submission has no artifact files: each of our fits of the recipe is an artifact.
 const entries = s.artifacts.length
@@ -78,7 +117,9 @@ const entries = s.artifacts.length
 const artifacts = [];
 let gaps = 0;
 for (const a of entries) {
-  const run = ours.get(a.model);
+  const run = ourRun(a);
+  const tag = apart(a);
+  const name = [a.model, ...tag.map(([k, v]) => `${k} ${v}`)].join(", ");
   const problem = !run
     ? "no run of ours"
     : run[method.artifact]?.sha256 !== a.sha256
@@ -89,7 +130,7 @@ for (const a of entries) {
           ? "our run had local harness changes (--allow-dirty)"
           : null;
   if (problem) {
-    console.error(`${a.model}: ${problem}`);
+    console.error(`${name}: ${problem}`);
     process.exit(1);
   }
   const results = Object.entries(run.evals).map(([evalSlug, e]) => ({
@@ -99,17 +140,25 @@ for (const a of entries) {
     metrics: e.metrics,
   }));
   artifacts.push({
-    key: `submission/${s.variant}/${a.model.toLowerCase()}`,
+    key: [
+      `submission/${s.variant}/${a.model.toLowerCase()}`,
+      ...(tag.length ? [tag.map(([k, v]) => `${k}-${v}`).join("_")] : []),
+    ].join("/"),
     method: s.method,
     variant: s.variant,
-    displayName: `${s.displayName}, ${a.model.split("/")[1]} (OpenAudit run)`,
+    displayName: `${s.displayName}, ${[a.model.split("/")[1], ...tag.map(([k, v]) => `${k} ${v}`)].join(", ")} (OpenAudit run)`,
     subject: a.model,
     sites:
       run.sites ??
       (run.layers
         ? [{ role: "read", source: `layers ${run.layers.join(", ")}` }]
         : []),
-    params: { resultsBy: "OpenAudit", ...a.params },
+    // The method's params only, with their types: another key would fail the seed import.
+    params: typedParams(
+      { resultsBy: "OpenAudit", ...a.params },
+      s.method,
+      (k) => dropped.add(k),
+    ),
     license: s.license,
     sourceUrl:
       a.url ?? `${REPO_URL}/blob/main/${relative(ROOT, dir)}/${a.path}`,
@@ -118,9 +167,13 @@ for (const a of entries) {
     results,
   });
 
-  console.log(`\n${a.model}: ours vs. self-reported`);
+  const self_ = a.sha256 ? runOf(a, method.artifact, theirs) : null;
+  const selfRun = self_?.run ?? theirs[0]?.runs?.[a.model];
+  console.log(
+    `\n${name}: ours vs. self-reported${self_ ? ` (${self_.file})` : ""}`,
+  );
   for (const [evalSlug, e] of Object.entries(run.evals)) {
-    const self = theirs[a.model]?.evals?.[evalSlug];
+    const self = selfRun?.evals?.[evalSlug];
     for (const [key, value] of Object.entries(e.metrics)) {
       const other =
         self?.version === e.version ? self.metrics?.[key] : undefined;
@@ -131,6 +184,10 @@ for (const a of entries) {
       );
     }
   }
+}
+
+for (const k of [...dropped].filter((k) => k !== "resultsBy")) {
+  console.log(`note: ${k} is not a param of ${s.method}; left out`);
 }
 
 const core = s.artifacts.length ? [] : (method.coreModels ?? []);

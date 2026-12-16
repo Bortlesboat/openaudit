@@ -210,6 +210,22 @@ test("weights in the folder fail", () => {
   assert.ok(errors.some((e) => /Hugging Face/.test(e)));
 });
 
+test("runs/ takes other runs of the harness, with the schema of results.json", () => {
+  const r = results();
+  const ok = checkSubmission(
+    write(template(), r, { "runs/seed-1.json": JSON.stringify(r) }),
+  );
+  assert.deepEqual(ok.errors, []);
+  const { errors } = checkSubmission(
+    write(template(), r, {
+      "runs/seed-2.json": JSON.stringify({ ...r, schema: "other" }),
+      "runs/notes.txt": "x",
+    }),
+  );
+  assert.ok(errors.some((e) => /seed-2\.json: schema/.test(e)));
+  assert.ok(errors.some((e) => /notes\.txt/.test(e)));
+});
+
 test("a pickle file fails", () => {
   const s = template();
   s.artifacts[0].url = URL_.replace(/\.pt$/, ".pkl");
@@ -458,11 +474,7 @@ test("a recipe with a detector file: that model's run is a run of the file", () 
 });
 
 test("each harness template passes with real hashes and its own results", () => {
-  for (const harness of [
-    "sparse-autoencoders",
-    "workspacebench",
-    "nlabench",
-  ]) {
+  for (const harness of ["sparse-autoencoders", "workspacebench", "nlabench"]) {
     const s = filled(
       JSON.parse(
         readFileSync(
@@ -504,7 +516,11 @@ test("each harness template passes with real hashes and its own results", () => 
     };
     const { errors, warnings } = checkSubmission(write(s, r));
     assert.deepEqual(errors, [], harness);
-    assert.deepEqual(warnings, [], harness);
+    // One artifact can not rank where the others have a grid of seeds (rank in rules.json).
+    const ranks = rules.rank
+      ? (w) => !/ on [\w.-]+\/[\w.-]+: /.test(w)
+      : () => true;
+    assert.deepEqual(warnings.filter(ranks), [], harness);
     s.artifacts[0].model = "meta-llama/Llama-3.1-8B";
     assert.ok(
       checkSubmission(write(s, r)).errors.some((e) =>
@@ -733,4 +749,112 @@ test("a copy of an example, or its results with new hashes, is a warning", () =>
       /results of .*example-tail-8-probe, with other sha256/.test(w),
     ),
   );
+});
+
+/** A SynthSAEBench submission: an SAE on Hugging Face for each of `params`, with its run. */
+const SYNTH = "decoderesearch/synth-sae-bench-16k-v2";
+function synth(params, mcc = 0.9) {
+  const s = filled(
+    JSON.parse(
+      readFileSync(
+        join(
+          HERE,
+          "..",
+          "evals",
+          "sparse-autoencoders",
+          "submission",
+          "submission.json",
+        ),
+        "utf8",
+      ),
+    ),
+  );
+  s.artifacts = params.map((p, i) => ({
+    model: SYNTH,
+    url: `https://huggingface.co/you/my-sae/blob/${"b".repeat(40)}/sae-${i}.safetensors`,
+    sha256: String(i + 1)
+      .repeat(64)
+      .slice(0, 64),
+    params: { width: "4096", trainingSamples: "200M", ...p },
+  }));
+  const runs = s.artifacts.map((a) => ({
+    schema: "openaudit.sparse-autoencoders.results/1",
+    runs: {
+      [SYNTH]: {
+        tier: "full",
+        partial: false,
+        sae: { sha256: a.sha256 },
+        sites: [],
+        harness: {},
+        evals: {
+          "synth-sae-bench-16k": {
+            version: "16k-v2",
+            metrics: { mcc, l0: Number(a.params.targetL0 ?? 25) },
+          },
+        },
+      },
+    },
+  }));
+  const extra = Object.fromEntries(
+    runs.slice(1).map((r, i) => [`runs/sae-${i + 1}.json`, JSON.stringify(r)]),
+  );
+  return { s, r: runs[0], extra };
+}
+const seeds = (targetL0, n = 5) =>
+  Array.from({ length: n }, (_, i) => ({
+    targetL0: String(targetL0),
+    seed: String(i),
+  }));
+const rankWarns = (ws) => ws.filter((w) => w.startsWith("SynthSAEBench"));
+
+test("several SAEs on a model: each its own file and params, with its run in results.json or runs/", () => {
+  const { s, r, extra } = synth(seeds(30));
+  const ok = checkSubmission(write(s, r, extra));
+  assert.deepEqual(ok.errors, []);
+  assert.deepEqual(rankWarns(ok.warnings), []);
+
+  const noRun = checkSubmission(write(s, r));
+  assert.equal(
+    noRun.errors.filter((e) => /no run of this sae/.test(e)).length,
+    4,
+  );
+
+  const same = synth([
+    { targetL0: "30", seed: "0" },
+    { targetL0: "30", seed: "0" },
+  ]);
+  assert.ok(
+    checkSubmission(write(same.s, same.r, same.extra)).errors.some((e) =>
+      /params: the same as artifacts\[0\]/.test(e),
+    ),
+  );
+  const file = synth(seeds(30, 2));
+  file.s.artifacts[1].sha256 = file.s.artifacts[0].sha256;
+  assert.ok(
+    checkSubmission(write(file.s, file.r, file.extra)).errors.some((e) =>
+      /the same file as artifacts\[0\]/.test(e),
+    ),
+  );
+});
+
+test("a SynthSAEBench SAE that would not rank on the site is a warning", () => {
+  const warn = (params) => {
+    const { s, r, extra } = synth(params);
+    const { errors, warnings } = checkSubmission(write(s, r, extra));
+    assert.deepEqual(errors, []);
+    return rankWarns(warnings).join("\n");
+  };
+  assert.match(warn([{ seed: "0" }]), /no targetL0/);
+  assert.match(warn([{ targetL0: "25" }]), /no seed param/);
+  assert.match(warn([{ targetL0: "25", seed: "0" }]), /targetL0 25: 1 seed/);
+  assert.match(
+    warn(seeds(25)),
+    /No artifact at targetL0 30, the site's default view/,
+  );
+  assert.match(warn(seeds(27)), /targetL0 27 is not one of/);
+  assert.match(
+    warn(seeds(30).map((p) => ({ ...p, width: "8192" }))),
+    /the others all have width 4096/,
+  );
+  assert.equal(warn([...seeds(15), ...seeds(30)]), "");
 });

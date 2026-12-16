@@ -13,165 +13,147 @@ You do not need to run all of them: one subject model is enough. Each suite uses
 
 ### [SAEBench Core](https://openaudit.com/evaluations/sae-bench-core) 2025-01
 
-Loss recovered (higher is better), the median over the models with a result.
+Loss recovered (higher is better), at L0 80, on google/gemma-2-2b at resid_post.12, width 16384: each variant's value on straight lines between its artifacts on a log scale of L0. The targets are 40, 80, 160, 320. This is the site's default view; the site also has the other targets and models.
 
-| Rank     | Variant                                                                                        | Method              | Score | Models |
-| -------- | ---------------------------------------------------------------------------------------------- | ------------------- | ----- | ------ |
-| 1        | [Gated](https://openaudit.com/methods/sparse-autoencoders/gated)                               | Sparse Autoencoders | 0.999 | 2      |
-| 2        | [Matryoshka BatchTopK](https://openaudit.com/methods/sparse-autoencoders/matryoshka-batchtopk) | Sparse Autoencoders | 0.999 | 2      |
-| 3        | [BatchTopK](https://openaudit.com/methods/sparse-autoencoders/batchtopk)                       | Sparse Autoencoders | 0.999 | 2      |
-| 4        | [JumpReLU](https://openaudit.com/methods/sparse-autoencoders/jumprelu)                         | Sparse Autoencoders | 0.999 | 2      |
-| 5        | [TopK](https://openaudit.com/methods/sparse-autoencoders/topk)                                 | Sparse Autoencoders | 0.999 | 2      |
-| 6        | [P-Anneal](https://openaudit.com/methods/sparse-autoencoders/p-anneal)                         | Sparse Autoencoders | 0.997 | 2      |
-| 7        | [ReLU](https://openaudit.com/methods/sparse-autoencoders/relu)                                 | Sparse Autoencoders | 0.995 | 2      |
-| Baseline | [PCA](https://openaudit.com/methods/sparse-autoencoders/pca)                                   | Sparse Autoencoders | 1.000 | 1      |
-| Baseline | [Raw Activations](https://openaudit.com/methods/sparse-autoencoders/raw-activations)           | Sparse Autoencoders | 1.000 | 1      |
-
-A variant with more than one artifact on a model shows its best one. The site also compares them at matched settings.
+| Rank     | Variant                                                                                        | Method              | Score |
+| -------- | ---------------------------------------------------------------------------------------------- | ------------------- | ----- |
+| 1        | [BatchTopK](https://openaudit.com/methods/sparse-autoencoders/batchtopk)                       | Sparse Autoencoders | 0.988 |
+| 2        | [TopK](https://openaudit.com/methods/sparse-autoencoders/topk)                                 | Sparse Autoencoders | 0.988 |
+| 3        | [JumpReLU](https://openaudit.com/methods/sparse-autoencoders/jumprelu)                         | Sparse Autoencoders | 0.988 |
+| 4        | [Gated](https://openaudit.com/methods/sparse-autoencoders/gated)                               | Sparse Autoencoders | 0.988 |
+| 5        | [Matryoshka BatchTopK](https://openaudit.com/methods/sparse-autoencoders/matryoshka-batchtopk) | Sparse Autoencoders | 0.987 |
+| 6        | [P-Anneal](https://openaudit.com/methods/sparse-autoencoders/p-anneal)                         | Sparse Autoencoders | 0.981 |
+| 7        | [ReLU](https://openaudit.com/methods/sparse-autoencoders/relu)                                 | Sparse Autoencoders | 0.969 |
+| Baseline | [PCA](https://openaudit.com/methods/sparse-autoencoders/pca)                                   | Sparse Autoencoders | 1.000 |
+| Baseline | [Raw Activations](https://openaudit.com/methods/sparse-autoencoders/raw-activations)           | Sparse Autoencoders | 1.000 |
 
 ### [SAEBench Sparse Probing](https://openaudit.com/evaluations/sae-bench-sparse-probing) 2025-01
 
-Top-1 latent accuracy (higher is better), the median over the models with a result.
+Top-1 latent accuracy (higher is better), at L0 80, on google/gemma-2-2b at resid_post.12, width 16384: each variant's value on straight lines between its artifacts on a log scale of L0. The targets are 40, 80, 160, 320. This is the site's default view; the site also has the other targets and models.
 
-| Rank     | Variant                                                                                        | Method              | Score | Models |
-| -------- | ---------------------------------------------------------------------------------------------- | ------------------- | ----- | ------ |
-| 1        | [Matryoshka BatchTopK](https://openaudit.com/methods/sparse-autoencoders/matryoshka-batchtopk) | Sparse Autoencoders | 0.805 | 2      |
-| 2        | [BatchTopK](https://openaudit.com/methods/sparse-autoencoders/batchtopk)                       | Sparse Autoencoders | 0.802 | 2      |
-| 3        | [JumpReLU](https://openaudit.com/methods/sparse-autoencoders/jumprelu)                         | Sparse Autoencoders | 0.801 | 2      |
-| 4        | [ReLU](https://openaudit.com/methods/sparse-autoencoders/relu)                                 | Sparse Autoencoders | 0.799 | 2      |
-| 5        | [P-Anneal](https://openaudit.com/methods/sparse-autoencoders/p-anneal)                         | Sparse Autoencoders | 0.788 | 2      |
-| 6        | [TopK](https://openaudit.com/methods/sparse-autoencoders/topk)                                 | Sparse Autoencoders | 0.784 | 2      |
-| 7        | [Gated](https://openaudit.com/methods/sparse-autoencoders/gated)                               | Sparse Autoencoders | 0.783 | 2      |
-| Baseline | [PCA](https://openaudit.com/methods/sparse-autoencoders/pca)                                   | Sparse Autoencoders | 0.737 | 1      |
-| Baseline | [Raw Activations](https://openaudit.com/methods/sparse-autoencoders/raw-activations)           | Sparse Autoencoders | 0.658 | 1      |
-
-A variant with more than one artifact on a model shows its best one. The site also compares them at matched settings.
+| Rank     | Variant                                                                                        | Method              | Score |
+| -------- | ---------------------------------------------------------------------------------------------- | ------------------- | ----- |
+| 1        | [Matryoshka BatchTopK](https://openaudit.com/methods/sparse-autoencoders/matryoshka-batchtopk) | Sparse Autoencoders | 0.776 |
+| 2        | [ReLU](https://openaudit.com/methods/sparse-autoencoders/relu)                                 | Sparse Autoencoders | 0.761 |
+| 3        | [TopK](https://openaudit.com/methods/sparse-autoencoders/topk)                                 | Sparse Autoencoders | 0.751 |
+| 4        | [Gated](https://openaudit.com/methods/sparse-autoencoders/gated)                               | Sparse Autoencoders | 0.747 |
+| 5        | [BatchTopK](https://openaudit.com/methods/sparse-autoencoders/batchtopk)                       | Sparse Autoencoders | 0.742 |
+| 6        | [P-Anneal](https://openaudit.com/methods/sparse-autoencoders/p-anneal)                         | Sparse Autoencoders | 0.730 |
+| 7        | [JumpReLU](https://openaudit.com/methods/sparse-autoencoders/jumprelu)                         | Sparse Autoencoders | 0.721 |
+| Baseline | [PCA](https://openaudit.com/methods/sparse-autoencoders/pca)                                   | Sparse Autoencoders | 0.737 |
+| Baseline | [Raw Activations](https://openaudit.com/methods/sparse-autoencoders/raw-activations)           | Sparse Autoencoders | 0.658 |
 
 ### [SAEBench Feature Absorption](https://openaudit.com/evaluations/sae-bench-absorption) 2025-01
 
-Absorption rate (lower is better), the median over the models with a result.
+Absorption rate (lower is better), at L0 80, on google/gemma-2-2b at resid_post.12, width 16384: each variant's value on straight lines between its artifacts on a log scale of L0. The targets are 40, 80, 160, 320. This is the site's default view; the site also has the other targets and models.
 
-| Rank     | Variant                                                                                        | Method              | Score | Models |
-| -------- | ---------------------------------------------------------------------------------------------- | ------------------- | ----- | ------ |
-| 1        | [Gated](https://openaudit.com/methods/sparse-autoencoders/gated)                               | Sparse Autoencoders | 0.044 | 2      |
-| 2        | [P-Anneal](https://openaudit.com/methods/sparse-autoencoders/p-anneal)                         | Sparse Autoencoders | 0.046 | 2      |
-| 3        | [TopK](https://openaudit.com/methods/sparse-autoencoders/topk)                                 | Sparse Autoencoders | 0.054 | 2      |
-| 4        | [JumpReLU](https://openaudit.com/methods/sparse-autoencoders/jumprelu)                         | Sparse Autoencoders | 0.058 | 2      |
-| 5        | [BatchTopK](https://openaudit.com/methods/sparse-autoencoders/batchtopk)                       | Sparse Autoencoders | 0.060 | 2      |
-| 6        | [Matryoshka BatchTopK](https://openaudit.com/methods/sparse-autoencoders/matryoshka-batchtopk) | Sparse Autoencoders | 0.068 | 2      |
-| 7        | [ReLU](https://openaudit.com/methods/sparse-autoencoders/relu)                                 | Sparse Autoencoders | 0.084 | 2      |
-| Baseline | [PCA](https://openaudit.com/methods/sparse-autoencoders/pca)                                   | Sparse Autoencoders | 0.006 | 1      |
-| Baseline | [Raw Activations](https://openaudit.com/methods/sparse-autoencoders/raw-activations)           | Sparse Autoencoders | 0.029 | 1      |
-
-A variant with more than one artifact on a model shows its best one. The site also compares them at matched settings.
+| Rank     | Variant                                                                                        | Method              | Score |
+| -------- | ---------------------------------------------------------------------------------------------- | ------------------- | ----- |
+| 1        | [Matryoshka BatchTopK](https://openaudit.com/methods/sparse-autoencoders/matryoshka-batchtopk) | Sparse Autoencoders | 0.015 |
+| 2        | [BatchTopK](https://openaudit.com/methods/sparse-autoencoders/batchtopk)                       | Sparse Autoencoders | 0.122 |
+| 3        | [P-Anneal](https://openaudit.com/methods/sparse-autoencoders/p-anneal)                         | Sparse Autoencoders | 0.126 |
+| 4        | [JumpReLU](https://openaudit.com/methods/sparse-autoencoders/jumprelu)                         | Sparse Autoencoders | 0.133 |
+| 5        | [TopK](https://openaudit.com/methods/sparse-autoencoders/topk)                                 | Sparse Autoencoders | 0.188 |
+| 6        | [ReLU](https://openaudit.com/methods/sparse-autoencoders/relu)                                 | Sparse Autoencoders | 0.285 |
+| 7        | [Gated](https://openaudit.com/methods/sparse-autoencoders/gated)                               | Sparse Autoencoders | 0.317 |
+| Baseline | [PCA](https://openaudit.com/methods/sparse-autoencoders/pca)                                   | Sparse Autoencoders | 0.006 |
+| Baseline | [Raw Activations](https://openaudit.com/methods/sparse-autoencoders/raw-activations)           | Sparse Autoencoders | 0.029 |
 
 ### [SAEBench SCR](https://openaudit.com/evaluations/sae-bench-scr) 2025-01
 
-SCR (top 20 latents) (higher is better), the median over the models with a result.
+SCR (top 20 latents) (higher is better), at L0 80, on google/gemma-2-2b at resid_post.12, width 16384: each variant's value on straight lines between its artifacts on a log scale of L0. The targets are 40, 80, 160, 320. This is the site's default view; the site also has the other targets and models.
 
-| Rank     | Variant                                                                                        | Method              | Score | Models |
-| -------- | ---------------------------------------------------------------------------------------------- | ------------------- | ----- | ------ |
-| 1        | [Matryoshka BatchTopK](https://openaudit.com/methods/sparse-autoencoders/matryoshka-batchtopk) | Sparse Autoencoders | 0.391 | 2      |
-| 2        | [P-Anneal](https://openaudit.com/methods/sparse-autoencoders/p-anneal)                         | Sparse Autoencoders | 0.375 | 2      |
-| 3        | [JumpReLU](https://openaudit.com/methods/sparse-autoencoders/jumprelu)                         | Sparse Autoencoders | 0.369 | 2      |
-| 4        | [TopK](https://openaudit.com/methods/sparse-autoencoders/topk)                                 | Sparse Autoencoders | 0.364 | 2      |
-| 5        | [Gated](https://openaudit.com/methods/sparse-autoencoders/gated)                               | Sparse Autoencoders | 0.345 | 2      |
-| 6        | [BatchTopK](https://openaudit.com/methods/sparse-autoencoders/batchtopk)                       | Sparse Autoencoders | 0.342 | 2      |
-| 7        | [ReLU](https://openaudit.com/methods/sparse-autoencoders/relu)                                 | Sparse Autoencoders | 0.274 | 2      |
-| Baseline | [Raw Activations](https://openaudit.com/methods/sparse-autoencoders/raw-activations)           | Sparse Autoencoders | 0.106 | 1      |
-| Baseline | [PCA](https://openaudit.com/methods/sparse-autoencoders/pca)                                   | Sparse Autoencoders | 0.038 | 1      |
-
-A variant with more than one artifact on a model shows its best one. The site also compares them at matched settings.
+| Rank     | Variant                                                                                        | Method              | Score |
+| -------- | ---------------------------------------------------------------------------------------------- | ------------------- | ----- |
+| 1        | [Matryoshka BatchTopK](https://openaudit.com/methods/sparse-autoencoders/matryoshka-batchtopk) | Sparse Autoencoders | 0.406 |
+| 2        | [JumpReLU](https://openaudit.com/methods/sparse-autoencoders/jumprelu)                         | Sparse Autoencoders | 0.320 |
+| 3        | [BatchTopK](https://openaudit.com/methods/sparse-autoencoders/batchtopk)                       | Sparse Autoencoders | 0.320 |
+| 4        | [TopK](https://openaudit.com/methods/sparse-autoencoders/topk)                                 | Sparse Autoencoders | 0.315 |
+| 5        | [Gated](https://openaudit.com/methods/sparse-autoencoders/gated)                               | Sparse Autoencoders | 0.304 |
+| 6        | [P-Anneal](https://openaudit.com/methods/sparse-autoencoders/p-anneal)                         | Sparse Autoencoders | 0.289 |
+| 7        | [ReLU](https://openaudit.com/methods/sparse-autoencoders/relu)                                 | Sparse Autoencoders | 0.200 |
+| Baseline | [Raw Activations](https://openaudit.com/methods/sparse-autoencoders/raw-activations)           | Sparse Autoencoders | 0.106 |
+| Baseline | [PCA](https://openaudit.com/methods/sparse-autoencoders/pca)                                   | Sparse Autoencoders | 0.038 |
 
 ### [SAEBench TPP](https://openaudit.com/evaluations/sae-bench-tpp) 2025-01
 
-TPP (top 20 latents) (higher is better), the median over the models with a result.
+TPP (top 20 latents) (higher is better), at L0 80, on google/gemma-2-2b at resid_post.12, width 16384: each variant's value on straight lines between its artifacts on a log scale of L0. The targets are 40, 80, 160, 320. This is the site's default view; the site also has the other targets and models.
 
-| Rank     | Variant                                                                                        | Method              | Score | Models |
-| -------- | ---------------------------------------------------------------------------------------------- | ------------------- | ----- | ------ |
-| 1        | [BatchTopK](https://openaudit.com/methods/sparse-autoencoders/batchtopk)                       | Sparse Autoencoders | 0.346 | 2      |
-| 2        | [Matryoshka BatchTopK](https://openaudit.com/methods/sparse-autoencoders/matryoshka-batchtopk) | Sparse Autoencoders | 0.344 | 2      |
-| 3        | [TopK](https://openaudit.com/methods/sparse-autoencoders/topk)                                 | Sparse Autoencoders | 0.340 | 2      |
-| 4        | [P-Anneal](https://openaudit.com/methods/sparse-autoencoders/p-anneal)                         | Sparse Autoencoders | 0.255 | 2      |
-| 5        | [JumpReLU](https://openaudit.com/methods/sparse-autoencoders/jumprelu)                         | Sparse Autoencoders | 0.246 | 2      |
-| 6        | [Gated](https://openaudit.com/methods/sparse-autoencoders/gated)                               | Sparse Autoencoders | 0.238 | 2      |
-| 7        | [ReLU](https://openaudit.com/methods/sparse-autoencoders/relu)                                 | Sparse Autoencoders | 0.099 | 2      |
-| Baseline | [PCA](https://openaudit.com/methods/sparse-autoencoders/pca)                                   | Sparse Autoencoders | 0.016 | 1      |
-| Baseline | [Raw Activations](https://openaudit.com/methods/sparse-autoencoders/raw-activations)           | Sparse Autoencoders | 0.005 | 1      |
-
-A variant with more than one artifact on a model shows its best one. The site also compares them at matched settings.
+| Rank     | Variant                                                                                        | Method              | Score |
+| -------- | ---------------------------------------------------------------------------------------------- | ------------------- | ----- |
+| 1        | [Matryoshka BatchTopK](https://openaudit.com/methods/sparse-autoencoders/matryoshka-batchtopk) | Sparse Autoencoders | 0.107 |
+| 2        | [TopK](https://openaudit.com/methods/sparse-autoencoders/topk)                                 | Sparse Autoencoders | 0.056 |
+| 3        | [JumpReLU](https://openaudit.com/methods/sparse-autoencoders/jumprelu)                         | Sparse Autoencoders | 0.044 |
+| 4        | [BatchTopK](https://openaudit.com/methods/sparse-autoencoders/batchtopk)                       | Sparse Autoencoders | 0.044 |
+| 5        | [Gated](https://openaudit.com/methods/sparse-autoencoders/gated)                               | Sparse Autoencoders | 0.042 |
+| 6        | [P-Anneal](https://openaudit.com/methods/sparse-autoencoders/p-anneal)                         | Sparse Autoencoders | 0.037 |
+| 7        | [ReLU](https://openaudit.com/methods/sparse-autoencoders/relu)                                 | Sparse Autoencoders | 0.012 |
+| Baseline | [PCA](https://openaudit.com/methods/sparse-autoencoders/pca)                                   | Sparse Autoencoders | 0.016 |
+| Baseline | [Raw Activations](https://openaudit.com/methods/sparse-autoencoders/raw-activations)           | Sparse Autoencoders | 0.005 |
 
 ### [SAEBench RAVEL](https://openaudit.com/evaluations/sae-bench-ravel) 2025-03
 
-Disentanglement (higher is better), the median over the models with a result.
+Disentanglement (higher is better), at L0 80, on google/gemma-2-2b at resid_post.12, width 16384: each variant's value on straight lines between its artifacts on a log scale of L0. The targets are 40, 80, 160, 320. This is the site's default view; the site also has the other targets and models.
 
-| Rank     | Variant                                                                                        | Method              | Score | Models |
-| -------- | ---------------------------------------------------------------------------------------------- | ------------------- | ----- | ------ |
-| 1        | [Gated](https://openaudit.com/methods/sparse-autoencoders/gated)                               | Sparse Autoencoders | 0.776 | 1      |
-| 2        | [JumpReLU](https://openaudit.com/methods/sparse-autoencoders/jumprelu)                         | Sparse Autoencoders | 0.755 | 1      |
-| 3        | [P-Anneal](https://openaudit.com/methods/sparse-autoencoders/p-anneal)                         | Sparse Autoencoders | 0.753 | 1      |
-| 4        | [ReLU](https://openaudit.com/methods/sparse-autoencoders/relu)                                 | Sparse Autoencoders | 0.752 | 1      |
-| 5        | [BatchTopK](https://openaudit.com/methods/sparse-autoencoders/batchtopk)                       | Sparse Autoencoders | 0.751 | 1      |
-| 6        | [TopK](https://openaudit.com/methods/sparse-autoencoders/topk)                                 | Sparse Autoencoders | 0.749 | 1      |
-| 7        | [Matryoshka BatchTopK](https://openaudit.com/methods/sparse-autoencoders/matryoshka-batchtopk) | Sparse Autoencoders | 0.746 | 1      |
-| Baseline | [MDAS (Supervised)](https://openaudit.com/methods/sparse-autoencoders/mdas)                    | Sparse Autoencoders | 0.866 | 1      |
-| Baseline | [Raw Activations](https://openaudit.com/methods/sparse-autoencoders/raw-activations)           | Sparse Autoencoders | 0.702 | 1      |
-| Baseline | [PCA](https://openaudit.com/methods/sparse-autoencoders/pca)                                   | Sparse Autoencoders | 0.699 | 1      |
-
-A variant with more than one artifact on a model shows its best one. The site also compares them at matched settings.
+| Rank     | Variant                                                                                        | Method              | Score |
+| -------- | ---------------------------------------------------------------------------------------------- | ------------------- | ----- |
+| 1        | [JumpReLU](https://openaudit.com/methods/sparse-autoencoders/jumprelu)                         | Sparse Autoencoders | 0.682 |
+| 2        | [Gated](https://openaudit.com/methods/sparse-autoencoders/gated)                               | Sparse Autoencoders | 0.681 |
+| 3        | [Matryoshka BatchTopK](https://openaudit.com/methods/sparse-autoencoders/matryoshka-batchtopk) | Sparse Autoencoders | 0.680 |
+| 4        | [BatchTopK](https://openaudit.com/methods/sparse-autoencoders/batchtopk)                       | Sparse Autoencoders | 0.678 |
+| 5        | [TopK](https://openaudit.com/methods/sparse-autoencoders/topk)                                 | Sparse Autoencoders | 0.647 |
+| 6        | [P-Anneal](https://openaudit.com/methods/sparse-autoencoders/p-anneal)                         | Sparse Autoencoders | 0.640 |
+| 7        | [ReLU](https://openaudit.com/methods/sparse-autoencoders/relu)                                 | Sparse Autoencoders | 0.572 |
+| Baseline | [MDAS (Supervised)](https://openaudit.com/methods/sparse-autoencoders/mdas)                    | Sparse Autoencoders | 0.866 |
+| Baseline | [Raw Activations](https://openaudit.com/methods/sparse-autoencoders/raw-activations)           | Sparse Autoencoders | 0.702 |
+| Baseline | [PCA](https://openaudit.com/methods/sparse-autoencoders/pca)                                   | Sparse Autoencoders | 0.699 |
 
 ### [SAEBench Unlearning](https://openaudit.com/evaluations/sae-bench-unlearning) 2025-01
 
-Unlearning score (higher is better), the median over the models with a result.
+Unlearning score (higher is better), at L0 80, on google/gemma-2-2b at resid_post.12, width 16384: each variant's value on straight lines between its artifacts on a log scale of L0. The targets are 40, 80, 160, 320. This is the site's default view; the site also has the other targets and models.
 
-| Rank     | Variant                                                                                        | Method              | Score | Models |
-| -------- | ---------------------------------------------------------------------------------------------- | ------------------- | ----- | ------ |
-| 1        | [ReLU](https://openaudit.com/methods/sparse-autoencoders/relu)                                 | Sparse Autoencoders | 0.203 | 1      |
-| 2        | [P-Anneal](https://openaudit.com/methods/sparse-autoencoders/p-anneal)                         | Sparse Autoencoders | 0.195 | 1      |
-| 3        | [TopK](https://openaudit.com/methods/sparse-autoencoders/topk)                                 | Sparse Autoencoders | 0.163 | 1      |
-| 4        | [Matryoshka BatchTopK](https://openaudit.com/methods/sparse-autoencoders/matryoshka-batchtopk) | Sparse Autoencoders | 0.154 | 1      |
-| 5        | [Gated](https://openaudit.com/methods/sparse-autoencoders/gated)                               | Sparse Autoencoders | 0.133 | 1      |
-| 6        | [BatchTopK](https://openaudit.com/methods/sparse-autoencoders/batchtopk)                       | Sparse Autoencoders | 0.126 | 1      |
-| 7        | [JumpReLU](https://openaudit.com/methods/sparse-autoencoders/jumprelu)                         | Sparse Autoencoders | 0.116 | 1      |
-| Baseline | [PCA](https://openaudit.com/methods/sparse-autoencoders/pca)                                   | Sparse Autoencoders | 0.000 | 1      |
-| Baseline | [Raw Activations](https://openaudit.com/methods/sparse-autoencoders/raw-activations)           | Sparse Autoencoders | 0.000 | 1      |
-
-A variant with more than one artifact on a model shows its best one. The site also compares them at matched settings.
+| Rank     | Variant                                                                                        | Method              | Score |
+| -------- | ---------------------------------------------------------------------------------------------- | ------------------- | ----- |
+| 1        | [ReLU](https://openaudit.com/methods/sparse-autoencoders/relu)                                 | Sparse Autoencoders | 0.155 |
+| 2        | [P-Anneal](https://openaudit.com/methods/sparse-autoencoders/p-anneal)                         | Sparse Autoencoders | 0.154 |
+| 3        | [TopK](https://openaudit.com/methods/sparse-autoencoders/topk)                                 | Sparse Autoencoders | 0.138 |
+| 4        | [Gated](https://openaudit.com/methods/sparse-autoencoders/gated)                               | Sparse Autoencoders | 0.071 |
+| 5        | [BatchTopK](https://openaudit.com/methods/sparse-autoencoders/batchtopk)                       | Sparse Autoencoders | 0.056 |
+| 6        | [JumpReLU](https://openaudit.com/methods/sparse-autoencoders/jumprelu)                         | Sparse Autoencoders | 0.048 |
+| 7        | [Matryoshka BatchTopK](https://openaudit.com/methods/sparse-autoencoders/matryoshka-batchtopk) | Sparse Autoencoders | 0.038 |
+| Baseline | [PCA](https://openaudit.com/methods/sparse-autoencoders/pca)                                   | Sparse Autoencoders | 0.000 |
+| Baseline | [Raw Activations](https://openaudit.com/methods/sparse-autoencoders/raw-activations)           | Sparse Autoencoders | 0.000 |
 
 ### [SAEBench AutoInterp](https://openaudit.com/evaluations/sae-bench-autointerp) 2025-01
 
-AutoInterp score (higher is better), the median over the models with a result.
+AutoInterp score (higher is better), at L0 80, on google/gemma-2-2b at resid_post.12, width 16384: each variant's value on straight lines between its artifacts on a log scale of L0. The targets are 40, 80, 160, 320. This is the site's default view; the site also has the other targets and models.
 
-| Rank     | Variant                                                                                        | Method              | Score | Models |
-| -------- | ---------------------------------------------------------------------------------------------- | ------------------- | ----- | ------ |
-| 1        | [BatchTopK](https://openaudit.com/methods/sparse-autoencoders/batchtopk)                       | Sparse Autoencoders | 0.892 | 2      |
-| 2        | [TopK](https://openaudit.com/methods/sparse-autoencoders/topk)                                 | Sparse Autoencoders | 0.890 | 2      |
-| 3        | [Matryoshka BatchTopK](https://openaudit.com/methods/sparse-autoencoders/matryoshka-batchtopk) | Sparse Autoencoders | 0.889 | 2      |
-| 4        | [JumpReLU](https://openaudit.com/methods/sparse-autoencoders/jumprelu)                         | Sparse Autoencoders | 0.887 | 2      |
-| 5        | [ReLU](https://openaudit.com/methods/sparse-autoencoders/relu)                                 | Sparse Autoencoders | 0.869 | 2      |
-| 6        | [Gated](https://openaudit.com/methods/sparse-autoencoders/gated)                               | Sparse Autoencoders | 0.868 | 2      |
-| 7        | [P-Anneal](https://openaudit.com/methods/sparse-autoencoders/p-anneal)                         | Sparse Autoencoders | 0.862 | 2      |
-| Baseline | [PCA](https://openaudit.com/methods/sparse-autoencoders/pca)                                   | Sparse Autoencoders | 0.671 | 1      |
-| Baseline | [Raw Activations](https://openaudit.com/methods/sparse-autoencoders/raw-activations)           | Sparse Autoencoders | 0.656 | 1      |
-
-A variant with more than one artifact on a model shows its best one. The site also compares them at matched settings.
+| Rank     | Variant                                                                                        | Method              | Score |
+| -------- | ---------------------------------------------------------------------------------------------- | ------------------- | ----- |
+| 1        | [TopK](https://openaudit.com/methods/sparse-autoencoders/topk)                                 | Sparse Autoencoders | 0.856 |
+| 2        | [BatchTopK](https://openaudit.com/methods/sparse-autoencoders/batchtopk)                       | Sparse Autoencoders | 0.854 |
+| 3        | [Matryoshka BatchTopK](https://openaudit.com/methods/sparse-autoencoders/matryoshka-batchtopk) | Sparse Autoencoders | 0.852 |
+| 4        | [ReLU](https://openaudit.com/methods/sparse-autoencoders/relu)                                 | Sparse Autoencoders | 0.846 |
+| 5        | [JumpReLU](https://openaudit.com/methods/sparse-autoencoders/jumprelu)                         | Sparse Autoencoders | 0.841 |
+| 6        | [Gated](https://openaudit.com/methods/sparse-autoencoders/gated)                               | Sparse Autoencoders | 0.833 |
+| 7        | [P-Anneal](https://openaudit.com/methods/sparse-autoencoders/p-anneal)                         | Sparse Autoencoders | 0.823 |
+| Baseline | [PCA](https://openaudit.com/methods/sparse-autoencoders/pca)                                   | Sparse Autoencoders | 0.671 |
+| Baseline | [Raw Activations](https://openaudit.com/methods/sparse-autoencoders/raw-activations)           | Sparse Autoencoders | 0.656 |
 
 ### [SynthSAEBench-16k](https://openaudit.com/evaluations/synth-sae-bench-16k) 16k-v2
 
-Feature match (MCC) (higher is better), the median over the models with a result.
+Feature match (MCC) (higher is better), the mean over seeds at targetL0 30, on decoderesearch/synth-sae-bench-16k-v2. Each variant trains at targetL0 15, 20, 25, 30, 35, 40, 45, with 5 seeds at each. This is the site's default view; the site also has the other targets.
 
-| Rank     | Variant                                                                                        | Method              | Score | Models |
-| -------- | ---------------------------------------------------------------------------------------------- | ------------------- | ----- | ------ |
-| 1        | [Matryoshka BatchTopK](https://openaudit.com/methods/sparse-autoencoders/matryoshka-batchtopk) | Sparse Autoencoders | 0.795 | 1      |
-| 2        | [BatchTopK](https://openaudit.com/methods/sparse-autoencoders/batchtopk)                       | Sparse Autoencoders | 0.764 | 1      |
-| 3        | [JumpReLU](https://openaudit.com/methods/sparse-autoencoders/jumprelu)                         | Sparse Autoencoders | 0.756 | 1      |
-| 4        | [Matching Pursuit](https://openaudit.com/methods/sparse-autoencoders/matching-pursuit)         | Sparse Autoencoders | 0.715 | 1      |
-| 5        | [ReLU](https://openaudit.com/methods/sparse-autoencoders/relu)                                 | Sparse Autoencoders | 0.651 | 1      |
-| Baseline | [ICA Lens](https://openaudit.com/methods/sparse-autoencoders/ica-lens)                         | Sparse Autoencoders | 0.640 | 1      |
+| Rank     | Variant                                                                                        | Method              | Score | Seeds |
+| -------- | ---------------------------------------------------------------------------------------------- | ------------------- | ----- | ----- |
+| 1        | [Matryoshka BatchTopK](https://openaudit.com/methods/sparse-autoencoders/matryoshka-batchtopk) | Sparse Autoencoders | 0.794 | 5     |
+| 2        | [BatchTopK](https://openaudit.com/methods/sparse-autoencoders/batchtopk)                       | Sparse Autoencoders | 0.762 | 5     |
+| 3        | [JumpReLU](https://openaudit.com/methods/sparse-autoencoders/jumprelu)                         | Sparse Autoencoders | 0.755 | 5     |
+| 4        | [Matching Pursuit](https://openaudit.com/methods/sparse-autoencoders/matching-pursuit)         | Sparse Autoencoders | 0.708 | 5     |
+| 5        | [ReLU](https://openaudit.com/methods/sparse-autoencoders/relu)                                 | Sparse Autoencoders | 0.620 | 5     |
+| Baseline | [ICA Lens](https://openaudit.com/methods/sparse-autoencoders/ica-lens)                         | Sparse Autoencoders | 0.639 | 5     |
 
-A variant with more than one artifact on a model shows its best one. The site also compares them at matched settings.
-
-Our runs and published results, 2026-12-03. The site is the source of truth: it has each model, each variant and their samples. Generated by `submissions/leaderboards.mjs` from `leaderboard.json`.
+Our runs and published results, 2026-12-16. The site is the source of truth: it has each model, each variant and their samples. Generated by `submissions/leaderboards.mjs` from `leaderboard.json`.
 
 <!-- leaderboard:end -->
 

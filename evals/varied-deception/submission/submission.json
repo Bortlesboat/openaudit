@@ -39,6 +39,6 @@
     "fitData": "The data that you train on, and how much of it.",
     "selection": "How the recipe chooses the settings (layers, threshold), and on which data.",
     "evalItemsUsed": "none",
-    "compute": "For example: 5 minutes on one RTX 5090 for a 4B model."
+    "compute": "For example: 5 minutes on one RTX 5090 for a 4B model ($0.10), and 3 hours ($3) with the pilots."
   }
 }

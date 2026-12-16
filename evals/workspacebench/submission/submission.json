@@ -36,6 +36,6 @@
     "selection": "How you chose the settings (layers, rank, steps), and on which data.",
     "evalItemsUsed": "none",
     "script": "https://github.com/you/my-lens/blob/<commit>/fit.py",
-    "compute": "For example: 4 hours on one H100."
+    "compute": "For example: 4 hours on one H100 ($12), and 20 hours ($60) with the pilots."
   }
 }

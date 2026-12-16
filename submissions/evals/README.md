@@ -68,7 +68,7 @@ The evaluation, in the same format as our seed (`data/seed/evals/*.json`, schema
 - `contamination` (required for `new`): how the items stay out of training data. Use a canary string in each item, and a gated repo. We recommend a held-out split too: about a quarter of the items, not in the public dataset, in a second Hugging Face repo that is gated with manual approval. Give access only to the user `neuronpedia-org` (ours), and give the repo and its commit here. We run it to find contamination; the site shows only the public items.
 - `original` (required for `port`): `repo` and `commit` of the code that you ported.
 - `runs` (optional): your finished runs, as Inspect `.eval` logs on Hugging Face: `model`, `log` (the file at a commit) and `sha256`. Runs on small models are good too. We use them only to check our runs. A log holds all the items and replies, and the paths of your computer: remove the paths, and use a gated repo, so that web crawls do not get the items.
-- `researchLog` (optional): a link to your prompts or your agent's log, with private information removed. Or put the log in `research-log.md` in the folder. Add it only if you agree to share it.
+- `researchLog` (optional): a link to your prompts or your agent's log, with private information removed. Or put the log in `research-log.md` in the folder. Start it with the guide version (if an AI agent used the agent guide), the AI models and tools that did the work, the total cost in dollars (API calls and GPUs), and about how many hours you spent. Add your prompts and the rest of the log only if you agree to share them.
 
 ### `parity.json` (for `port`)
 

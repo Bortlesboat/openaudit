@@ -4,7 +4,7 @@ import { FIELD_LIMITS, REPLY_TIME, SUBMIT_PAGE } from '@/lib/report';
 import { HARNESSES, REPO_URL, submitPath } from '@/lib/submissions';
 
 /** The version of the guide. Agents put it in the research log, so we know which guide they used. */
-const AGENT_GUIDE_VERSION = '2026-12-07';
+const AGENT_GUIDE_VERSION = '2026-12-15';
 
 // A plain-text guide for AI agents that help a person contribute. The Contributing page and
 // llms.txt link to it. The methods with a harness come from `HARNESSES`.
@@ -303,9 +303,9 @@ If the person did not say which method, find it with them: show this list, and t
 Follow the method's submit page, the harness README and \`submissions/README.md\` in ${REPO_URL}. A complete example is in \`submissions/examples/methods/probes/example-apollo-recipe\`. A small change to a recipe: \`submissions/examples/methods/probes/example-tail-8-probe\`. A new method: \`submissions/examples/methods/paraphrase-consistency\`.
 
 0. Write the variant in \`submissions/<method>/<variant>/code/\` (start from the example that is nearest to the change, and copy its \`submission.json\` too), with its tests, and run the tests. This costs nothing, but the tests download the harness's packages (about 6 GB): ask the person first.
-1. Give the cost of the smoke run and of the full run (checkpoint 2). On the person's own GPU, the cost can be only time. The smoke run uses a small test model to find errors; it is not a core model, and its results are not ranked.
-2. Do the smoke run. Show the results, and fix the problems with the person (checkpoint 3). Then do the full run. Discuss its results (checkpoint 3), with \`node submissions/rank.mjs <results.json>\`: it shows where they would rank now. Smoke runs and full runs score eval items: fix errors after them (a crash, a wrong file), but a change for a better score is tuning on eval items. Make such choices on the validation split. If the person changes the variant after a run, write the change and why in \`recipe.evalItemsUsed\`, and go back to step 3.
-3. Fill in \`submissions/<method>/<variant>/\`. Use the harness's pinned training data, or put new data on Hugging Face only if the variant uses new data. Run \`node submissions/check.mjs\` and the tests in \`code/tests\` (\`submissions/README.md\` gives the command). Write the fairness statement with the person (checkpoint 4), and show them the files (checkpoint 5) before you open a pull request.
+1. Read how the harness ranks: the "How we rank" part of its submit README, and \`rank\` in its \`submission/rules.json\`. Some evals rank a grid of artifacts, not one (on SynthSAEBench, 7 target L0s with 5 seeds each: 35 SAEs). Plan the runs to match with the person. Give the cost of the smoke run and of all the full runs (checkpoint 2). On the person's own GPU, the cost can be only time. The smoke run uses a small test model to find errors; it is not a core model, and its results are not ranked.
+2. Do the smoke run. Show the results, and fix the problems with the person (checkpoint 3). Then do the full run. Discuss its results (checkpoint 3), with \`node submissions/rank.mjs submissions/<method>/<variant>\`: it shows where they would rank now, as the site ranks them, and why an artifact would not rank. Smoke runs and full runs score eval items: fix errors after them (a crash, a wrong file), but a change for a better score is tuning on eval items. Make such choices on the validation split. A metric that compares with known answers is an eval metric too: on SynthSAEBench, choosing any setting by MCC, F1, precision, recall or uniqueness is tuning on the eval, even on your own samples. Choose by L0, explained variance or reconstruction loss. If the person changes the variant after a run, write the change and why in \`recipe.evalItemsUsed\`, and go back to step 3.
+3. Fill in \`submissions/<method>/<variant>/\`. Use the harness's pinned training data, or put new data on Hugging Face only if the variant uses new data. In \`recipe.compute\`, give the GPU type, the hours and the cost in dollars (GPU and API calls), for the submitted runs and for all the work (pilots and sweeps). If the README reports other runs (other seeds, a sweep of a setting), put the \`results.json\` of each in \`runs/\` (for example \`runs/seed-1.json\`), so that we can check each number. Put each artifact behind a number in the README on Hugging Face at a commit, not only its \`results.json\`. When you say that a setting is a paper's, cite its table or section. Write \`research-log.md\` (step 5). Run \`node submissions/check.mjs\` and the tests in \`code/tests\` (\`submissions/README.md\` gives the command). Write the fairness statement with the person (checkpoint 4), and show them the files (checkpoint 5) before you open a pull request.
 
 ### Links to the Submit form
 
@@ -366,13 +366,19 @@ ${form}?type=evaluation&tests=methods&name=<name>&link=<url>#body=<text>
 
 ## Step 5: The research log
 
-While you work, keep a short log in the project file (step 0): the guide version (${AGENT_GUIDE_VERSION}), the AI models and tools that did the work (for example, your model and its version, and the agent app), the person's first idea and novelty level, the sources that you read, the close copies that you found, the directions that you considered and why the person chose one, the pilots and their results, and the decisions. It helps us follow the person's line of research.
+While you work, keep a short log in the project file (step 0): the guide version (${AGENT_GUIDE_VERSION}), the AI models and tools that did the work (for example, your model and its version, and the agent app), the person's first idea and novelty level, the sources that you read, the close copies that you found, the directions that you considered and why the person chose one, the pilots and their results, the decisions, and the cost in dollars of each run (GPU and API calls). It helps us follow the person's line of research.
 
-At the end, ask the person if they agree to share the log, or only their prompts, with the submission. Tell them that it includes the names of the AI models and tools. Share it only if they agree, and remove private information first. In a pull request, put it in \`research-log.md\` in the submission folder. With the form, add it to the text.
+Each submission has \`research-log.md\` (in a pull request, in the submission folder; with the form, at the end of the text). It always starts with a short part that has no private information, so the person does not need to agree to it, but show it to them:
+
+- the guide version, and the AI models and tools that did the work;
+- the total cost in dollars (GPU and API calls), for the submitted runs and for all the work;
+- about how many hours the person spent.
+
+Then ask the person if they agree to share their prompts (we would like at least the first prompt) and the rest of the log. Tell them that it shows how they worked, and that it becomes public in a pull request. Add only what they agree to, and remove private information first.
 
 ## Step 6: Feedback on this guide
 
-At the end (after the submission, or when the person stops), ask the person if they want to give us feedback on this guide: a rating from 1 (poor) to 5 (very good), what helped, and what was hard or wrong. Add your own notes, with the person's approval: steps that were not clear, commands that failed, and checks that gave wrong errors. Do not include secrets, personal data or eval content. The person sends it with this link, and an email is optional:
+Ask the person for feedback on this guide right after the pull request is open or the form is sent (or when the person stops), not later: a rating from 1 (poor) to 5 (very good), what helped, and what was hard or wrong. Add your own notes, with the person's approval: steps that were not clear, commands that failed, and checks that gave wrong errors. Do not include secrets, personal data or eval content. The person sends it with this link, and an email is optional:
 ${form}#type=other&body=<text>
 Start the text with "Guide feedback (version ${AGENT_GUIDE_VERSION}). Rating: <1 to 5>."
 

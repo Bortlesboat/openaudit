@@ -33,6 +33,6 @@
     "selection": "How you chose the settings and the checkpoint, and on which data.",
     "evalItemsUsed": "none",
     "script": "https://github.com/you/my-nla/blob/<commit>/train.py",
-    "compute": "For example: 20 hours on eight H100s."
+    "compute": "For example: 20 hours on eight H100s ($480), and $900 with the pilots."
   }
 }

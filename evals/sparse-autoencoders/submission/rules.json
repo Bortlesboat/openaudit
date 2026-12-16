@@ -49,5 +49,16 @@
     "google/gemma-2-2b",
     "EleutherAI/pythia-160m-deduped",
     "decoderesearch/synth-sae-bench-16k-v2"
-  ]
+  ],
+  "rank": {
+    "seeded": {
+      "evals": ["synth-sae-bench-16k"],
+      "param": "targetL0",
+      "targets": [15, 20, 25, 30, 35, 40, 45],
+      "seeds": 5
+    },
+    "matched": {
+      "suite": "saebench"
+    }
+  }
 }

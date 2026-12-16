@@ -27,6 +27,7 @@
       "params": {
         "width": "4096",
         "targetL0": "25",
+        "seed": "0",
         "trainingSamples": "200M"
       }
     }
@@ -37,6 +38,6 @@
     "selection": "How you chose the settings (width, L0, learning rate), and on which data.",
     "evalItemsUsed": "none",
     "script": "https://github.com/you/my-sae/blob/<commit>/train.py",
-    "compute": "For example: 2 hours on one H100 for each SAE."
+    "compute": "For example: 2 hours on one H100 for each SAE ($6), and 30 hours ($90) with the sweeps."
   }
 }

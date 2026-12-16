@@ -1,5 +1,6 @@
 // Checks the method variant submissions in submissions/<method>/<variant>/: the form of
-// submission.json, the code in code/, and that results.json has a full harness run of each file. The rules of a method
+// submission.json, the code in code/, and that results.json or runs/ has a full harness run of
+// each file. It warns when an artifact would not rank on the site (site-views.mjs). The rules of a method
 // are in evals/<harness>/submission/rules.json. It does not check the scores: we run each file again
 // before it goes on the site. Folders in submissions/evals/ are model evals: check-eval.mjs.
 //   node submissions/check.mjs [folder ...]   (default: all submissions)
@@ -7,6 +8,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, dirname, extname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { point, rankNotes, rankRules, typedParams } from "./site-views.mjs";
 import { summaryErrors } from "./summary.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -53,6 +55,8 @@ const FILES = [
 const MAX_BYTES = 1_000_000;
 // Code goes in the pull request, in code/, so that we review it there. Weights stay on Hugging Face.
 const CODE_DIR = "code";
+// Other runs that the README reports (seeds, sweeps): one results.json of the harness each.
+const RUNS_DIR = "runs";
 const CODE_URL = /\.py$/;
 const CODE_PATH = /^code\/(?!.*\.\.)[\w./-]+$/;
 const CODE_TEXT = [
@@ -203,9 +207,11 @@ export function checkSubmission(dir) {
   for (const name of readdirSync(dir)) {
     if (name === CODE_DIR && statSync(join(dir, name)).isDirectory()) {
       checkCode(dir, errors, warnings);
+    } else if (name === RUNS_DIR && statSync(join(dir, name)).isDirectory()) {
+      continue;
     } else if (!FILES.includes(name)) {
       errors.push(
-        `${name}: not one of ${FILES.join(", ")} or ${CODE_DIR}/. Put weights and other large files on Hugging Face.`,
+        `${name}: not one of ${FILES.join(", ")}, ${CODE_DIR}/ or ${RUNS_DIR}/. Put weights and other large files on Hugging Face.`,
       );
     } else if (statSync(join(dir, name)).size > MAX_BYTES) {
       errors.push(`${name}: larger than ${MAX_BYTES} bytes`);
@@ -222,6 +228,9 @@ export function checkSubmission(dir) {
   const results = existsSync(resultsPath)
     ? readJson(resultsPath, errors)
     : undefined;
+  const otherRuns = existsSync(join(dir, RUNS_DIR))
+    ? checkRuns(dir, results?.schema, errors)
+    : [];
   const newMethod = isNewMethod(dirname(dir));
   const method = rulesFor(s, results?.schema, dirname(dir));
   if (newMethod && !method) {
@@ -296,7 +305,7 @@ export function checkSubmission(dir) {
         : `artifacts: at least one ${artifact} file`,
     );
   }
-  const seen = new Set();
+  const seen = new Map();
   for (const [i, a] of artifacts.entries()) {
     const at = `artifacts[${i}]`;
     if (!MODEL_ID.test(a.model ?? "")) {
@@ -304,9 +313,20 @@ export function checkSubmission(dir) {
     } else if (method?.anyModel === false && !method.models.includes(a.model)) {
       errors.push(`${at}.model: one of ${method.models.join(", ")}`);
     }
-    if (seen.has(a.model))
-      errors.push(`${at}.model: ${a.model} is there two times`);
-    seen.add(a.model);
+    // More than one artifact on a model (seeds, target L0s): each is its own file, and its params
+    // tell it apart.
+    for (const [j, b] of seen.get(a.model) ?? []) {
+      if (b.sha256 === a.sha256) {
+        errors.push(
+          `${at}: the same file as artifacts[${j}]. The harness runs the file, so each ${artifact} on a model is its own file.`,
+        );
+      } else if (canonical(b.params ?? {}) === canonical(a.params ?? {})) {
+        errors.push(
+          `${at}.params: the same as artifacts[${j}] on ${a.model}. Tell them apart by their params (as targetL0 and seed).`,
+        );
+      }
+    }
+    seen.set(a.model, [...(seen.get(a.model) ?? []), [i, a]]);
     if (a.path === undefined) {
       if (!HF_FILE.test(a.url ?? "") || PLACEHOLDER.test(a.url)) {
         errors.push(
@@ -375,7 +395,9 @@ export function checkSubmission(dir) {
       recipeFile === undefined ? null : s.recipe,
       errors,
       warnings,
+      otherRuns,
     );
+    rankWarnings(s, method, artifacts, [results, ...otherRuns], warnings);
   }
   copyWarnings(dir, results, warnings);
   return { errors, warnings };
@@ -526,6 +548,89 @@ function fileErrors(dir, f, at, errors) {
   }
 }
 
+/** `runs/`: the results.json of other runs (seeds, sweeps), with the schema of results.json. Its
+ * runs, read. */
+function checkRuns(dir, schema, errors) {
+  const out = [];
+  for (const name of readdirSync(join(dir, RUNS_DIR)).sort()) {
+    const rel = `${RUNS_DIR}/${name}`;
+    if (name === ".DS_Store") continue;
+    if (statSync(join(dir, rel)).isDirectory() || extname(name) !== ".json") {
+      errors.push(
+        `${rel}: ${RUNS_DIR}/ holds only the .json output of the harness`,
+      );
+    } else if (statSync(join(dir, rel)).size > MAX_BYTES) {
+      errors.push(`${rel}: larger than ${MAX_BYTES} bytes`);
+    } else {
+      const run = readJson(join(dir, rel), errors);
+      if (run && schema && run.schema !== schema) {
+        errors.push(
+          `${rel}: schema must be ${JSON.stringify(schema)}, as in results.json`,
+        );
+      } else if (run) out.push({ ...run, file: rel });
+    }
+  }
+  return out;
+}
+
+/** The run of an artifact: in results.json or a file of runs/, by its model and file sha256. */
+export function runOf(a, artifact, files) {
+  for (const r of files) {
+    const run = r?.runs?.[a.model];
+    if (run && run[artifact]?.sha256 === a.sha256) {
+      return { run, file: r.file ?? "results.json" };
+    }
+  }
+  return null;
+}
+
+/** Warnings for artifacts that would not rank on the site, by the harness's rank rules. */
+function rankWarnings(s, method, artifacts, files, warnings) {
+  const rules = rankRules(method);
+  if (!Object.keys(rules).length) return;
+  const board = readJsonOr(join(ROOT, method.harness, "leaderboard.json"));
+  const points = artifacts.flatMap((a) => {
+    const found = runOf(a, method.artifact, files);
+    if (!found) return [];
+    const results = Object.entries(found.run.evals ?? {}).map(([e, x]) => ({
+      eval: e,
+      version: x.version,
+      metrics: x.metrics,
+    }));
+    const params = typedParams(a.params, s.method);
+    const artifact = {
+      subject: a.model,
+      sites: found.run.sites,
+      params,
+      results,
+    };
+    return [point(artifact, method.evals, false)];
+  });
+  // A matched suite (SAEBench) has one note for each model, not one for each of its evals.
+  const notes = new Set();
+  for (const [slug, rule] of Object.entries(rules)) {
+    const e = board?.evals.find((x) => x.slug === slug);
+    const suite =
+      rule.kind === "matched" &&
+      readJsonOr(
+        join(ROOT, "data", "seed", "eval-suites", `${rule.suite}.json`),
+      );
+    const name = suite ? suite.displayName : (e?.displayName ?? slug);
+    for (const model of new Set(points.map((p) => p.subject))) {
+      const mine = points.filter(
+        (p) =>
+          p.subject === model &&
+          Object.keys(p.values).some((k) => k.startsWith(`${slug}:`)),
+      );
+      const view = e?.at?.[model] ?? {};
+      for (const n of rankNotes(rule, name, mine, view, e?.same?.[model])) {
+        notes.add(`${name} on ${model}: ${n}`);
+      }
+    }
+  }
+  warnings.push(...notes);
+}
+
 /** The code/ folder: text files that run in the harness's environment, with tests. */
 function checkCode(dir, errors, warnings) {
   const files = [];
@@ -649,7 +754,16 @@ const canonical = (v) =>
 
 /** `recipe`: when the method fits a recipe file. Then the runs on models with no artifact must be
  * fits of that file. */
-function checkResults(r, all, method, artifacts, recipe, errors, warnings) {
+function checkResults(
+  r,
+  all,
+  method,
+  artifacts,
+  recipe,
+  errors,
+  warnings,
+  otherRuns = [],
+) {
   if (r === undefined) {
     const runs = all.map((h) => `${h.harness}/run.sh`).join(" or ");
     errors.push(`results.json: required. It is the output of ${runs}.`);
@@ -660,19 +774,27 @@ function checkResults(r, all, method, artifacts, recipe, errors, warnings) {
     const schemas = all.map((h) => `"${h.results}"`).join(" or ");
     errors.push(`results.json: schema must be ${schemas}`);
   }
+  // Each artifact's run: in results.json, else (another artifact on the same model) in runs/.
   for (const a of artifacts) {
-    const run = r.runs?.[a.model];
     const at = `results.json ${a.model}`;
-    if (!run) {
+    const found = runOf(a, method.artifact, [r, ...otherRuns]);
+    const several = artifacts.filter((b) => b.model === a.model).length > 1;
+    if (found) {
+      const where =
+        found.file === "results.json" ? at : `${found.file} ${a.model}`;
+      checkRun(found.run, where, a.model, method, errors, warnings);
+    } else if (several) {
+      errors.push(
+        `${a.model} ${a.sha256?.slice(0, 12)}: no run of this ${method.artifact}. Each ${method.artifact} needs a full run: put the harness's results.json of one in results.json, and of the others in ${RUNS_DIR}/.`,
+      );
+    } else if (!r.runs?.[a.model]) {
       errors.push(`${at}: no run`);
-      continue;
-    }
-    if (run[method.artifact]?.sha256 !== a.sha256) {
+    } else {
       errors.push(
         `${at}: the ${method.artifact} sha256 is not the artifact's sha256`,
       );
+      checkRun(r.runs[a.model], at, a.model, method, errors, warnings);
     }
-    checkRun(run, at, a.model, method, errors, warnings);
   }
   if (!recipe) return;
   const fits = Object.entries(r.runs ?? {}).filter(

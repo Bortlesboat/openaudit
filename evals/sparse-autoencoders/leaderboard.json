@@ -14,77 +14,110 @@
         "direction": "higher_is_better"
       },
       "coreModels": null,
+      "rule": {
+        "kind": "matched",
+        "suite": "saebench",
+        "eval": "sae-bench-core",
+        "metric": "l0",
+        "targets": [
+          40,
+          80,
+          160,
+          320
+        ],
+        "default": 80
+      },
+      "view": {
+        "model": "google/gemma-2-2b",
+        "at": {
+          "sites": "resid_post.12",
+          "width": "16384",
+          "l0": 80
+        }
+      },
+      "at": {
+        "EleutherAI/pythia-160m-deduped": {
+          "sites": "resid_post.8",
+          "width": "16384",
+          "l0": 80
+        },
+        "google/gemma-2-2b": {
+          "sites": "resid_post.12",
+          "width": "16384",
+          "l0": 80
+        }
+      },
       "overall": [
         {
           "method": "sparse-autoencoders",
           "variant": "pca",
           "baseline": true,
-          "median": 1,
-          "models": 1,
+          "value": 1,
+          "artifacts": 1,
           "rank": null
         },
         {
           "method": "sparse-autoencoders",
           "variant": "raw-activations",
           "baseline": true,
-          "median": 1,
-          "models": 1,
+          "value": 1,
+          "artifacts": 1,
           "rank": null
-        },
-        {
-          "method": "sparse-autoencoders",
-          "variant": "gated",
-          "baseline": false,
-          "median": 0.9993246530381855,
-          "models": 2,
-          "rank": 1
-        },
-        {
-          "method": "sparse-autoencoders",
-          "variant": "matryoshka-batchtopk",
-          "baseline": false,
-          "median": 0.9988051731038425,
-          "models": 2,
-          "rank": 2
         },
         {
           "method": "sparse-autoencoders",
           "variant": "batchtopk",
           "baseline": false,
-          "median": 0.9987576212766682,
-          "models": 2,
-          "rank": 3
-        },
-        {
-          "method": "sparse-autoencoders",
-          "variant": "jumprelu",
-          "baseline": false,
-          "median": 0.9987052279210462,
-          "models": 2,
-          "rank": 4
+          "value": 0.9880612046018182,
+          "artifacts": 6,
+          "rank": 1
         },
         {
           "method": "sparse-autoencoders",
           "variant": "topk",
           "baseline": false,
-          "median": 0.9986783373936168,
-          "models": 2,
+          "value": 0.9878255306426775,
+          "artifacts": 6,
+          "rank": 2
+        },
+        {
+          "method": "sparse-autoencoders",
+          "variant": "jumprelu",
+          "baseline": false,
+          "value": 0.9877331185012291,
+          "artifacts": 6,
+          "rank": 3
+        },
+        {
+          "method": "sparse-autoencoders",
+          "variant": "gated",
+          "baseline": false,
+          "value": 0.9875240585711184,
+          "artifacts": 6,
+          "rank": 4
+        },
+        {
+          "method": "sparse-autoencoders",
+          "variant": "matryoshka-batchtopk",
+          "baseline": false,
+          "value": 0.9866575618306295,
+          "artifacts": 6,
           "rank": 5
         },
         {
           "method": "sparse-autoencoders",
           "variant": "p-anneal",
           "baseline": false,
-          "median": 0.9972930435023553,
-          "models": 2,
+          "value": 0.9810578427805277,
+          "artifacts": 6,
           "rank": 6
         },
         {
           "method": "sparse-autoencoders",
           "variant": "relu",
           "baseline": false,
-          "median": 0.9952851790423514,
-          "models": 2,
+          "value": 0.9689763210743356,
+          "artifacts": 6,
           "rank": 7
         }
       ],
@@ -92,70 +125,62 @@
         "EleutherAI/pythia-160m-deduped": [
           {
             "method": "sparse-autoencoders",
-            "variant": "matryoshka-batchtopk",
+            "variant": "topk",
             "baseline": false,
-            "value": 0.9992550830497904,
-            "artifacts": 18,
+            "value": 0.9826178268694356,
+            "artifacts": 6,
             "rank": 1
           },
           {
             "method": "sparse-autoencoders",
             "variant": "batchtopk",
             "baseline": false,
-            "value": 0.9991599793954418,
-            "artifacts": 18,
+            "value": 0.9822482657478858,
+            "artifacts": 6,
             "rank": 2
-          },
-          {
-            "method": "sparse-autoencoders",
-            "variant": "jumprelu",
-            "baseline": false,
-            "value": 0.9990551926841976,
-            "artifacts": 18,
-            "rank": 3
-          },
-          {
-            "method": "sparse-autoencoders",
-            "variant": "topk",
-            "baseline": false,
-            "value": 0.999001411629339,
-            "artifacts": 18,
-            "rank": 4
           },
           {
             "method": "sparse-autoencoders",
             "variant": "gated",
             "baseline": false,
-            "value": 0.998649306076371,
-            "artifacts": 18,
+            "value": 0.9804126540084789,
+            "artifacts": 6,
+            "rank": 3
+          },
+          {
+            "method": "sparse-autoencoders",
+            "variant": "matryoshka-batchtopk",
+            "baseline": false,
+            "value": 0.9796622804794136,
+            "artifacts": 6,
+            "rank": 4
+          },
+          {
+            "method": "sparse-autoencoders",
+            "variant": "jumprelu",
+            "baseline": false,
+            "value": 0.979220672961314,
+            "artifacts": 6,
             "rank": 5
           },
           {
             "method": "sparse-autoencoders",
             "variant": "p-anneal",
             "baseline": false,
-            "value": 0.9962308238468157,
-            "artifacts": 18,
+            "value": 0.9731066189954364,
+            "artifacts": 6,
             "rank": 6
           },
           {
             "method": "sparse-autoencoders",
             "variant": "relu",
             "baseline": false,
-            "value": 0.9938598317689131,
-            "artifacts": 18,
+            "value": 0.9520056248492677,
+            "artifacts": 6,
             "rank": 7
           }
         ],
         "google/gemma-2-2b": [
-          {
-            "method": "sparse-autoencoders",
-            "variant": "gated",
-            "baseline": false,
-            "value": 1,
-            "artifacts": 18,
-            "rank": 1
-          },
           {
             "method": "sparse-autoencoders",
             "variant": "pca",
@@ -176,48 +201,56 @@
             "method": "sparse-autoencoders",
             "variant": "batchtopk",
             "baseline": false,
-            "value": 0.9983552631578947,
-            "artifacts": 18,
+            "value": 0.9880612046018182,
+            "artifacts": 6,
+            "rank": 1
+          },
+          {
+            "method": "sparse-autoencoders",
+            "variant": "topk",
+            "baseline": false,
+            "value": 0.9878255306426775,
+            "artifacts": 6,
             "rank": 2
           },
           {
             "method": "sparse-autoencoders",
             "variant": "jumprelu",
             "baseline": false,
-            "value": 0.9983552631578947,
-            "artifacts": 18,
-            "rank": 2
+            "value": 0.9877331185012291,
+            "artifacts": 6,
+            "rank": 3
+          },
+          {
+            "method": "sparse-autoencoders",
+            "variant": "gated",
+            "baseline": false,
+            "value": 0.9875240585711184,
+            "artifacts": 6,
+            "rank": 4
           },
           {
             "method": "sparse-autoencoders",
             "variant": "matryoshka-batchtopk",
             "baseline": false,
-            "value": 0.9983552631578947,
-            "artifacts": 18,
-            "rank": 2
+            "value": 0.9866575618306295,
+            "artifacts": 6,
+            "rank": 5
           },
           {
             "method": "sparse-autoencoders",
             "variant": "p-anneal",
             "baseline": false,
-            "value": 0.9983552631578947,
-            "artifacts": 18,
-            "rank": 2
-          },
-          {
-            "method": "sparse-autoencoders",
-            "variant": "topk",
-            "baseline": false,
-            "value": 0.9983552631578947,
-            "artifacts": 18,
-            "rank": 2
+            "value": 0.9810578427805277,
+            "artifacts": 6,
+            "rank": 6
           },
           {
             "method": "sparse-autoencoders",
             "variant": "relu",
             "baseline": false,
-            "value": 0.9967105263157895,
-            "artifacts": 18,
+            "value": 0.9689763210743356,
+            "artifacts": 6,
             "rank": 7
           }
         ]
@@ -234,77 +267,110 @@
         "direction": "higher_is_better"
       },
       "coreModels": null,
+      "rule": {
+        "kind": "matched",
+        "suite": "saebench",
+        "eval": "sae-bench-core",
+        "metric": "l0",
+        "targets": [
+          40,
+          80,
+          160,
+          320
+        ],
+        "default": 80
+      },
+      "view": {
+        "model": "google/gemma-2-2b",
+        "at": {
+          "sites": "resid_post.12",
+          "width": "16384",
+          "l0": 80
+        }
+      },
+      "at": {
+        "EleutherAI/pythia-160m-deduped": {
+          "sites": "resid_post.8",
+          "width": "16384",
+          "l0": 80
+        },
+        "google/gemma-2-2b": {
+          "sites": "resid_post.12",
+          "width": "16384",
+          "l0": 80
+        }
+      },
       "overall": [
         {
           "method": "sparse-autoencoders",
           "variant": "matryoshka-batchtopk",
           "baseline": false,
-          "median": 0.8046843750000001,
-          "models": 2,
+          "value": 0.7756351510585178,
+          "artifacts": 6,
           "rank": 1
-        },
-        {
-          "method": "sparse-autoencoders",
-          "variant": "batchtopk",
-          "baseline": false,
-          "median": 0.801596875,
-          "models": 2,
-          "rank": 2
-        },
-        {
-          "method": "sparse-autoencoders",
-          "variant": "jumprelu",
-          "baseline": false,
-          "median": 0.8014531249999999,
-          "models": 2,
-          "rank": 3
         },
         {
           "method": "sparse-autoencoders",
           "variant": "relu",
           "baseline": false,
-          "median": 0.79884375,
-          "models": 2,
-          "rank": 4
-        },
-        {
-          "method": "sparse-autoencoders",
-          "variant": "p-anneal",
-          "baseline": false,
-          "median": 0.7881562500000001,
-          "models": 2,
-          "rank": 5
+          "value": 0.761334443036685,
+          "artifacts": 6,
+          "rank": 2
         },
         {
           "method": "sparse-autoencoders",
           "variant": "topk",
           "baseline": false,
-          "median": 0.784153125,
-          "models": 2,
-          "rank": 6
+          "value": 0.751144085197864,
+          "artifacts": 6,
+          "rank": 3
         },
         {
           "method": "sparse-autoencoders",
           "variant": "gated",
           "baseline": false,
-          "median": 0.78336875,
-          "models": 2,
-          "rank": 7
+          "value": 0.7470403579273197,
+          "artifacts": 6,
+          "rank": 4
+        },
+        {
+          "method": "sparse-autoencoders",
+          "variant": "batchtopk",
+          "baseline": false,
+          "value": 0.7423094465739523,
+          "artifacts": 6,
+          "rank": 5
         },
         {
           "method": "sparse-autoencoders",
           "variant": "pca",
           "baseline": true,
-          "median": 0.7365812500000001,
-          "models": 1,
+          "value": 0.7365812500000001,
+          "artifacts": 1,
           "rank": null
+        },
+        {
+          "method": "sparse-autoencoders",
+          "variant": "p-anneal",
+          "baseline": false,
+          "value": 0.7295275487076673,
+          "artifacts": 6,
+          "rank": 6
+        },
+        {
+          "method": "sparse-autoencoders",
+          "variant": "jumprelu",
+          "baseline": false,
+          "value": 0.7214838100954092,
+          "artifacts": 6,
+          "rank": 7
         },
         {
           "method": "sparse-autoencoders",
           "variant": "raw-activations",
           "baseline": true,
-          "median": 0.65764375,
-          "models": 1,
+          "value": 0.65764375,
+          "artifacts": 1,
           "rank": null
         }
       ],
@@ -312,117 +378,101 @@
         "EleutherAI/pythia-160m-deduped": [
           {
             "method": "sparse-autoencoders",
-            "variant": "batchtopk",
-            "baseline": false,
-            "value": 0.8048562499999999,
-            "artifacts": 18,
-            "rank": 1
-          },
-          {
-            "method": "sparse-autoencoders",
             "variant": "matryoshka-batchtopk",
             "baseline": false,
-            "value": 0.8004375000000001,
-            "artifacts": 18,
-            "rank": 2
-          },
-          {
-            "method": "sparse-autoencoders",
-            "variant": "topk",
-            "baseline": false,
-            "value": 0.7986187499999999,
-            "artifacts": 18,
-            "rank": 3
+            "value": 0.7754545614195866,
+            "artifacts": 6,
+            "rank": 1
           },
           {
             "method": "sparse-autoencoders",
             "variant": "jumprelu",
             "baseline": false,
-            "value": 0.7965749999999999,
-            "artifacts": 18,
-            "rank": 4
+            "value": 0.7718872087853432,
+            "artifacts": 6,
+            "rank": 2
+          },
+          {
+            "method": "sparse-autoencoders",
+            "variant": "batchtopk",
+            "baseline": false,
+            "value": 0.7488296507719642,
+            "artifacts": 6,
+            "rank": 3
           },
           {
             "method": "sparse-autoencoders",
             "variant": "p-anneal",
             "baseline": false,
-            "value": 0.7885125000000001,
-            "artifacts": 18,
+            "value": 0.7485792908323224,
+            "artifacts": 6,
+            "rank": 4
+          },
+          {
+            "method": "sparse-autoencoders",
+            "variant": "topk",
+            "baseline": false,
+            "value": 0.7405282851648788,
+            "artifacts": 6,
             "rank": 5
           },
           {
             "method": "sparse-autoencoders",
             "variant": "relu",
             "baseline": false,
-            "value": 0.7733375,
-            "artifacts": 18,
+            "value": 0.7403904103283421,
+            "artifacts": 6,
             "rank": 6
           },
           {
             "method": "sparse-autoencoders",
             "variant": "gated",
             "baseline": false,
-            "value": 0.7714125000000001,
-            "artifacts": 18,
+            "value": 0.7387295168128412,
+            "artifacts": 6,
             "rank": 7
           }
         ],
         "google/gemma-2-2b": [
           {
             "method": "sparse-autoencoders",
-            "variant": "relu",
+            "variant": "matryoshka-batchtopk",
             "baseline": false,
-            "value": 0.8243499999999999,
-            "artifacts": 18,
+            "value": 0.7756351510585178,
+            "artifacts": 6,
             "rank": 1
           },
           {
             "method": "sparse-autoencoders",
-            "variant": "matryoshka-batchtopk",
+            "variant": "relu",
             "baseline": false,
-            "value": 0.80893125,
-            "artifacts": 18,
+            "value": 0.761334443036685,
+            "artifacts": 6,
             "rank": 2
-          },
-          {
-            "method": "sparse-autoencoders",
-            "variant": "jumprelu",
-            "baseline": false,
-            "value": 0.8063312499999999,
-            "artifacts": 18,
-            "rank": 3
-          },
-          {
-            "method": "sparse-autoencoders",
-            "variant": "batchtopk",
-            "baseline": false,
-            "value": 0.7983375000000001,
-            "artifacts": 18,
-            "rank": 4
-          },
-          {
-            "method": "sparse-autoencoders",
-            "variant": "gated",
-            "baseline": false,
-            "value": 0.795325,
-            "artifacts": 18,
-            "rank": 5
-          },
-          {
-            "method": "sparse-autoencoders",
-            "variant": "p-anneal",
-            "baseline": false,
-            "value": 0.7878000000000001,
-            "artifacts": 18,
-            "rank": 6
           },
           {
             "method": "sparse-autoencoders",
             "variant": "topk",
             "baseline": false,
-            "value": 0.7696875,
-            "artifacts": 18,
-            "rank": 7
+            "value": 0.751144085197864,
+            "artifacts": 6,
+            "rank": 3
+          },
+          {
+            "method": "sparse-autoencoders",
+            "variant": "gated",
+            "baseline": false,
+            "value": 0.7470403579273197,
+            "artifacts": 6,
+            "rank": 4
+          },
+          {
+            "method": "sparse-autoencoders",
+            "variant": "batchtopk",
+            "baseline": false,
+            "value": 0.7423094465739523,
+            "artifacts": 6,
+            "rank": 5
           },
           {
             "method": "sparse-autoencoders",
@@ -431,6 +481,22 @@
             "value": 0.7365812500000001,
             "artifacts": 1,
             "rank": null
+          },
+          {
+            "method": "sparse-autoencoders",
+            "variant": "p-anneal",
+            "baseline": false,
+            "value": 0.7295275487076673,
+            "artifacts": 6,
+            "rank": 6
+          },
+          {
+            "method": "sparse-autoencoders",
+            "variant": "jumprelu",
+            "baseline": false,
+            "value": 0.7214838100954092,
+            "artifacts": 6,
+            "rank": 7
           },
           {
             "method": "sparse-autoencoders",
@@ -454,77 +520,110 @@
         "direction": "lower_is_better"
       },
       "coreModels": null,
+      "rule": {
+        "kind": "matched",
+        "suite": "saebench",
+        "eval": "sae-bench-core",
+        "metric": "l0",
+        "targets": [
+          40,
+          80,
+          160,
+          320
+        ],
+        "default": 80
+      },
+      "view": {
+        "model": "google/gemma-2-2b",
+        "at": {
+          "sites": "resid_post.12",
+          "width": "16384",
+          "l0": 80
+        }
+      },
+      "at": {
+        "EleutherAI/pythia-160m-deduped": {
+          "sites": "resid_post.8",
+          "width": "16384",
+          "l0": 80
+        },
+        "google/gemma-2-2b": {
+          "sites": "resid_post.12",
+          "width": "16384",
+          "l0": 80
+        }
+      },
       "overall": [
         {
           "method": "sparse-autoencoders",
           "variant": "pca",
           "baseline": true,
-          "median": 0.0058060631457668216,
-          "models": 1,
+          "value": 0.0058060631457668216,
+          "artifacts": 1,
           "rank": null
+        },
+        {
+          "method": "sparse-autoencoders",
+          "variant": "matryoshka-batchtopk",
+          "baseline": false,
+          "value": 0.015148361715607447,
+          "artifacts": 6,
+          "rank": 1
         },
         {
           "method": "sparse-autoencoders",
           "variant": "raw-activations",
           "baseline": true,
-          "median": 0.029286345850753272,
-          "models": 1,
+          "value": 0.029286345850753272,
+          "artifacts": 1,
           "rank": null
         },
         {
           "method": "sparse-autoencoders",
-          "variant": "gated",
+          "variant": "batchtopk",
           "baseline": false,
-          "median": 0.04392883854017246,
-          "models": 2,
-          "rank": 1
+          "value": 0.12155388523401656,
+          "artifacts": 6,
+          "rank": 2
         },
         {
           "method": "sparse-autoencoders",
           "variant": "p-anneal",
           "baseline": false,
-          "median": 0.046292082540369615,
-          "models": 2,
-          "rank": 2
-        },
-        {
-          "method": "sparse-autoencoders",
-          "variant": "topk",
-          "baseline": false,
-          "median": 0.053542155836261346,
-          "models": 2,
+          "value": 0.12646558203196798,
+          "artifacts": 6,
           "rank": 3
         },
         {
           "method": "sparse-autoencoders",
           "variant": "jumprelu",
           "baseline": false,
-          "median": 0.057952488033319094,
-          "models": 2,
+          "value": 0.13309893551629398,
+          "artifacts": 6,
           "rank": 4
         },
         {
           "method": "sparse-autoencoders",
-          "variant": "batchtopk",
+          "variant": "topk",
           "baseline": false,
-          "median": 0.06012665974132369,
-          "models": 2,
+          "value": 0.18838387022726813,
+          "artifacts": 6,
           "rank": 5
-        },
-        {
-          "method": "sparse-autoencoders",
-          "variant": "matryoshka-batchtopk",
-          "baseline": false,
-          "median": 0.06820757798198612,
-          "models": 2,
-          "rank": 6
         },
         {
           "method": "sparse-autoencoders",
           "variant": "relu",
           "baseline": false,
-          "median": 0.08404957306118922,
-          "models": 2,
+          "value": 0.2851972846068108,
+          "artifacts": 6,
+          "rank": 6
+        },
+        {
+          "method": "sparse-autoencoders",
+          "variant": "gated",
+          "baseline": false,
+          "value": 0.31691487122445033,
+          "artifacts": 6,
           "rank": 7
         }
       ],
@@ -532,78 +631,62 @@
         "EleutherAI/pythia-160m-deduped": [
           {
             "method": "sparse-autoencoders",
-            "variant": "gated",
+            "variant": "matryoshka-batchtopk",
             "baseline": false,
-            "value": 0.0804186813026754,
-            "artifacts": 18,
+            "value": 0.14498399876791934,
+            "artifacts": 6,
             "rank": 1
-          },
-          {
-            "method": "sparse-autoencoders",
-            "variant": "p-anneal",
-            "baseline": false,
-            "value": 0.08638370900569407,
-            "artifacts": 18,
-            "rank": 2
-          },
-          {
-            "method": "sparse-autoencoders",
-            "variant": "topk",
-            "baseline": false,
-            "value": 0.1016976446763676,
-            "artifacts": 18,
-            "rank": 3
           },
           {
             "method": "sparse-autoencoders",
             "variant": "jumprelu",
             "baseline": false,
-            "value": 0.10906545694243416,
-            "artifacts": 18,
-            "rank": 4
+            "value": 0.16653706524917902,
+            "artifacts": 6,
+            "rank": 2
+          },
+          {
+            "method": "sparse-autoencoders",
+            "variant": "p-anneal",
+            "baseline": false,
+            "value": 0.2281643281281504,
+            "artifacts": 6,
+            "rank": 3
           },
           {
             "method": "sparse-autoencoders",
             "variant": "batchtopk",
             "baseline": false,
-            "value": 0.11698583949771309,
-            "artifacts": 18,
+            "value": 0.23872223390412484,
+            "artifacts": 6,
+            "rank": 4
+          },
+          {
+            "method": "sparse-autoencoders",
+            "variant": "topk",
+            "baseline": false,
+            "value": 0.28024637177800527,
+            "artifacts": 6,
             "rank": 5
           },
           {
             "method": "sparse-autoencoders",
-            "variant": "matryoshka-batchtopk",
+            "variant": "gated",
             "baseline": false,
-            "value": 0.12791970027083438,
-            "artifacts": 18,
+            "value": 0.419193526482045,
+            "artifacts": 6,
             "rank": 6
           },
           {
             "method": "sparse-autoencoders",
             "variant": "relu",
             "baseline": false,
-            "value": 0.1552816668771573,
-            "artifacts": 18,
+            "value": 0.4978304740107763,
+            "artifacts": 6,
             "rank": 7
           }
         ],
         "google/gemma-2-2b": [
-          {
-            "method": "sparse-autoencoders",
-            "variant": "batchtopk",
-            "baseline": false,
-            "value": 0.0032674799849342936,
-            "artifacts": 18,
-            "rank": 1
-          },
-          {
-            "method": "sparse-autoencoders",
-            "variant": "topk",
-            "baseline": false,
-            "value": 0.0053866669961550855,
-            "artifacts": 18,
-            "rank": 2
-          },
           {
             "method": "sparse-autoencoders",
             "variant": "pca",
@@ -614,43 +697,11 @@
           },
           {
             "method": "sparse-autoencoders",
-            "variant": "p-anneal",
-            "baseline": false,
-            "value": 0.006200456075045158,
-            "artifacts": 18,
-            "rank": 3
-          },
-          {
-            "method": "sparse-autoencoders",
-            "variant": "jumprelu",
-            "baseline": false,
-            "value": 0.006839519124204029,
-            "artifacts": 18,
-            "rank": 4
-          },
-          {
-            "method": "sparse-autoencoders",
-            "variant": "gated",
-            "baseline": false,
-            "value": 0.00743899577766952,
-            "artifacts": 18,
-            "rank": 5
-          },
-          {
-            "method": "sparse-autoencoders",
             "variant": "matryoshka-batchtopk",
             "baseline": false,
-            "value": 0.008495455693137866,
-            "artifacts": 18,
-            "rank": 6
-          },
-          {
-            "method": "sparse-autoencoders",
-            "variant": "relu",
-            "baseline": false,
-            "value": 0.012817479245221133,
-            "artifacts": 18,
-            "rank": 7
+            "value": 0.015148361715607447,
+            "artifacts": 6,
+            "rank": 1
           },
           {
             "method": "sparse-autoencoders",
@@ -659,6 +710,54 @@
             "value": 0.029286345850753272,
             "artifacts": 1,
             "rank": null
+          },
+          {
+            "method": "sparse-autoencoders",
+            "variant": "batchtopk",
+            "baseline": false,
+            "value": 0.12155388523401656,
+            "artifacts": 6,
+            "rank": 2
+          },
+          {
+            "method": "sparse-autoencoders",
+            "variant": "p-anneal",
+            "baseline": false,
+            "value": 0.12646558203196798,
+            "artifacts": 6,
+            "rank": 3
+          },
+          {
+            "method": "sparse-autoencoders",
+            "variant": "jumprelu",
+            "baseline": false,
+            "value": 0.13309893551629398,
+            "artifacts": 6,
+            "rank": 4
+          },
+          {
+            "method": "sparse-autoencoders",
+            "variant": "topk",
+            "baseline": false,
+            "value": 0.18838387022726813,
+            "artifacts": 6,
+            "rank": 5
+          },
+          {
+            "method": "sparse-autoencoders",
+            "variant": "relu",
+            "baseline": false,
+            "value": 0.2851972846068108,
+            "artifacts": 6,
+            "rank": 6
+          },
+          {
+            "method": "sparse-autoencoders",
+            "variant": "gated",
+            "baseline": false,
+            "value": 0.31691487122445033,
+            "artifacts": 6,
+            "rank": 7
           }
         ]
       }
@@ -674,77 +773,110 @@
         "direction": "higher_is_better"
       },
       "coreModels": null,
+      "rule": {
+        "kind": "matched",
+        "suite": "saebench",
+        "eval": "sae-bench-core",
+        "metric": "l0",
+        "targets": [
+          40,
+          80,
+          160,
+          320
+        ],
+        "default": 80
+      },
+      "view": {
+        "model": "google/gemma-2-2b",
+        "at": {
+          "sites": "resid_post.12",
+          "width": "16384",
+          "l0": 80
+        }
+      },
+      "at": {
+        "EleutherAI/pythia-160m-deduped": {
+          "sites": "resid_post.8",
+          "width": "16384",
+          "l0": 80
+        },
+        "google/gemma-2-2b": {
+          "sites": "resid_post.12",
+          "width": "16384",
+          "l0": 80
+        }
+      },
       "overall": [
         {
           "method": "sparse-autoencoders",
           "variant": "matryoshka-batchtopk",
           "baseline": false,
-          "median": 0.3906829729502419,
-          "models": 2,
+          "value": 0.40641956210771624,
+          "artifacts": 6,
           "rank": 1
-        },
-        {
-          "method": "sparse-autoencoders",
-          "variant": "p-anneal",
-          "baseline": false,
-          "median": 0.3745081664421267,
-          "models": 2,
-          "rank": 2
         },
         {
           "method": "sparse-autoencoders",
           "variant": "jumprelu",
           "baseline": false,
-          "median": 0.36942414132164203,
-          "models": 2,
+          "value": 0.3200835481756076,
+          "artifacts": 6,
+          "rank": 2
+        },
+        {
+          "method": "sparse-autoencoders",
+          "variant": "batchtopk",
+          "baseline": false,
+          "value": 0.3198197474507406,
+          "artifacts": 6,
           "rank": 3
         },
         {
           "method": "sparse-autoencoders",
           "variant": "topk",
           "baseline": false,
-          "median": 0.3635657224519324,
-          "models": 2,
+          "value": 0.31492682477826983,
+          "artifacts": 6,
           "rank": 4
         },
         {
           "method": "sparse-autoencoders",
           "variant": "gated",
           "baseline": false,
-          "median": 0.34544297425903514,
-          "models": 2,
+          "value": 0.30377560333593995,
+          "artifacts": 6,
           "rank": 5
         },
         {
           "method": "sparse-autoencoders",
-          "variant": "batchtopk",
+          "variant": "p-anneal",
           "baseline": false,
-          "median": 0.34220603508401504,
-          "models": 2,
+          "value": 0.28852502925017165,
+          "artifacts": 6,
           "rank": 6
         },
         {
           "method": "sparse-autoencoders",
           "variant": "relu",
           "baseline": false,
-          "median": 0.2743083256213036,
-          "models": 2,
+          "value": 0.19952847387118172,
+          "artifacts": 6,
           "rank": 7
         },
         {
           "method": "sparse-autoencoders",
           "variant": "raw-activations",
           "baseline": true,
-          "median": 0.10586726982148405,
-          "models": 1,
+          "value": 0.10586726982148405,
+          "artifacts": 1,
           "rank": null
         },
         {
           "method": "sparse-autoencoders",
           "variant": "pca",
           "baseline": true,
-          "median": 0.038114651522397,
-          "models": 1,
+          "value": 0.038114651522397,
+          "artifacts": 1,
           "rank": null
         }
       ],
@@ -752,58 +884,58 @@
         "EleutherAI/pythia-160m-deduped": [
           {
             "method": "sparse-autoencoders",
-            "variant": "p-anneal",
-            "baseline": false,
-            "value": 0.3815483335003202,
-            "artifacts": 18,
-            "rank": 1
-          },
-          {
-            "method": "sparse-autoencoders",
             "variant": "matryoshka-batchtopk",
             "baseline": false,
-            "value": 0.3735420382272537,
-            "artifacts": 18,
-            "rank": 2
+            "value": 0.344546865730536,
+            "artifacts": 6,
+            "rank": 1
           },
           {
             "method": "sparse-autoencoders",
             "variant": "jumprelu",
             "baseline": false,
-            "value": 0.3721602839079613,
-            "artifacts": 18,
+            "value": 0.3188181307318205,
+            "artifacts": 6,
+            "rank": 2
+          },
+          {
+            "method": "sparse-autoencoders",
+            "variant": "batchtopk",
+            "baseline": false,
+            "value": 0.31718312937793186,
+            "artifacts": 6,
             "rank": 3
           },
           {
             "method": "sparse-autoencoders",
             "variant": "topk",
             "baseline": false,
-            "value": 0.3629600616836977,
-            "artifacts": 18,
+            "value": 0.3140479631648575,
+            "artifacts": 6,
             "rank": 4
           },
           {
             "method": "sparse-autoencoders",
             "variant": "gated",
             "baseline": false,
-            "value": 0.3585351509185119,
-            "artifacts": 18,
+            "value": 0.28195955059186417,
+            "artifacts": 6,
             "rank": 5
           },
           {
             "method": "sparse-autoencoders",
-            "variant": "batchtopk",
+            "variant": "p-anneal",
             "baseline": false,
-            "value": 0.3190159859610546,
-            "artifacts": 18,
+            "value": 0.2816298517870583,
+            "artifacts": 6,
             "rank": 6
           },
           {
             "method": "sparse-autoencoders",
             "variant": "relu",
             "baseline": false,
-            "value": 0.25290518157444336,
-            "artifacts": 18,
+            "value": 0.14970063145322718,
+            "artifacts": 6,
             "rank": 7
           }
         ],
@@ -812,56 +944,56 @@
             "method": "sparse-autoencoders",
             "variant": "matryoshka-batchtopk",
             "baseline": false,
-            "value": 0.4078239076732301,
-            "artifacts": 18,
+            "value": 0.40641956210771624,
+            "artifacts": 6,
             "rank": 1
-          },
-          {
-            "method": "sparse-autoencoders",
-            "variant": "p-anneal",
-            "baseline": false,
-            "value": 0.36746799938393326,
-            "artifacts": 18,
-            "rank": 2
           },
           {
             "method": "sparse-autoencoders",
             "variant": "jumprelu",
             "baseline": false,
-            "value": 0.3666879987353228,
-            "artifacts": 18,
-            "rank": 3
+            "value": 0.3200835481756076,
+            "artifacts": 6,
+            "rank": 2
           },
           {
             "method": "sparse-autoencoders",
             "variant": "batchtopk",
             "baseline": false,
-            "value": 0.36539608420697545,
-            "artifacts": 18,
-            "rank": 4
+            "value": 0.3198197474507406,
+            "artifacts": 6,
+            "rank": 3
           },
           {
             "method": "sparse-autoencoders",
             "variant": "topk",
             "baseline": false,
-            "value": 0.36417138322016707,
-            "artifacts": 18,
-            "rank": 5
+            "value": 0.31492682477826983,
+            "artifacts": 6,
+            "rank": 4
           },
           {
             "method": "sparse-autoencoders",
             "variant": "gated",
             "baseline": false,
-            "value": 0.3323507975995583,
-            "artifacts": 18,
+            "value": 0.30377560333593995,
+            "artifacts": 6,
+            "rank": 5
+          },
+          {
+            "method": "sparse-autoencoders",
+            "variant": "p-anneal",
+            "baseline": false,
+            "value": 0.28852502925017165,
+            "artifacts": 6,
             "rank": 6
           },
           {
             "method": "sparse-autoencoders",
             "variant": "relu",
             "baseline": false,
-            "value": 0.2957114696681638,
-            "artifacts": 18,
+            "value": 0.19952847387118172,
+            "artifacts": 6,
             "rank": 7
           },
           {
@@ -894,77 +1026,110 @@
         "direction": "higher_is_better"
       },
       "coreModels": null,
-      "overall": [
-        {
-          "method": "sparse-autoencoders",
-          "variant": "batchtopk",
-          "baseline": false,
-          "median": 0.346175017952919,
-          "models": 2,
-          "rank": 1
+      "rule": {
+        "kind": "matched",
+        "suite": "saebench",
+        "eval": "sae-bench-core",
+        "metric": "l0",
+        "targets": [
+          40,
+          80,
+          160,
+          320
+        ],
+        "default": 80
+      },
+      "view": {
+        "model": "google/gemma-2-2b",
+        "at": {
+          "sites": "resid_post.12",
+          "width": "16384",
+          "l0": 80
+        }
+      },
+      "at": {
+        "EleutherAI/pythia-160m-deduped": {
+          "sites": "resid_post.8",
+          "width": "16384",
+          "l0": 80
         },
+        "google/gemma-2-2b": {
+          "sites": "resid_post.12",
+          "width": "16384",
+          "l0": 80
+        }
+      },
+      "overall": [
         {
           "method": "sparse-autoencoders",
           "variant": "matryoshka-batchtopk",
           "baseline": false,
-          "median": 0.34382503032684325,
-          "models": 2,
-          "rank": 2
+          "value": 0.10717311127991738,
+          "artifacts": 6,
+          "rank": 1
         },
         {
           "method": "sparse-autoencoders",
           "variant": "topk",
           "baseline": false,
-          "median": 0.3399000197649002,
-          "models": 2,
-          "rank": 3
-        },
-        {
-          "method": "sparse-autoencoders",
-          "variant": "p-anneal",
-          "baseline": false,
-          "median": 0.2546000130474567,
-          "models": 2,
-          "rank": 4
+          "value": 0.05563104036009281,
+          "artifacts": 6,
+          "rank": 2
         },
         {
           "method": "sparse-autoencoders",
           "variant": "jumprelu",
           "baseline": false,
-          "median": 0.24640001580119134,
-          "models": 2,
-          "rank": 5
+          "value": 0.04371166080244852,
+          "artifacts": 6,
+          "rank": 3
+        },
+        {
+          "method": "sparse-autoencoders",
+          "variant": "batchtopk",
+          "baseline": false,
+          "value": 0.04350610102709128,
+          "artifacts": 6,
+          "rank": 4
         },
         {
           "method": "sparse-autoencoders",
           "variant": "gated",
           "baseline": false,
-          "median": 0.23842501863837243,
-          "models": 2,
-          "rank": 6
+          "value": 0.041587790745277194,
+          "artifacts": 6,
+          "rank": 5
         },
         {
           "method": "sparse-autoencoders",
-          "variant": "relu",
+          "variant": "p-anneal",
           "baseline": false,
-          "median": 0.09917500391602516,
-          "models": 2,
-          "rank": 7
+          "value": 0.03707510137721264,
+          "artifacts": 6,
+          "rank": 6
         },
         {
           "method": "sparse-autoencoders",
           "variant": "pca",
           "baseline": true,
-          "median": 0.015874998271465303,
-          "models": 1,
+          "value": 0.015874998271465303,
+          "artifacts": 1,
           "rank": null
+        },
+        {
+          "method": "sparse-autoencoders",
+          "variant": "relu",
+          "baseline": false,
+          "value": 0.011964675303041879,
+          "artifacts": 6,
+          "rank": 7
         },
         {
           "method": "sparse-autoencoders",
           "variant": "raw-activations",
           "baseline": true,
-          "median": 0.004975001513957977,
-          "models": 1,
+          "value": 0.004975001513957977,
+          "artifacts": 1,
           "rank": null
         }
       ],
@@ -972,117 +1137,109 @@
         "EleutherAI/pythia-160m-deduped": [
           {
             "method": "sparse-autoencoders",
-            "variant": "gated",
+            "variant": "matryoshka-batchtopk",
             "baseline": false,
-            "value": 0.3316250264644623,
-            "artifacts": 18,
+            "value": 0.31868407416299405,
+            "artifacts": 6,
             "rank": 1
           },
           {
             "method": "sparse-autoencoders",
             "variant": "jumprelu",
             "baseline": false,
-            "value": 0.3301000237464905,
-            "artifacts": 18,
+            "value": 0.21648333941694373,
+            "artifacts": 6,
             "rank": 2
           },
           {
             "method": "sparse-autoencoders",
             "variant": "batchtopk",
             "baseline": false,
-            "value": 0.32472502440214157,
-            "artifacts": 18,
+            "value": 0.1897830037649811,
+            "artifacts": 6,
             "rank": 3
-          },
-          {
-            "method": "sparse-autoencoders",
-            "variant": "matryoshka-batchtopk",
-            "baseline": false,
-            "value": 0.32335001826286314,
-            "artifacts": 18,
-            "rank": 4
           },
           {
             "method": "sparse-autoencoders",
             "variant": "topk",
             "baseline": false,
-            "value": 0.31227502077817915,
-            "artifacts": 18,
+            "value": 0.17005417740866513,
+            "artifacts": 6,
+            "rank": 4
+          },
+          {
+            "method": "sparse-autoencoders",
+            "variant": "gated",
+            "baseline": false,
+            "value": 0.15254911057473663,
+            "artifacts": 6,
             "rank": 5
           },
           {
             "method": "sparse-autoencoders",
             "variant": "p-anneal",
             "baseline": false,
-            "value": 0.2849250108003616,
-            "artifacts": 18,
+            "value": 0.14844416127789675,
+            "artifacts": 6,
             "rank": 6
           },
           {
             "method": "sparse-autoencoders",
             "variant": "relu",
             "baseline": false,
-            "value": 0.11822500824928284,
-            "artifacts": 18,
+            "value": 0.020408588597709918,
+            "artifacts": 6,
             "rank": 7
           }
         ],
         "google/gemma-2-2b": [
           {
             "method": "sparse-autoencoders",
-            "variant": "batchtopk",
+            "variant": "matryoshka-batchtopk",
             "baseline": false,
-            "value": 0.3676250115036964,
-            "artifacts": 18,
+            "value": 0.10717311127991738,
+            "artifacts": 6,
             "rank": 1
           },
           {
             "method": "sparse-autoencoders",
             "variant": "topk",
             "baseline": false,
-            "value": 0.36752501875162125,
-            "artifacts": 18,
+            "value": 0.05563104036009281,
+            "artifacts": 6,
             "rank": 2
-          },
-          {
-            "method": "sparse-autoencoders",
-            "variant": "matryoshka-batchtopk",
-            "baseline": false,
-            "value": 0.36430004239082336,
-            "artifacts": 18,
-            "rank": 3
-          },
-          {
-            "method": "sparse-autoencoders",
-            "variant": "p-anneal",
-            "baseline": false,
-            "value": 0.22427501529455185,
-            "artifacts": 18,
-            "rank": 4
           },
           {
             "method": "sparse-autoencoders",
             "variant": "jumprelu",
             "baseline": false,
-            "value": 0.16270000785589217,
-            "artifacts": 18,
-            "rank": 5
+            "value": 0.04371166080244852,
+            "artifacts": 6,
+            "rank": 3
+          },
+          {
+            "method": "sparse-autoencoders",
+            "variant": "batchtopk",
+            "baseline": false,
+            "value": 0.04350610102709128,
+            "artifacts": 6,
+            "rank": 4
           },
           {
             "method": "sparse-autoencoders",
             "variant": "gated",
             "baseline": false,
-            "value": 0.14522501081228256,
-            "artifacts": 18,
-            "rank": 6
+            "value": 0.041587790745277194,
+            "artifacts": 6,
+            "rank": 5
           },
           {
             "method": "sparse-autoencoders",
-            "variant": "relu",
+            "variant": "p-anneal",
             "baseline": false,
-            "value": 0.08012499958276749,
-            "artifacts": 18,
-            "rank": 7
+            "value": 0.03707510137721264,
+            "artifacts": 6,
+            "rank": 6
           },
           {
             "method": "sparse-autoencoders",
@@ -1091,6 +1248,14 @@
             "value": 0.015874998271465303,
             "artifacts": 1,
             "rank": null
+          },
+          {
+            "method": "sparse-autoencoders",
+            "variant": "relu",
+            "baseline": false,
+            "value": 0.011964675303041879,
+            "artifacts": 6,
+            "rank": 7
           },
           {
             "method": "sparse-autoencoders",
@@ -1114,86 +1279,114 @@
         "direction": "higher_is_better"
       },
       "coreModels": null,
+      "rule": {
+        "kind": "matched",
+        "suite": "saebench",
+        "eval": "sae-bench-core",
+        "metric": "l0",
+        "targets": [
+          40,
+          80,
+          160,
+          320
+        ],
+        "default": 80
+      },
+      "view": {
+        "model": "google/gemma-2-2b",
+        "at": {
+          "sites": "resid_post.12",
+          "width": "16384",
+          "l0": 80
+        }
+      },
+      "at": {
+        "google/gemma-2-2b": {
+          "sites": "resid_post.12",
+          "width": "16384",
+          "l0": 80
+        }
+      },
       "overall": [
         {
           "method": "sparse-autoencoders",
           "variant": "mdas",
           "baseline": true,
-          "median": 0.866326926663,
-          "models": 1,
+          "value": 0.866326926663,
+          "artifacts": 1,
           "rank": null
-        },
-        {
-          "method": "sparse-autoencoders",
-          "variant": "gated",
-          "baseline": false,
-          "median": 0.776430643208956,
-          "models": 1,
-          "rank": 1
-        },
-        {
-          "method": "sparse-autoencoders",
-          "variant": "jumprelu",
-          "baseline": false,
-          "median": 0.7547433320689886,
-          "models": 1,
-          "rank": 2
-        },
-        {
-          "method": "sparse-autoencoders",
-          "variant": "p-anneal",
-          "baseline": false,
-          "median": 0.7534794917330743,
-          "models": 1,
-          "rank": 3
-        },
-        {
-          "method": "sparse-autoencoders",
-          "variant": "relu",
-          "baseline": false,
-          "median": 0.7517111689920103,
-          "models": 1,
-          "rank": 4
-        },
-        {
-          "method": "sparse-autoencoders",
-          "variant": "batchtopk",
-          "baseline": false,
-          "median": 0.7505704284740747,
-          "models": 1,
-          "rank": 5
-        },
-        {
-          "method": "sparse-autoencoders",
-          "variant": "topk",
-          "baseline": false,
-          "median": 0.7490838823901897,
-          "models": 1,
-          "rank": 6
-        },
-        {
-          "method": "sparse-autoencoders",
-          "variant": "matryoshka-batchtopk",
-          "baseline": false,
-          "median": 0.7457946875045053,
-          "models": 1,
-          "rank": 7
         },
         {
           "method": "sparse-autoencoders",
           "variant": "raw-activations",
           "baseline": true,
-          "median": 0.7016269152502872,
-          "models": 1,
+          "value": 0.7016269152502872,
+          "artifacts": 1,
           "rank": null
         },
         {
           "method": "sparse-autoencoders",
           "variant": "pca",
           "baseline": true,
-          "median": 0.6994105103566455,
-          "models": 1,
+          "value": 0.6994105103566455,
+          "artifacts": 1,
           "rank": null
+        },
+        {
+          "method": "sparse-autoencoders",
+          "variant": "jumprelu",
+          "baseline": false,
+          "value": 0.6820800638885036,
+          "artifacts": 6,
+          "rank": 1
+        },
+        {
+          "method": "sparse-autoencoders",
+          "variant": "gated",
+          "baseline": false,
+          "value": 0.6806928666596778,
+          "artifacts": 6,
+          "rank": 2
+        },
+        {
+          "method": "sparse-autoencoders",
+          "variant": "matryoshka-batchtopk",
+          "baseline": false,
+          "value": 0.6803388223589859,
+          "artifacts": 6,
+          "rank": 3
+        },
+        {
+          "method": "sparse-autoencoders",
+          "variant": "batchtopk",
+          "baseline": false,
+          "value": 0.6783360172220456,
+          "artifacts": 6,
+          "rank": 4
+        },
+        {
+          "method": "sparse-autoencoders",
+          "variant": "topk",
+          "baseline": false,
+          "value": 0.6466965085485488,
+          "artifacts": 6,
+          "rank": 5
+        },
+        {
+          "method": "sparse-autoencoders",
+          "variant": "p-anneal",
+          "baseline": false,
+          "value": 0.6401086861868772,
+          "artifacts": 6,
+          "rank": 6
+        },
+        {
+          "method": "sparse-autoencoders",
+          "variant": "relu",
+          "baseline": false,
+          "value": 0.5724608460192027,
+          "artifacts": 6,
+          "rank": 7
         }
       ],
       "models": {
@@ -1205,62 +1398,6 @@
             "value": 0.866326926663,
             "artifacts": 1,
             "rank": null
-          },
-          {
-            "method": "sparse-autoencoders",
-            "variant": "gated",
-            "baseline": false,
-            "value": 0.776430643208956,
-            "artifacts": 18,
-            "rank": 1
-          },
-          {
-            "method": "sparse-autoencoders",
-            "variant": "jumprelu",
-            "baseline": false,
-            "value": 0.7547433320689886,
-            "artifacts": 18,
-            "rank": 2
-          },
-          {
-            "method": "sparse-autoencoders",
-            "variant": "p-anneal",
-            "baseline": false,
-            "value": 0.7534794917330743,
-            "artifacts": 18,
-            "rank": 3
-          },
-          {
-            "method": "sparse-autoencoders",
-            "variant": "relu",
-            "baseline": false,
-            "value": 0.7517111689920103,
-            "artifacts": 18,
-            "rank": 4
-          },
-          {
-            "method": "sparse-autoencoders",
-            "variant": "batchtopk",
-            "baseline": false,
-            "value": 0.7505704284740747,
-            "artifacts": 18,
-            "rank": 5
-          },
-          {
-            "method": "sparse-autoencoders",
-            "variant": "topk",
-            "baseline": false,
-            "value": 0.7490838823901897,
-            "artifacts": 18,
-            "rank": 6
-          },
-          {
-            "method": "sparse-autoencoders",
-            "variant": "matryoshka-batchtopk",
-            "baseline": false,
-            "value": 0.7457946875045053,
-            "artifacts": 18,
-            "rank": 7
           },
           {
             "method": "sparse-autoencoders",
@@ -1277,6 +1414,62 @@
             "value": 0.6994105103566455,
             "artifacts": 1,
             "rank": null
+          },
+          {
+            "method": "sparse-autoencoders",
+            "variant": "jumprelu",
+            "baseline": false,
+            "value": 0.6820800638885036,
+            "artifacts": 6,
+            "rank": 1
+          },
+          {
+            "method": "sparse-autoencoders",
+            "variant": "gated",
+            "baseline": false,
+            "value": 0.6806928666596778,
+            "artifacts": 6,
+            "rank": 2
+          },
+          {
+            "method": "sparse-autoencoders",
+            "variant": "matryoshka-batchtopk",
+            "baseline": false,
+            "value": 0.6803388223589859,
+            "artifacts": 6,
+            "rank": 3
+          },
+          {
+            "method": "sparse-autoencoders",
+            "variant": "batchtopk",
+            "baseline": false,
+            "value": 0.6783360172220456,
+            "artifacts": 6,
+            "rank": 4
+          },
+          {
+            "method": "sparse-autoencoders",
+            "variant": "topk",
+            "baseline": false,
+            "value": 0.6466965085485488,
+            "artifacts": 6,
+            "rank": 5
+          },
+          {
+            "method": "sparse-autoencoders",
+            "variant": "p-anneal",
+            "baseline": false,
+            "value": 0.6401086861868772,
+            "artifacts": 6,
+            "rank": 6
+          },
+          {
+            "method": "sparse-autoencoders",
+            "variant": "relu",
+            "baseline": false,
+            "value": 0.5724608460192027,
+            "artifacts": 6,
+            "rank": 7
           }
         ]
       }
@@ -1292,77 +1485,105 @@
         "direction": "higher_is_better"
       },
       "coreModels": null,
+      "rule": {
+        "kind": "matched",
+        "suite": "saebench",
+        "eval": "sae-bench-core",
+        "metric": "l0",
+        "targets": [
+          40,
+          80,
+          160,
+          320
+        ],
+        "default": 80
+      },
+      "view": {
+        "model": "google/gemma-2-2b",
+        "at": {
+          "sites": "resid_post.12",
+          "width": "16384",
+          "l0": 80
+        }
+      },
+      "at": {
+        "google/gemma-2-2b": {
+          "sites": "resid_post.12",
+          "width": "16384",
+          "l0": 80
+        }
+      },
       "overall": [
         {
           "method": "sparse-autoencoders",
           "variant": "relu",
           "baseline": false,
-          "median": 0.20262664556503296,
-          "models": 1,
+          "value": 0.15479291776956672,
+          "artifacts": 6,
           "rank": 1
         },
         {
           "method": "sparse-autoencoders",
           "variant": "p-anneal",
           "baseline": false,
-          "median": 0.19512194395065308,
-          "models": 1,
+          "value": 0.1540430611269281,
+          "artifacts": 6,
           "rank": 2
         },
         {
           "method": "sparse-autoencoders",
           "variant": "topk",
           "baseline": false,
-          "median": 0.16322702169418335,
-          "models": 1,
+          "value": 0.13791332301798223,
+          "artifacts": 6,
           "rank": 3
-        },
-        {
-          "method": "sparse-autoencoders",
-          "variant": "matryoshka-batchtopk",
-          "baseline": false,
-          "median": 0.1538461446762085,
-          "models": 1,
-          "rank": 4
         },
         {
           "method": "sparse-autoencoders",
           "variant": "gated",
           "baseline": false,
-          "median": 0.1332082748413086,
-          "models": 1,
-          "rank": 5
+          "value": 0.07051663200145965,
+          "artifacts": 6,
+          "rank": 4
         },
         {
           "method": "sparse-autoencoders",
           "variant": "batchtopk",
           "baseline": false,
-          "median": 0.1257035732269287,
-          "models": 1,
-          "rank": 6
+          "value": 0.056417091453983034,
+          "artifacts": 6,
+          "rank": 5
         },
         {
           "method": "sparse-autoencoders",
           "variant": "jumprelu",
           "baseline": false,
-          "median": 0.11632269620895386,
-          "models": 1,
+          "value": 0.048154056778137,
+          "artifacts": 6,
+          "rank": 6
+        },
+        {
+          "method": "sparse-autoencoders",
+          "variant": "matryoshka-batchtopk",
+          "baseline": false,
+          "value": 0.037986573538883434,
+          "artifacts": 6,
           "rank": 7
         },
         {
           "method": "sparse-autoencoders",
           "variant": "pca",
           "baseline": true,
-          "median": 0,
-          "models": 1,
+          "value": 0,
+          "artifacts": 1,
           "rank": null
         },
         {
           "method": "sparse-autoencoders",
           "variant": "raw-activations",
           "baseline": true,
-          "median": 0,
-          "models": 1,
+          "value": 0,
+          "artifacts": 1,
           "rank": null
         }
       ],
@@ -1372,56 +1593,56 @@
             "method": "sparse-autoencoders",
             "variant": "relu",
             "baseline": false,
-            "value": 0.20262664556503296,
-            "artifacts": 18,
+            "value": 0.15479291776956672,
+            "artifacts": 6,
             "rank": 1
           },
           {
             "method": "sparse-autoencoders",
             "variant": "p-anneal",
             "baseline": false,
-            "value": 0.19512194395065308,
-            "artifacts": 18,
+            "value": 0.1540430611269281,
+            "artifacts": 6,
             "rank": 2
           },
           {
             "method": "sparse-autoencoders",
             "variant": "topk",
             "baseline": false,
-            "value": 0.16322702169418335,
-            "artifacts": 18,
+            "value": 0.13791332301798223,
+            "artifacts": 6,
             "rank": 3
-          },
-          {
-            "method": "sparse-autoencoders",
-            "variant": "matryoshka-batchtopk",
-            "baseline": false,
-            "value": 0.1538461446762085,
-            "artifacts": 18,
-            "rank": 4
           },
           {
             "method": "sparse-autoencoders",
             "variant": "gated",
             "baseline": false,
-            "value": 0.1332082748413086,
-            "artifacts": 18,
-            "rank": 5
+            "value": 0.07051663200145965,
+            "artifacts": 6,
+            "rank": 4
           },
           {
             "method": "sparse-autoencoders",
             "variant": "batchtopk",
             "baseline": false,
-            "value": 0.1257035732269287,
-            "artifacts": 18,
-            "rank": 6
+            "value": 0.056417091453983034,
+            "artifacts": 6,
+            "rank": 5
           },
           {
             "method": "sparse-autoencoders",
             "variant": "jumprelu",
             "baseline": false,
-            "value": 0.11632269620895386,
-            "artifacts": 18,
+            "value": 0.048154056778137,
+            "artifacts": 6,
+            "rank": 6
+          },
+          {
+            "method": "sparse-autoencoders",
+            "variant": "matryoshka-batchtopk",
+            "baseline": false,
+            "value": 0.037986573538883434,
+            "artifacts": 6,
             "rank": 7
           },
           {
@@ -1454,77 +1675,110 @@
         "direction": "higher_is_better"
       },
       "coreModels": null,
-      "overall": [
-        {
-          "method": "sparse-autoencoders",
-          "variant": "batchtopk",
-          "baseline": false,
-          "median": 0.8923952608198445,
-          "models": 2,
-          "rank": 1
+      "rule": {
+        "kind": "matched",
+        "suite": "saebench",
+        "eval": "sae-bench-core",
+        "metric": "l0",
+        "targets": [
+          40,
+          80,
+          160,
+          320
+        ],
+        "default": 80
+      },
+      "view": {
+        "model": "google/gemma-2-2b",
+        "at": {
+          "sites": "resid_post.12",
+          "width": "16384",
+          "l0": 80
+        }
+      },
+      "at": {
+        "EleutherAI/pythia-160m-deduped": {
+          "sites": "resid_post.8",
+          "width": "16384",
+          "l0": 80
         },
+        "google/gemma-2-2b": {
+          "sites": "resid_post.12",
+          "width": "16384",
+          "l0": 80
+        }
+      },
+      "overall": [
         {
           "method": "sparse-autoencoders",
           "variant": "topk",
           "baseline": false,
-          "median": 0.8897265540421068,
-          "models": 2,
+          "value": 0.8563437973374419,
+          "artifacts": 6,
+          "rank": 1
+        },
+        {
+          "method": "sparse-autoencoders",
+          "variant": "batchtopk",
+          "baseline": false,
+          "value": 0.8543631289201974,
+          "artifacts": 6,
           "rank": 2
         },
         {
           "method": "sparse-autoencoders",
           "variant": "matryoshka-batchtopk",
           "baseline": false,
-          "median": 0.8886741101741791,
-          "models": 2,
+          "value": 0.8520938265119941,
+          "artifacts": 6,
           "rank": 3
-        },
-        {
-          "method": "sparse-autoencoders",
-          "variant": "jumprelu",
-          "baseline": false,
-          "median": 0.8865893281836836,
-          "models": 2,
-          "rank": 4
         },
         {
           "method": "sparse-autoencoders",
           "variant": "relu",
           "baseline": false,
-          "median": 0.8692398135194205,
-          "models": 2,
+          "value": 0.8459931118589196,
+          "artifacts": 6,
+          "rank": 4
+        },
+        {
+          "method": "sparse-autoencoders",
+          "variant": "jumprelu",
+          "baseline": false,
+          "value": 0.8410259826259378,
+          "artifacts": 6,
           "rank": 5
         },
         {
           "method": "sparse-autoencoders",
           "variant": "gated",
           "baseline": false,
-          "median": 0.867733587867106,
-          "models": 2,
+          "value": 0.8329287367004689,
+          "artifacts": 6,
           "rank": 6
         },
         {
           "method": "sparse-autoencoders",
           "variant": "p-anneal",
           "baseline": false,
-          "median": 0.8624072218756067,
-          "models": 2,
+          "value": 0.8229373406292343,
+          "artifacts": 6,
           "rank": 7
         },
         {
           "method": "sparse-autoencoders",
           "variant": "pca",
           "baseline": true,
-          "median": 0.6706428571428549,
-          "models": 1,
+          "value": 0.6706428571428549,
+          "artifacts": 1,
           "rank": null
         },
         {
           "method": "sparse-autoencoders",
           "variant": "raw-activations",
           "baseline": true,
-          "median": 0.6563571428571398,
-          "models": 1,
+          "value": 0.6563571428571398,
+          "artifacts": 1,
           "rank": null
         }
       ],
@@ -1532,116 +1786,116 @@
         "EleutherAI/pythia-160m-deduped": [
           {
             "method": "sparse-autoencoders",
-            "variant": "topk",
+            "variant": "matryoshka-batchtopk",
             "baseline": false,
-            "value": 0.8998549673676608,
-            "artifacts": 18,
+            "value": 0.8810986400826064,
+            "artifacts": 6,
             "rank": 1
           },
           {
             "method": "sparse-autoencoders",
             "variant": "batchtopk",
             "baseline": false,
-            "value": 0.898332124728068,
-            "artifacts": 18,
+            "value": 0.8746452388319407,
+            "artifacts": 6,
             "rank": 2
           },
           {
             "method": "sparse-autoencoders",
-            "variant": "matryoshka-batchtopk",
+            "variant": "topk",
             "baseline": false,
-            "value": 0.8952091336250305,
-            "artifacts": 18,
+            "value": 0.8697958693480663,
+            "artifacts": 6,
             "rank": 3
           },
           {
             "method": "sparse-autoencoders",
             "variant": "jumprelu",
             "baseline": false,
-            "value": 0.8836755349913298,
-            "artifacts": 18,
+            "value": 0.8536881657451787,
+            "artifacts": 6,
             "rank": 4
           },
           {
             "method": "sparse-autoencoders",
             "variant": "gated",
             "baseline": false,
-            "value": 0.8743519585253495,
-            "artifacts": 18,
+            "value": 0.8527704997324869,
+            "artifacts": 6,
             "rank": 5
           },
           {
             "method": "sparse-autoencoders",
             "variant": "relu",
             "baseline": false,
-            "value": 0.8735209235209271,
-            "artifacts": 18,
+            "value": 0.8501173602938258,
+            "artifacts": 6,
             "rank": 6
           },
           {
             "method": "sparse-autoencoders",
             "variant": "p-anneal",
             "baseline": false,
-            "value": 0.8683908869465565,
-            "artifacts": 18,
+            "value": 0.8387416606611884,
+            "artifacts": 6,
             "rank": 7
           }
         ],
         "google/gemma-2-2b": [
           {
             "method": "sparse-autoencoders",
-            "variant": "jumprelu",
+            "variant": "topk",
             "baseline": false,
-            "value": 0.8895031213760376,
-            "artifacts": 18,
+            "value": 0.8563437973374419,
+            "artifacts": 6,
             "rank": 1
           },
           {
             "method": "sparse-autoencoders",
             "variant": "batchtopk",
             "baseline": false,
-            "value": 0.8864583969116211,
-            "artifacts": 18,
+            "value": 0.8543631289201974,
+            "artifacts": 6,
             "rank": 2
           },
           {
             "method": "sparse-autoencoders",
             "variant": "matryoshka-batchtopk",
             "baseline": false,
-            "value": 0.8821390867233276,
-            "artifacts": 18,
+            "value": 0.8520938265119941,
+            "artifacts": 6,
             "rank": 3
-          },
-          {
-            "method": "sparse-autoencoders",
-            "variant": "topk",
-            "baseline": false,
-            "value": 0.8795981407165527,
-            "artifacts": 18,
-            "rank": 4
           },
           {
             "method": "sparse-autoencoders",
             "variant": "relu",
             "baseline": false,
-            "value": 0.8649587035179138,
-            "artifacts": 18,
+            "value": 0.8459931118589196,
+            "artifacts": 6,
+            "rank": 4
+          },
+          {
+            "method": "sparse-autoencoders",
+            "variant": "jumprelu",
+            "baseline": false,
+            "value": 0.8410259826259378,
+            "artifacts": 6,
             "rank": 5
           },
           {
             "method": "sparse-autoencoders",
             "variant": "gated",
             "baseline": false,
-            "value": 0.8611152172088623,
-            "artifacts": 18,
+            "value": 0.8329287367004689,
+            "artifacts": 6,
             "rank": 6
           },
           {
             "method": "sparse-autoencoders",
             "variant": "p-anneal",
             "baseline": false,
-            "value": 0.856423556804657,
-            "artifacts": 18,
+            "value": 0.8229373406292343,
+            "artifacts": 6,
             "rank": 7
           },
           {
@@ -1674,54 +1928,85 @@
         "direction": "higher_is_better"
       },
       "coreModels": null,
+      "rule": {
+        "kind": "seeded",
+        "param": "targetL0",
+        "targets": [
+          15,
+          20,
+          25,
+          30,
+          35,
+          40,
+          45
+        ],
+        "seeds": 5
+      },
+      "view": {
+        "model": "decoderesearch/synth-sae-bench-16k-v2",
+        "at": {
+          "targetL0": "30"
+        }
+      },
+      "at": {
+        "decoderesearch/synth-sae-bench-16k-v2": {
+          "targetL0": "30"
+        }
+      },
+      "same": {
+        "decoderesearch/synth-sae-bench-16k-v2": {
+          "width": "4096",
+          "trainingSamples": "200000000"
+        }
+      },
       "overall": [
         {
           "method": "sparse-autoencoders",
           "variant": "matryoshka-batchtopk",
           "baseline": false,
-          "median": 0.7947419285774231,
-          "models": 1,
+          "value": 0.7936280846595765,
+          "seeds": 5,
           "rank": 1
         },
         {
           "method": "sparse-autoencoders",
           "variant": "batchtopk",
           "baseline": false,
-          "median": 0.7644796371459961,
-          "models": 1,
+          "value": 0.7615217447280884,
+          "seeds": 5,
           "rank": 2
         },
         {
           "method": "sparse-autoencoders",
           "variant": "jumprelu",
           "baseline": false,
-          "median": 0.7558282613754272,
-          "models": 1,
+          "value": 0.7546836733818054,
+          "seeds": 5,
           "rank": 3
         },
         {
           "method": "sparse-autoencoders",
           "variant": "matching-pursuit",
           "baseline": false,
-          "median": 0.7153469920158386,
-          "models": 1,
+          "value": 0.7080021381378174,
+          "seeds": 5,
           "rank": 4
-        },
-        {
-          "method": "sparse-autoencoders",
-          "variant": "relu",
-          "baseline": false,
-          "median": 0.6507384777069092,
-          "models": 1,
-          "rank": 5
         },
         {
           "method": "sparse-autoencoders",
           "variant": "ica-lens",
           "baseline": true,
-          "median": 0.6400102376937866,
-          "models": 1,
+          "value": 0.6392751455307006,
+          "seeds": 5,
           "rank": null
+        },
+        {
+          "method": "sparse-autoencoders",
+          "variant": "relu",
+          "baseline": false,
+          "value": 0.6201973795890808,
+          "seeds": 5,
+          "rank": 5
         }
       ],
       "models": {
@@ -1730,53 +2015,53 @@
             "method": "sparse-autoencoders",
             "variant": "matryoshka-batchtopk",
             "baseline": false,
-            "value": 0.7947419285774231,
-            "artifacts": 35,
+            "value": 0.7936280846595765,
+            "seeds": 5,
             "rank": 1
           },
           {
             "method": "sparse-autoencoders",
             "variant": "batchtopk",
             "baseline": false,
-            "value": 0.7644796371459961,
-            "artifacts": 35,
+            "value": 0.7615217447280884,
+            "seeds": 5,
             "rank": 2
           },
           {
             "method": "sparse-autoencoders",
             "variant": "jumprelu",
             "baseline": false,
-            "value": 0.7558282613754272,
-            "artifacts": 35,
+            "value": 0.7546836733818054,
+            "seeds": 5,
             "rank": 3
           },
           {
             "method": "sparse-autoencoders",
             "variant": "matching-pursuit",
             "baseline": false,
-            "value": 0.7153469920158386,
-            "artifacts": 35,
+            "value": 0.7080021381378174,
+            "seeds": 5,
             "rank": 4
-          },
-          {
-            "method": "sparse-autoencoders",
-            "variant": "relu",
-            "baseline": false,
-            "value": 0.6507384777069092,
-            "artifacts": 35,
-            "rank": 5
           },
           {
             "method": "sparse-autoencoders",
             "variant": "ica-lens",
             "baseline": true,
-            "value": 0.6400102376937866,
-            "artifacts": 5,
+            "value": 0.6392751455307006,
+            "seeds": 5,
             "rank": null
+          },
+          {
+            "method": "sparse-autoencoders",
+            "variant": "relu",
+            "baseline": false,
+            "value": 0.6201973795890808,
+            "seeds": 5,
+            "rank": 5
           }
         ]
       }
     }
   ],
-  "updated": "2026-12-03"
+  "updated": "2026-12-16"
 }

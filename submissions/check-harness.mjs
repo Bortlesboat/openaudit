@@ -54,6 +54,7 @@ const RULES_KEYS = [
   "unitMetrics",
   "fit",
   "coreModels",
+  "rank",
 ];
 const README_PARTS = ["## Steps", "## Rules", "## Output", "## Submit"];
 
@@ -277,6 +278,7 @@ function rulesErrors(dir, rules, errors, warnings) {
       "rules.json: a harness with fit needs coreModels, the models that we fit on",
     );
   }
+  errors.push(...rankErrors(rules));
 
   const evals = rules.evals ?? {};
   if (!Object.keys(evals).length) {
@@ -476,4 +478,54 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   }
   if (!dirs.length) console.log("no harness submissions");
   process.exit(failed ? 1 : 0);
+}
+
+/** rules.json `rank`: how the site ranks an eval where a variant has more than one artifact on a
+ * model. `seeded`: its evals, the param of the groups (as targetL0), its targets and seeds.
+ * `matched`: an eval suite with a matched rule in data/seed/eval-suites. */
+export function rankErrors(rules) {
+  const r = rules.rank;
+  if (r === undefined) return [];
+  const errors = [];
+  if (typeof r !== "object" || r === null)
+    return ["rules.json: rank, an object"];
+  for (const key of Object.keys(r)) {
+    if (!["seeded", "matched"].includes(key))
+      errors.push(
+        `rules.json: rank.${key} is not a rank rule. Use seeded, matched.`,
+      );
+  }
+  const evals = Object.keys(rules.evals ?? {});
+  if (r.seeded) {
+    const { evals: es, param, targets, seeds } = r.seeded;
+    if (!Array.isArray(es) || !es.length || !es.every((e) => evals.includes(e)))
+      errors.push("rules.json: rank.seeded.evals, evals of this harness");
+    if (!(rules.params ?? []).includes(param))
+      errors.push("rules.json: rank.seeded.param, a param of this harness");
+    if (
+      !Array.isArray(targets) ||
+      !targets.length ||
+      !targets.every(Number.isFinite)
+    )
+      errors.push("rules.json: rank.seeded.targets, the values of the param");
+    if (!Number.isInteger(seeds) || seeds < 1)
+      errors.push("rules.json: rank.seeded.seeds, the seeds at each target");
+  }
+  if (r.matched) {
+    const path = join(
+      ROOT,
+      "data",
+      "seed",
+      "eval-suites",
+      `${r.matched.suite}.json`,
+    );
+    const suite = existsSync(path)
+      ? JSON.parse(readFileSync(path, "utf8"))
+      : null;
+    if (!suite?.matched)
+      errors.push(
+        "rules.json: rank.matched.suite, an eval suite with a matched rule",
+      );
+  }
+  return errors;
 }

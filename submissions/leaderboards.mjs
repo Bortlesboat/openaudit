@@ -2,12 +2,22 @@
 // README.md, from the seed (data/seed) and the method results (data/extracted/methods). The ranks
 // follow the site's rules (apps/web/lib/methods.ts): each model ranks the variants on the eval's
 // headline metric, with ties at the same rank and baselines not ranked; over models, the median,
-// on the core models only when the eval has them. The site is the source of truth.
+// on the core models only when the eval has them. An eval with a rank rule in the harness's
+// submission/rules.json (several artifacts for each variant and model) ranks as the site's default
+// view of it: the mean over seeds at one target, or the value at a matched L0 (site-views.mjs).
+// The site is the source of truth.
 //   node submissions/leaderboards.mjs           (write the files)
 //   node submissions/leaderboards.mjs --check   (fail when a file is not up to date)
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  matchedView,
+  methodSetup,
+  point,
+  rankRules,
+  seededView,
+} from "./site-views.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 export const SITE = "https://openaudit.com";
@@ -61,7 +71,7 @@ export function ranked(rows, direction, key = "value") {
 }
 
 /** The seed data that the boards need. */
-function loadData() {
+export function loadData() {
   const methods = {};
   for (const path of jsonFiles(join(ROOT, "data", "seed", "methods"))) {
     const m = readJson(path);
@@ -76,12 +86,20 @@ function loadData() {
   return { methods, artifacts };
 }
 
-/** The board of one eval version: each model's ranked variants, and the medians over models. */
-export function evalBoard(slug, version, { methods, artifacts }) {
+/** The board of one eval version: each model's ranked variants, and the medians over models.
+ * With a rank `rule`: the site's views (`versions`: the harness's eval versions). */
+export function evalBoard(slug, version, data, rule = null, versions = {}) {
+  const { methods, artifacts } = data;
   const entry = evalEntry(slug);
   const v = entry.versions.find((x) => x.version === version);
   if (!v) throw new Error(`${slug} has no version ${version}`);
   const metric = v.metrics.find((m) => m.headline);
+  if (rule) {
+    return ruledBoard(entry, version, metric, rule, data, {
+      ...versions,
+      [slug]: version,
+    });
+  }
   const only = entry.versions.length === 1 ? version : null;
   // The best value of each variant on each model: a variant can have more than one artifact.
   const cells = new Map();
@@ -162,16 +180,93 @@ export function evalBoard(slug, version, { methods, artifacts }) {
   };
 }
 
+/** The board of an eval with a rank rule: each model's default view on the site, and the site's
+ * default view over models (`view`) as `overall`. */
+function ruledBoard(
+  entry,
+  version,
+  metric,
+  rule,
+  { methods, artifacts },
+  versions,
+) {
+  const slug = entry.eval.slug;
+  const byMethod = new Map();
+  for (const a of artifacts) {
+    const variant = methods[a.method]?.variants[a.variant];
+    if (!variant || !listed(variant)) continue;
+    const p = point(a, versions, Boolean(variant.baseline));
+    if (!Object.keys(p.values).some((k) => k.startsWith(`${slug}:`))) continue;
+    if (!byMethod.has(a.method)) byMethod.set(a.method, []);
+    byMethod.get(a.method).push(p);
+  }
+  const viewOf = (points, setup) =>
+    rule.kind === "seeded"
+      ? seededView(points, setup.params, slug, metric.key)
+      : matchedView(points, setup.groupBy, rule, slug, metric.key);
+  const models = {};
+  const at = {};
+  const same = {};
+  let overall = [];
+  let view = null;
+  for (const [method, points] of byMethod) {
+    const setup = methodSetup(method);
+    for (const s of [...new Set(points.map((p) => p.subject))].sort()) {
+      const v = viewOf(
+        points.filter((p) => p.subject === s),
+        setup,
+      );
+      if (!v.rows.length) continue;
+      models[s] = [...(models[s] ?? []), ...v.rows];
+      at[s] = v.at;
+      if (v.same && Object.keys(v.same).length) same[s] = v.same;
+    }
+    const all = viewOf(points, setup);
+    overall = [...overall, ...all.rows];
+    // The site's default view: the base with the most artifacts, for a matched eval.
+    view ??= {
+      model: all.base?.split(" @ ")[0] ?? points[0].subject,
+      at: all.at,
+    };
+  }
+  const sorted = Object.fromEntries(
+    Object.keys(models)
+      .sort()
+      .map((s) => [s, ranked(models[s], metric.direction)]),
+  );
+  return {
+    slug,
+    version,
+    displayName: entry.eval.displayName,
+    url: `${SITE}/evaluations/${slug}`,
+    metric: {
+      key: metric.key,
+      displayName: metric.displayName,
+      direction: metric.direction,
+    },
+    coreModels: null,
+    rule: { ...rule },
+    view,
+    at,
+    ...(Object.keys(same).length && { same }),
+    overall: ranked(overall, metric.direction),
+    models: sorted,
+  };
+}
+
 /** The leaderboard of a harness folder, from its submission/rules.json. */
 export function harnessBoard(dir, data = loadData()) {
   const rules = readJson(join(dir, "submission", "rules.json"));
+  const rule = rankRules(rules);
   return {
     schema: LEADERBOARD_SCHEMA,
     harness: dir.split("/").filter(Boolean).pop(),
     site: SITE,
     evals: Object.entries(rules.evals)
       .filter(([slug]) => listed(evalEntry(slug).eval))
-      .map(([slug, version]) => evalBoard(slug, version, data)),
+      .map(([slug, version]) =>
+        evalBoard(slug, version, data, rule[slug] ?? null, rules.evals),
+      ),
   };
 }
 
@@ -202,10 +297,67 @@ function markdownTable(head, rows) {
   ];
 }
 
+const atText = (at) =>
+  Object.entries(at)
+    .map(([k, v]) => `${k} ${v}`)
+    .join(", ");
+const dirText = (d) =>
+  d === "lower_is_better" ? "lower is better" : "higher is better";
+
+/** The README part of an eval with a rank rule: the site's default view. */
+function ruledMarkdown(e, data) {
+  const r = e.rule;
+  const by = (key) => {
+    const e = evalEntry(r.eval);
+    const m = e.versions.flatMap((v) => v.metrics).find((x) => x.key === key);
+    return m?.displayName ?? key;
+  };
+  const { sites, [r.metric]: target, ...rest } = e.view.at;
+  const where = [
+    `${e.view.model}${sites ? ` at ${sites}` : ""}`,
+    ...Object.entries(rest).map(([k, v]) => `${k} ${v}`),
+  ].join(", ");
+  const how =
+    r.kind === "seeded"
+      ? `the mean over seeds at ${atText(e.view.at)}, on ${e.view.model}. Each variant trains at ${r.param} ${r.targets.join(", ")}, with ${r.seeds} seeds at each`
+      : `at ${by(r.metric)} ${target}, on ${where}: each variant's value on straight lines between its artifacts on a log scale of ${by(r.metric)}. The targets are ${r.targets.join(", ")}`;
+  const lines = [
+    "",
+    `### [${e.displayName}](${e.url}) ${e.version}`,
+    "",
+    `${e.metric.displayName} (${dirText(e.metric.direction)}), ${how}. This is the site's default view; the site also has the other targets${r.kind === "matched" ? " and models" : ""}.`,
+  ];
+  const top = e.overall.filter((x) => !x.baseline).slice(0, TOP);
+  const base = e.overall.filter((x) => x.baseline);
+  if (!top.length && !base.length) return [...lines, "", "No results yet."];
+  const seeded = r.kind === "seeded";
+  const rows = [...top, ...base].map((x) => [
+    String(x.rank ?? "Baseline"),
+    variantName(x, data.methods),
+    data.methods[x.method].displayName,
+    fmt(x.value),
+    ...(seeded ? [String(x.seeds)] : []),
+  ]);
+  lines.push(
+    "",
+    ...markdownTable(
+      ["Rank", "Variant", "Method", "Score", ...(seeded ? ["Seeds"] : [])],
+      rows,
+    ),
+  );
+  const more = e.overall.filter((x) => !x.baseline).length - top.length;
+  if (more > 0) lines.push("", `${more} more on [the site](${e.url}).`);
+  return lines;
+}
+
 export function boardMarkdown(board, updated, data) {
   const lines = [START];
   if (!board.evals.length) lines.push("", "No public results yet.");
   for (const e of board.evals) {
+    if (e.rule) {
+      lines.push(...ruledMarkdown(e, data));
+      continue;
+    }
     const over = e.coreModels
       ? `the median over the ${e.coreModels.length} core models`
       : "the median over the models with a result";
