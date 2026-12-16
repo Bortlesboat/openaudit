@@ -877,6 +877,7 @@ export function methodVariantToRow(v: MethodVariant): Prisma.MethodVariantUnchec
     params: toJson(v.params),
     links: toJson(v.links),
     credits: toJson(v.credits ?? []),
+    submittedBy: toJson(v.submittedBy ?? []),
     prompts: toJson(v.prompts ?? []),
     visibility: v.visibility ?? 'public',
   };
@@ -884,6 +885,7 @@ export function methodVariantToRow(v: MethodVariant): Prisma.MethodVariantUnchec
 
 export function methodVariantFromRow(r: MethodVariantRow): MethodVariant {
   const prompts = fromJson<MethodPrompt[]>(r.prompts);
+  const submitted = fromJson<Credit[]>(r.submittedBy);
   return {
     id: r.id,
     methodId: r.methodId,
@@ -896,6 +898,7 @@ export function methodVariantFromRow(r: MethodVariantRow): MethodVariant {
     params: fromJson<MethodParam[]>(r.params),
     links: fromJson<EvalLink[]>(r.links),
     ...credits(r.credits),
+    ...(submitted.length > 0 && { submittedBy: submitted }),
     ...(prompts.length > 0 && { prompts }),
     ...present({
       summary: r.summary,

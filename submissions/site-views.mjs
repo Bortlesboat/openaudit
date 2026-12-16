@@ -2,7 +2,8 @@
 // a model, as in apps/web/lib/methods.ts (the site is the source of truth):
 // - seeded (seededViews): the artifacts with a `seed` param. The first param that differs between
 //   the variants' artifacts (the target L0) splits them into groups; each variant's value in a
-//   group is its mean over its seeds. The default view is the middle group.
+//   group is its mean over its seeds. The default view is the group where the most variants are
+//   ranked; a tie goes to the one nearest the middle.
 // - matched (scorecardView): each variant's value at a target of the matched metric (an L0),
 //   on straight lines between its artifacts on a log-x axis. The default view is the base (model
 //   and site) with the most artifacts, the middle value of each other `groupBy` param (the width),
@@ -21,6 +22,18 @@ const seed = (...path) => readJson(join(ROOT, "data", "seed", ...path));
 
 export const valueKey = (evalSlug, metric) => `${evalSlug}:${metric}`;
 const middle = (xs) => xs[Math.floor((xs.length - 1) / 2)];
+
+/** As the site's mostRanked: of sorted `values`, the one where the most variants are ranked
+ * (`count`); a tie goes to the one nearest the middle, then the lower one. */
+export function mostRanked(values, count) {
+  const mid = (values.length - 1) / 2;
+  return values
+    .map((v, i) => ({ v, i, n: count(v) }))
+    .sort(
+      (a, b) =>
+        b.n - a.n || Math.abs(a.i - mid) - Math.abs(b.i - mid) || a.i - b.i,
+    )[0]?.v;
+}
 const byValue = (a, b) => Number(a) - Number(b) || a.localeCompare(b);
 const siteLabel = (sites) =>
   (sites ?? []).map((s) => s.address ?? s.source).join(", ");
@@ -122,8 +135,8 @@ export function point(a, versions, baseline) {
 
 const variantId = (a) => `${a.method}/${a.variant}`;
 
-/** The mean of each variant over its seeds, in the group `choice` (default: the middle one), as
- * seededViews. `points`: one model's artifacts. */
+/** The mean of each variant over its seeds, in the group `choice` (default: where the most variants
+ * are ranked), as seededViews. `points`: one model's artifacts. */
 export function seededView(points, params, evalSlug, metric, choice) {
   const k = valueKey(evalSlug, metric);
   const mine = points.filter(
@@ -141,8 +154,12 @@ export function seededView(points, params, evalSlug, metric, choice) {
         .filter((v) => v !== "")
         .sort(byValue)
     : [];
+  const ranked = (v) =>
+    new Set(
+      compared.filter((a) => groupValue(a, key) === v).map((a) => variantId(a)),
+    ).size;
   const value = key
-    ? (values.find((v) => v === choice) ?? middle(values) ?? "")
+    ? (values.find((v) => v === choice) ?? mostRanked(values, ranked) ?? "")
     : "";
   const groups = new Map();
   for (const a of mine) {

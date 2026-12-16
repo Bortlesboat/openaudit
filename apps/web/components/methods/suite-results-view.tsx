@@ -5,7 +5,7 @@ import { Ranked } from '@/components/methods/condense';
 import { ScoreRows } from '@/components/methods/score-rows';
 import { Scorecard } from '@/components/methods/scorecard';
 import { SeedCharts } from '@/components/methods/seed-charts';
-import { SeedTable, seedNear, seedPlace } from '@/components/methods/seed-table';
+import { SeedTable, UnrankedSeedTable, seedNear, seedPlace } from '@/components/methods/seed-table';
 import { SparsityCharts } from '@/components/methods/sparsity-charts';
 import { FLUSH } from '@/components/methods/table';
 import { Panel, ResultsTitle, TitleName, TitlePlace } from '@/components/panel';
@@ -350,6 +350,24 @@ export function SuiteResultsView({
                 evalSlug={s.job.eval.slug}
                 className={cn(FLUSH, 'min-w-0')}
               />
+            )}
+            {current && one && one.unranked.length > 0 && (
+              <Ranked
+                label={
+                  <>
+                    Not Ranked<span aria-hidden>·</span>No {by}
+                  </>
+                }
+              >
+                <UnrankedSeedTable
+                  rows={one.unranked}
+                  metrics={s.metrics}
+                  method={method.slug}
+                  variant={current.name}
+                  groupKey={one.key}
+                  className={cn(FLUSH, 'min-w-0')}
+                />
+              </Ranked>
             )}
             {footer}
             {lines.length > 0 && (

@@ -21,7 +21,8 @@ export type FeedLink = { label: string; href: string };
 
 /** A variant's place on one method eval: `place` of `of` ranked variants. `baseline`: not ranked,
  * so the place it would take, of the ranked ones and it. */
-export type VariantResult = { slug: string; label: string; place: number; of: number; baseline?: true };
+/** `at`: the group value of the place, when it is not the eval's default ("Target L0 25"). */
+export type VariantResult = { slug: string; label: string; place: number; of: number; baseline?: true; at?: string };
 
 /** One place of a top 3: the variant, its score, and its change from the version before (`better`:
  * the change is good). */
@@ -60,6 +61,8 @@ export type SiteFeedEntry = {
   by?: string;
   /** new_eval_version: who made the version, when not the eval's authors. */
   versionBy?: string;
+  /** new_variant: who submitted it, when not its authors. */
+  submittedBy?: string;
   /** new_eval and new_eval_version of a methods eval: its top 3. */
   top?: FeedTop;
   /** new_eval, new_eval_version: what the eval evaluates. */
@@ -115,9 +118,10 @@ export function variantResults(benches: MethodBenchmark[], href: string): Varian
       const i = b.ranked.findIndex((l) => l.href === href);
       if (i >= 0) return [{ slug: b.slug, label: b.label, place: i + 1, of: b.ranked.length }];
       const base = b.baselines?.find((x) => x.href === href);
-      return base
-        ? [{ slug: b.slug, label: b.label, place: base.place, of: b.ranked.length + 1, baseline: true as const }]
-        : [];
+      if (base)
+        return [{ slug: b.slug, label: b.label, place: base.place, of: b.ranked.length + 1, baseline: true as const }];
+      const other = b.elsewhere?.find((x) => x.href === href);
+      return other ? [{ slug: b.slug, label: b.label, place: other.place, of: other.of, at: other.at }] : [];
     })
     .sort((a, b) => a.place - b.place || a.label.localeCompare(b.label));
 }
@@ -251,7 +255,9 @@ async function loadSiteFeed(): Promise<SiteFeedEntry[]> {
   const slugs = (k: 'evalSlug' | 'methodSlug') => [...new Set(events.flatMap((e) => e[k] ?? []))];
   const modelNames = [...new Set(events.flatMap((e) => (e.modelKey ? [e.modelKey.split('|')[1]] : [])))];
   const versionEvents = events.filter((e) => e.kind === 'new_eval_version' && e.evalSlug && e.evalVersion);
-  const suiteSlugs = events.flatMap((e) => (e.kind === 'new_eval_suite' ? ((e.data as SiteEventData).suite ?? []) : []));
+  const suiteSlugs = events.flatMap((e) =>
+    e.kind === 'new_eval_suite' ? ((e.data as SiteEventData).suite ?? []) : [],
+  );
   const [models, evals, methods, versions, suites] = await Promise.all([
     prisma.model.findMany({
       where: {
@@ -275,7 +281,7 @@ async function loadSiteFeed(): Promise<SiteFeedEntry[]> {
         credits: true,
         variants: {
           where: { visibility: 'public' },
-          select: { slug: true, displayName: true, summary: true, credits: true },
+          select: { slug: true, displayName: true, summary: true, credits: true, submittedBy: true },
         },
       },
     }),
@@ -601,6 +607,7 @@ async function loadSiteFeed(): Promise<SiteFeedEntry[]> {
           href,
           title: v.displayName,
           by: names(v.credits),
+          submittedBy: names(v.submittedBy),
           text: v.summary ?? undefined,
           method: { label: m.displayName, href: methodPath(m.slug) },
           results: variantResults(benches, href).filter((r) => r.of > 1),

@@ -19,6 +19,7 @@ import {
   medianOf,
   methodPathOf,
   metricMedians,
+  mostRanked,
   nearText,
   newestFirst,
   oneEach,
@@ -34,11 +35,13 @@ import {
   seededViews,
   seedMeans,
   series,
+  shortArtifactName,
   sourceOf,
   standings,
   subjectBoard,
   valueKey,
   variantMedians,
+  variantSeedChoices,
   variantSeedView,
   varyingKeys,
   wins,
@@ -357,6 +360,42 @@ describe('seeds', () => {
     const own = variantSeedView(input, 'm-c', 'synth')!;
     expect(own.seeds.map((s) => [s.value, s.seed])).toEqual([['', 0]]);
     expect(own.groups.every((g) => !g.means.some((r) => r.variant.id === 'm-c'))).toBe(true);
+    expect(own.unranked.map((u) => [u.seed, u.values.mcc])).toEqual([[0, 0.9]]);
+    expect(variantSeedView(input, 'm-b', 'synth')!.unranked).toEqual([]);
+  });
+  it("opens a variant's page at the nearest value where it has seeds", () => {
+    const input = {
+      method: { compare: SAE },
+      variants: [
+        ...variants,
+        { id: 'm-c', slug: 'c', displayName: 'C', baseline: false, access: 'white_box' as const },
+      ],
+      params: defs,
+      evals: [
+        { ...evalView('synth', 'higher_is_better', []), metrics: [{ ...metrics[0], headline: true }, metrics[1]] },
+      ],
+      artifacts: [...artifacts, synth('m-b', 35, 0, 0.5), synth('m-b', 45, 0, 0.5), synth('m-c', 45, 0, 0.7)],
+    };
+    const at = seededViews(input, {})[0].value;
+    expect(at).not.toBe('45');
+    expect(variantSeedChoices(input, 'm-c')).toEqual({ targetL0: '45' });
+    // A variant with seeds at the default keeps it.
+    expect(variantSeedChoices(input, 'm-b')).toEqual({});
+    expect(seededViews(input, variantSeedChoices(input, 'm-c'))[0].rows.some((r) => r.variant.id === 'm-c')).toBe(true);
+  });
+  it('defaults to the value where the most variants are ranked, then the one nearest the middle', () => {
+    const counts: Record<string, number> = { '15': 5, '20': 5, '25': 6, '30': 5, '35': 5 };
+    expect(mostRanked(Object.keys(counts), (v) => counts[v])).toBe('25');
+    expect(mostRanked(['15', '20', '25', '30', '35', '40', '45'], () => 5)).toBe('30');
+    expect(mostRanked(['20', '30', '40', '50'], () => 1)).toBe('30');
+    expect(mostRanked([], () => 0)).toBeUndefined();
+  });
+  it('shortens an artifact name to what its variant page does not show', () => {
+    const subject = 'decoderesearch/synth-sae-bench-16k-v2';
+    expect(
+      shortArtifactName('BeFOND, synth-sae-bench-16k-v2, cap 4.5, seed 0 (OpenAudit run)', 'BeFOND', subject),
+    ).toBe('cap 4.5, seed 0');
+    expect(shortArtifactName('BeFOND (OpenAudit run)', 'BeFOND', subject)).toBe('BeFOND (OpenAudit run)');
   });
   it('puts a baseline with no target L0 and another width in each group', () => {
     const fixed = (seed: number, mcc: number) => {

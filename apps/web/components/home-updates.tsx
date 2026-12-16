@@ -73,6 +73,7 @@ function Results({ results }: { results: VariantResult[] }) {
             {r.label}
           </EvalLink>
           <Place place={r.place} of={r.of} baseline={r.baseline} />
+          {r.at && <span className="text-slate-400"> · {r.at}</span>}
         </li>
       ))}
     </ul>
@@ -212,10 +213,12 @@ function Audit({ audit: a, href, model }: { audit: FeedAudit; href: string; mode
 
 /** The line below the name: a variant's method ("Variant of Sparse Autoencoders"), the authors,
  * and who made a new version when it was someone else ("Gurnee et al. · Version by Leslie
- * Osei-Anane"). */
+ * Osei-Anane"), or who submitted a variant ("Vafaii et al. · Submitted by David Chanin"). */
 function Byline({ e }: { e: SiteFeedEntry }) {
   // A version: its own authors first, then the eval's ("Original by").
-  const text = e.versionBy ? [e.versionBy, e.by && `Original by ${e.by}`].filter(Boolean).join(' · ') : e.by;
+  const text = e.versionBy
+    ? [e.versionBy, e.by && `Original by ${e.by}`].filter(Boolean).join(' · ')
+    : [e.by, e.submittedBy && `Submitted by ${e.submittedBy}`].filter(Boolean).join(' · ');
   if (!text) return null;
   return (
     <span className="truncate text-[11px] text-slate-400" title={text}>

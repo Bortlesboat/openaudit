@@ -731,6 +731,8 @@ model MethodVariant {
   links        Json            @default("[]")
   // `Credit[]`: who made the variant.
   credits      Json            @default("[]")
+  // `Credit[]`: who submitted the variant, when not its authors.
+  submittedBy  Json            @default("[]")
   // `MethodPrompt[]` from the spec.
   prompts      Json            @default("[]")
   // private | unlisted | public

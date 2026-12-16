@@ -188,6 +188,30 @@ function seedVariants(method) {
   return JSON.parse(readFileSync(path, "utf8")).variants.map((v) => v.slug);
 }
 
+/** True if `data/scripts/import-submission.mjs` made the site's variant from this folder: then the
+ * folder stays, as the source of the variant's code. */
+function importedFrom(dir, method, variant) {
+  const path = join(
+    ROOT,
+    "data",
+    "extracted",
+    "methods",
+    `submission-${method}-${variant}.json`,
+  );
+  if (!existsSync(path)) return false;
+  const from = JSON.parse(readFileSync(path, "utf8")).source?.submission;
+  return typeof from === "string" && resolve(ROOT, from) === resolve(dir);
+}
+
+/** The `submittedBy` of submission.json as a list: one credit or a list of them. Null when it is
+ * neither. */
+export function submittersOf(s) {
+  const v = s?.submittedBy;
+  if (v === undefined) return [];
+  if (Array.isArray(v)) return v;
+  return v && typeof v === "object" ? [v] : null;
+}
+
 function readJson(path, errors) {
   try {
     return JSON.parse(readFileSync(path, "utf8"));
@@ -259,7 +283,10 @@ export function checkSubmission(dir) {
     errors.push(`variant: ${s.variant} is not the folder name ${variantDir}`);
   } else if (s.variant === "submit") {
     errors.push('variant: "submit" is the name of a page on the site');
-  } else if (seedVariants(s.method).includes(s.variant)) {
+  } else if (
+    seedVariants(s.method).includes(s.variant) &&
+    !importedFrom(dir, s.method, s.variant)
+  ) {
     errors.push(`variant: ${s.variant} is a variant on the site already`);
   }
   for (const key of ["displayName", "summary", "license"]) {
@@ -273,12 +300,30 @@ export function checkSubmission(dir) {
   ) {
     errors.push("authors: a list with a name for each author");
   }
+  // Who submits the variant: one credit or a list. "Submitted by" on the site.
+  const submitters = submittersOf(s);
+  if (s.submittedBy === undefined) {
+    warnings.push(
+      "submittedBy: who submits this variant, and how they want to be credited (checkpoint 4). Without it we credit the first author.",
+    );
+  } else if (
+    !submitters?.length ||
+    !submitters.every(
+      (c) =>
+        isText(c?.name) && (c.url === undefined || /^https?:\/\//.test(c.url)),
+    )
+  ) {
+    errors.push(
+      'submittedBy: { "name": ..., "url": ... } or a list of them, a name for each',
+    );
+  }
   const placeholder = (v) =>
     /\b(TBD|TODO|your name)\b|example\.(com|org)\b/i.test(v ?? "");
   for (const [key, value] of [
     ["license", s.license],
     ["contact", s.contact],
     ...(s.authors ?? []).map((a, i) => [`authors[${i}]`, a?.name]),
+    ...(submitters ?? []).map((c, i) => [`submittedBy[${i}]`, c?.name]),
   ]) {
     if (placeholder(value)) {
       errors.push(

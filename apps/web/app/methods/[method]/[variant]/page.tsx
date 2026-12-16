@@ -48,6 +48,7 @@ import {
   valueKey,
   variantMedians,
   variantPath,
+  variantSeedChoices,
 } from '@/lib/methods';
 import { shareMetadata } from '@/lib/og/meta';
 import { formatDate, plainText } from '@/lib/org-research';
@@ -197,8 +198,12 @@ export default async function VariantPage({ params, searchParams }: Props) {
       .map((j) => j.eval.slug),
   );
   const resultEvals = evals.filter((e) => (suiteShown && e.suite?.slug === suite?.slug) || seedEvals.has(e.slug));
-  const choices = suite && firstBase ? { on: baseSlug(firstBase), at: sp.at } : {};
   const input = { method: { compare }, variants, params: defs, evals: resultEvals, artifacts };
+  // Seeded evals open at a value where this variant has artifacts (as target L0 25, not 30).
+  const choices = {
+    ...variantSeedChoices(input, variant.id),
+    ...(suite && firstBase ? { on: baseSlug(firstBase), at: sp.at } : {}),
+  };
   // This variant's place in `ids`, best first.
   const placeIn = (ids: string[]) => placeText(ids.indexOf(variant.id) + 1, ids.length);
   // Each results panel, in page order, with this variant's place, for the jump links.
@@ -326,6 +331,7 @@ export default async function VariantPage({ params, searchParams }: Props) {
               ) : (
                 author
               ),
+              variant.submittedBy?.length ? `Submitted by ${variant.submittedBy.map((c) => c.name).join(', ')}` : null,
               formatDate(date),
             ]}
             end={

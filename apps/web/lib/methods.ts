@@ -648,8 +648,20 @@ function seedGroups(artifacts: ArtifactPoint[], variants: VariantView[], params:
 }
 
 /**
+ * The default of sorted group `values`: the one where the most variants are ranked (`count`); a tie
+ * goes to the one nearest the middle, then the lower one.
+ */
+export function mostRanked(values: string[], count: (value: string) => number): string | undefined {
+  const mid = (values.length - 1) / 2;
+  return values
+    .map((v, i) => ({ v, i, n: count(v) }))
+    .sort((a, b) => b.n - a.n || Math.abs(a.i - mid) - Math.abs(b.i - mid) || a.i - b.i)[0]?.v;
+}
+
+/**
  * For each eval with seeded artifacts: the mean of each variant over its seeds. One param may
- * differ (the target L0); the choice picks its value, and the middle value is the default.
+ * differ (the target L0); the choice picks its value. The default is the value where the most
+ * variants are ranked (`mostRanked`).
  */
 export function seededViews({ variants, params, evals, artifacts }: MethodInput, choices: Choices) {
   const seeded = artifacts.filter((a) => a.params[SEED] !== undefined);
@@ -657,7 +669,12 @@ export function seededViews({ variants, params, evals, artifacts }: MethodInput,
     const has = (a: ArtifactPoint, m: MetricDef) => a.values[valueKey(job.eval.slug, m.key)] != null;
     const mine = seeded.filter((a) => job.eval.metrics.some((m) => has(a, m)));
     const { key, values, of } = seedGroups(mine, variants, params);
-    const value = key ? (values.find((v) => v === choices[key]) ?? middle(values) ?? '') : '';
+    const baselines = new Set(variants.filter((v) => v.baseline).map((v) => v.id));
+    const ranked = (v: string) =>
+      new Set(
+        mine.filter((a) => !baselines.has(a.variantId) && key && groupValue(a, key) === v).map((a) => a.variantId),
+      ).size;
+    const value = key ? (values.find((v) => v === choices[key]) ?? mostRanked(values, ranked) ?? '') : '';
     const metrics = job.eval.metrics.filter((m) => mine.some((a) => has(a, m)));
     const rows = seedMeans({
       variants,
@@ -698,20 +715,72 @@ export function variantSeedView(
     const means = seedMeans({ variants, artifacts: all.filter(g.of(value)), evalSlug, metrics });
     return { value, means, of: means.filter((r) => !r.variant.baseline).length };
   });
+  const valuesOf = (a: ArtifactPoint) =>
+    Object.fromEntries(
+      metrics.flatMap((m) => {
+        const v = a.values[valueKey(evalSlug, m.key)];
+        return v == null ? [] : [[m.key, v]];
+      }),
+    );
   const seeds: SeedPoint[] = mine
     .map((a) => ({
       id: a.id,
       seed: Number(a.params[SEED]),
       value: key && !g.fixed(a) ? groupValue(a, key) : '',
-      values: Object.fromEntries(
-        metrics.flatMap((m) => {
-          const v = a.values[valueKey(evalSlug, m.key)];
-          return v == null ? [] : [[m.key, v]];
-        }),
-      ),
+      values: valuesOf(a),
     }))
     .sort((a, b) => byValue(a.value, b.value) || a.seed - b.seed);
-  return { job, key, values, metrics, groups, seeds };
+  // This variant's artifacts with no value of the key (no target L0): in no group, so not ranked.
+  const unranked: UnrankedSeed[] = key
+    ? mine
+        .filter((a) => !g.fixed(a) && groupValue(a, key) === '')
+        .map((a) => ({
+          id: a.id,
+          name: a.displayName,
+          subject: a.subject,
+          seed: Number(a.params[SEED]),
+          values: valuesOf(a),
+        }))
+        .sort((a, b) => a.seed - b.seed || a.name.localeCompare(b.name))
+    : [];
+  return { job, key, values, metrics, groups, seeds, unranked };
+}
+
+/** A seeded artifact of a variant that is in no group (as an SAE with no target L0). */
+export type UnrankedSeed = { id: string; name: string; subject: string; seed: number; values: Record<string, number> };
+
+/**
+ * The first choices of a variant's own page: for each seeded eval where the variant has no artifact
+ * at the default value of the param that differs (as a target L0), the value nearest to it where
+ * it has some, so that its row is in the table. Other pages keep the default.
+ */
+export function variantSeedChoices(input: MethodInput, variantId: string): Choices {
+  const out: Choices = {};
+  for (const s of seededViews(input, {})) {
+    if (!s.key || out[s.key] !== undefined) continue;
+    const own = new Set(
+      (variantSeedView(input, variantId, s.job.eval.slug)?.seeds ?? []).map((p) => p.value).filter((v) => v !== ''),
+    );
+    if (!own.size || own.has(s.value)) continue;
+    const at = s.values.indexOf(s.value);
+    const nearest = s.values
+      .map((v, i) => ({ v, d: Math.abs(i - at) }))
+      .filter(({ v }) => own.has(v))
+      .sort((a, b) => a.d - b.d)[0];
+    if (nearest) out[s.key] = nearest.v;
+  }
+  return out;
+}
+
+/** An artifact's name without what its page already shows: "BeFOND, synth-sae-bench-16k-v2, cap 4.5,
+ * seed 0 (OpenAudit run)" is "cap 4.5, seed 0" on BeFOND's page. */
+export function shortArtifactName(name: string, variant: string, subject: string) {
+  const model = subject.split('/').pop() ?? subject;
+  const parts = name
+    .replace(/\s*\([^)]*\)\s*$/, '')
+    .split(', ')
+    .filter((p) => p !== variant && p !== model && p !== subject);
+  return parts.length ? parts.join(', ') : name;
 }
 
 export type SeedSeries = { id: string; name: string; points: { x: number; y: number }[] };

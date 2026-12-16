@@ -2,7 +2,7 @@ import type { Score } from '@/components/catalog/score';
 import { prisma } from '@/lib/db';
 import { titleCase } from '@/lib/format';
 import type { Leader } from '@/lib/leaders';
-import { better, matchedSuite, scorecardView, seededViews, variantPath } from '@/lib/methods';
+import { better, matchedSuite, scorecardView, seededViews, variantPath, variantSeedChoices } from '@/lib/methods';
 import { LISTED_METHOD } from '@/lib/server/catalog';
 import { getMethod, type MethodData } from '@/lib/server/methods';
 import { toolEval } from '@/lib/server/topics';
@@ -23,7 +23,12 @@ export type MethodBenchmark = {
   ranked: Leader[];
   /** The baselines, which are not ranked, with the place each would take among the ranked. */
   baselines?: BaselinePlace[];
+  /** Seeded evals: the variants with no artifacts at the default group value, each with its place at
+   * the value that its own page opens at (`at`: "Target L0 25"). Not in `ranked`. */
+  elsewhere?: ElsewherePlace[];
 };
+
+export type ElsewherePlace = { href: string; place: number; of: number; at: string };
 
 /** A baseline's place if it were ranked: `place` of the ranked ones and it. */
 export type BaselinePlace = { href: string; place: number };
@@ -140,6 +145,28 @@ export async function loadMethodBenchmarks(): Promise<MethodBenchmark[]> {
       const ranked = byRank(s.rows.map((r) => [r.variant.id, r.cells.get(metric.key)]));
       if (!ranked.length) continue;
       done.add(e.slug);
+      const inRanked = new Set(ranked.map(([id]) => id));
+      const by = data.params.find((p) => p.key === s.key)?.label ?? s.key;
+      const elsewhere = data.variants
+        .filter((v) => !v.baseline && !inRanked.has(v.id))
+        .flatMap((v): ElsewherePlace[] => {
+          const choices = variantSeedChoices(data, v.id);
+          const value = s.key ? choices[s.key] : undefined;
+          if (!value) return [];
+          const other = seededViews(data, choices).find((x) => x.job.eval.slug === e.slug);
+          const places = other ? byRank(other.rows.map((r) => [r.variant.id, r.cells.get(metric.key)])) : [];
+          const mine = places.find(([id]) => id === v.id);
+          return mine
+            ? [
+                {
+                  href: variantPath(data.method.slug, v.slug),
+                  place: mine[1].rank,
+                  of: places.length,
+                  at: `${by} ${value}`,
+                },
+              ]
+            : [];
+        });
       entries.push({
         topic: e.topics[0] ?? null,
         family: groupOf(e),
@@ -166,6 +193,7 @@ export async function loadMethodBenchmarks(): Promise<MethodBenchmark[]> {
               return c ? [{ href: variantPath(data.method.slug, r.variant.slug), value: c.mean }] : [];
             }),
           ),
+          ...(elsewhere.length > 0 && { elsewhere }),
         },
       });
     }

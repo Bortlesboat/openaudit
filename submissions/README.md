@@ -40,7 +40,8 @@ To see where your results would rank before you submit, run `node submissions/ra
 - `method`: the method slug. It is also the parent folder name.
 - `variant`: the slug of your variant (lowercase letters, digits and hyphens). It is also the folder name.
 - `displayName`, `summary`: the name on the site, and what your variant does that the others do not.
-- `authors`, `contact`, `license`, `links`: who made it, an email for our questions, the license of your files, and the paper and code (`paper`, `repo`, `blog`, `homepage`, `dataset`).
+- `authors`, `contact`, `license`, `links`: who made it (the paper's authors, in the paper's order), an email for our questions, the license of your files, and the paper and code (`paper`, `repo`, `blog`, `homepage`, `dataset`).
+- `submittedBy`: you, the person who submits it, as you want to be credited (`name`, and a `url` if you want). The site shows "Submitted by" after the authors.
 - `artifacts`: each file on each model, with its sha256 and its params. Where a harness ranks more than one artifact on a model (target L0s and seeds), give each its own entry: its params tell it apart. A `.py` file gives its `path` in `code/`; a weights file gives its Hugging Face `url` at a commit. The harness's `submission/README.md` tells which params. For a harness that fits a recipe (Varied Deception), artifacts are optional.
 - `recipe` (optional): how you made the variant. See below.
 

@@ -15,6 +15,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { checkMethod, checkSubmission, submissionDirs } from "./check.mjs";
+import { harnessBoard } from "./leaderboards.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const TEMPLATE = join(
@@ -40,6 +41,7 @@ function filled(s) {
   return {
     ...s,
     authors: [{ name: "Ada Lovelace" }],
+    submittedBy: [{ name: "Ada Lovelace" }],
     contact: "ada@openaudit.com",
   };
 }
@@ -104,6 +106,33 @@ test("the template with real hashes passes", () => {
   const { errors, warnings } = checkSubmission(write(template()));
   assert.deepEqual(errors, []);
   assert.deepEqual(warnings, []);
+});
+
+test("who submits: a credit or a list; missing is a warning", () => {
+  const one = {
+    ...template(),
+    submittedBy: { name: "Grace Hopper", url: "https://example.org/grace" },
+  };
+  assert.deepEqual(
+    checkSubmission(write({ ...one, submittedBy: { name: "Grace Hopper" } }))
+      .errors,
+    [],
+  );
+  const none = template();
+  delete none.submittedBy;
+  const { errors, warnings } = checkSubmission(write(none));
+  assert.deepEqual(errors, []);
+  assert.ok(warnings.some((w) => w.startsWith("submittedBy:")));
+  assert.ok(
+    checkSubmission(
+      write({ ...template(), submittedBy: [{ url: "https://x.org" }] }),
+    ).errors.some((e) => e.startsWith("submittedBy:")),
+  );
+  assert.ok(
+    checkSubmission(
+      write({ ...template(), submittedBy: [{ name: "Your Name" }] }),
+    ).errors.some((e) => /^submittedBy\[0\]: a placeholder/.test(e)),
+  );
 });
 
 test("no recipe is a warning, not an error", () => {
@@ -806,9 +835,17 @@ const seeds = (targetL0, n = 5) =>
     seed: String(i),
   }));
 const rankWarns = (ws) => ws.filter((w) => w.startsWith("SynthSAEBench"));
+// The site's default targetL0 on SynthSAEBench: where the most variants are ranked.
+const SHOWN = Number(
+  harnessBoard(join(HERE, "..", "evals", "sparse-autoencoders")).evals.find(
+    (e) => e.slug === "synth-sae-bench-16k",
+  ).view.at.targetL0,
+);
+// A grid target that is not the default.
+const OTHER = SHOWN === 30 ? 25 : 30;
 
 test("several SAEs on a model: each its own file and params, with its run in results.json or runs/", () => {
-  const { s, r, extra } = synth(seeds(30));
+  const { s, r, extra } = synth(seeds(SHOWN));
   const ok = checkSubmission(write(s, r, extra));
   assert.deepEqual(ok.errors, []);
   assert.deepEqual(rankWarns(ok.warnings), []);
@@ -848,13 +885,13 @@ test("a SynthSAEBench SAE that would not rank on the site is a warning", () => {
   assert.match(warn([{ targetL0: "25" }]), /no seed param/);
   assert.match(warn([{ targetL0: "25", seed: "0" }]), /targetL0 25: 1 seed/);
   assert.match(
-    warn(seeds(25)),
-    /No artifact at targetL0 30, the site's default view/,
+    warn(seeds(OTHER)),
+    new RegExp(`No artifact at targetL0 ${SHOWN}, the site's default view`),
   );
   assert.match(warn(seeds(27)), /targetL0 27 is not one of/);
   assert.match(
     warn(seeds(30).map((p) => ({ ...p, width: "8192" }))),
     /the others all have width 4096/,
   );
-  assert.equal(warn([...seeds(15), ...seeds(30)]), "");
+  assert.equal(warn([...seeds(15), ...seeds(SHOWN)]), "");
 });

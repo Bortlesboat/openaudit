@@ -88,6 +88,17 @@ describe('SiteFeedRow', () => {
     expect(screen.getByText('Leslie Osei-Anane · Original by Gurnee et al.')).toBeTruthy();
   });
 
+  it('shows who submitted a variant after its authors', () => {
+    const e: SiteFeedEntry = {
+      ...base,
+      kind: 'new_variant',
+      by: 'Vafaii et al.',
+      submittedBy: 'David Chanin',
+    };
+    render(<SiteFeedRow entry={e} />);
+    expect(screen.getByText('Vafaii et al. · Submitted by David Chanin')).toBeTruthy();
+  });
+
   it('shows a new leader with the new and old #1, not their scores', () => {
     const e: SiteFeedEntry = {
       ...base,

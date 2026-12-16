@@ -8851,6 +8851,10 @@ public struct MethodVariant: Codable, Equatable, Sendable {
     public let prompts: [MethodPrompt]?
     /// Unique in its method.
     public let slug: String
+    /// Who submitted the variant to OpenAudit, when not its authors. Latest Updates and the
+    /// variant's page show them after the authors ("Gao et al. · Submitted by Leslie
+    /// Osei-Anane").
+    public let submittedBy: [Credit]?
     public let summary: String?
     /// The variant that this one replaces.
     public let supersedesID: String?
@@ -8870,12 +8874,13 @@ public struct MethodVariant: Codable, Equatable, Sendable {
         case params = "params"
         case prompts = "prompts"
         case slug = "slug"
+        case submittedBy = "submittedBy"
         case summary = "summary"
         case supersedesID = "supersedesId"
         case visibility = "visibility"
     }
 
-    public init(access: MethodAccess, aliases: [String], baseline: Bool, componentIDS: [String], credits: [Credit]?, displayName: String, id: String, links: [EvalLink], methodID: String, params: [MethodParam], prompts: [MethodPrompt]?, slug: String, summary: String?, supersedesID: String?, visibility: Visibility?) {
+    public init(access: MethodAccess, aliases: [String], baseline: Bool, componentIDS: [String], credits: [Credit]?, displayName: String, id: String, links: [EvalLink], methodID: String, params: [MethodParam], prompts: [MethodPrompt]?, slug: String, submittedBy: [Credit]?, summary: String?, supersedesID: String?, visibility: Visibility?) {
         self.access = access
         self.aliases = aliases
         self.baseline = baseline
@@ -8888,6 +8893,7 @@ public struct MethodVariant: Codable, Equatable, Sendable {
         self.params = params
         self.prompts = prompts
         self.slug = slug
+        self.submittedBy = submittedBy
         self.summary = summary
         self.supersedesID = supersedesID
         self.visibility = visibility
@@ -8925,6 +8931,7 @@ public extension MethodVariant {
         params: [MethodParam]? = nil,
         prompts: [MethodPrompt]?? = nil,
         slug: String? = nil,
+        submittedBy: [Credit]?? = nil,
         summary: String?? = nil,
         supersedesID: String?? = nil,
         visibility: Visibility?? = nil
@@ -8942,6 +8949,7 @@ public extension MethodVariant {
             params: params ?? self.params,
             prompts: prompts ?? self.prompts,
             slug: slug ?? self.slug,
+            submittedBy: submittedBy ?? self.submittedBy,
             summary: summary ?? self.summary,
             supersedesID: supersedesID ?? self.supersedesID,
             visibility: visibility ?? self.visibility

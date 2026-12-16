@@ -5,6 +5,7 @@
   "displayName": "My SAE",
   "summary": "One or two sentences: what your SAE does that the others do not.",
   "authors": [{ "name": "Your Name", "url": "https://example.com" }],
+  "submittedBy": [{ "name": "Your Name", "url": "https://example.com" }],
   "contact": "you@example.com",
   "license": "Apache-2.0",
   "links": [

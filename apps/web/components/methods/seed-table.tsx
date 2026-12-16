@@ -10,8 +10,10 @@ import {
   formatValue,
   ordinal,
   placeText,
+  shortArtifactName,
   type SeedCell,
   type SeedRow,
+  type UnrankedSeed,
 } from '@/lib/methods';
 import { cn } from '@/lib/utils';
 import type { MetricDef } from '@openaudit/spec';
@@ -221,6 +223,71 @@ export function VariantSeedTable({
               </td>
             </tr>
           ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/**
+ * A variant's seeded artifacts that are in no group (as SAEs with no target L0), so not ranked: each
+ * with the headline metric and the metric of the param (L0 for target L0). Each row opens its artifact.
+ */
+export function UnrankedSeedTable({
+  rows,
+  metrics,
+  method,
+  variant,
+  groupKey,
+  className,
+}: {
+  rows: UnrankedSeed[];
+  metrics: MetricDef[];
+  method: string;
+  /** The variant's name, left out of each artifact's name. */
+  variant: string;
+  /** The param that differs (as targetL0): its metric (l0) is shown. */
+  groupKey: string | null;
+  className?: string;
+}) {
+  const head = metrics.find((m) => m.headline) ?? metrics.find((m) => m.direction !== 'neither');
+  const own = groupKey?.replace(/^target/i, '').toLowerCase();
+  const shown = metrics.filter((m) => m.key === head?.key || m.key.toLowerCase() === own);
+  return (
+    <div className={cn(TABLE_BOX, className)}>
+      <table className={TABLE}>
+        <thead className={THEAD}>
+          <tr>
+            <th className="px-4 py-2 font-medium">Artifact</th>
+            {shown.map((m) => (
+              <Head key={m.key} metric={m} />
+            ))}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-100">
+          {rows.map((r) => {
+            const href = artifactPath(method, r.id);
+            return (
+              <LinkRow key={r.id} href={href} className={ROW}>
+                <td className="max-w-80 truncate px-4 py-2 whitespace-nowrap" title={r.name}>
+                  <Link href={href} className="text-sky-800 hover:underline">
+                    {shortArtifactName(r.name, variant, r.subject)}
+                  </Link>
+                </td>
+                {shown.map((m) => (
+                  <td
+                    key={m.key}
+                    className={cn(
+                      'px-2 py-2 text-right whitespace-nowrap tabular-nums',
+                      r.values[m.key] == null && 'text-slate-300',
+                    )}
+                  >
+                    {r.values[m.key] == null ? '—' : formatValue(r.values[m.key])}
+                  </td>
+                ))}
+              </LinkRow>
+            );
+          })}
         </tbody>
       </table>
     </div>

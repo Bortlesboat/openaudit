@@ -3541,6 +3541,10 @@ class MethodVariant(SpecModel):
     """
     Who made the variant, as the authors of its paper ("Gao et al."). Leave it out for a baseline with no author. Latest Updates shows them.
     """
+    submittedBy: list[Credit] | None = None
+    """
+    Who submitted the variant to OpenAudit, when not its authors. Latest Updates and the variant's page show them after the authors ("Gao et al. · Submitted by Leslie Osei-Anane").
+    """
     prompts: list[MethodPrompt] | None = None
     """
     The prompts of a variant that is an LLM, as the judge prompt of a monitor.

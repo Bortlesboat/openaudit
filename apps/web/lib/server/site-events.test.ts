@@ -301,4 +301,17 @@ describe('variantResults', () => {
     expect(variantResults([b], '/base')).toEqual([{ slug: 'bench', label: 'Bench', place: 2, of: 3, baseline: true }]);
     expect(variantResults([b], '/b')).toEqual([{ slug: 'bench', label: 'Bench', place: 2, of: 2 }]);
   });
+  it('gives a variant with no artifacts at the default group its place at its own group', () => {
+    const b = {
+      slug: 'bench',
+      label: 'Bench',
+      href: '/evaluations/bench',
+      topic: null,
+      metric: 'Score',
+      ranked: ['/a', '/b'].map((href) => ({ label: href, href, score: '1', bar: null })),
+      elsewhere: [{ href: '/c', place: 2, of: 6, at: 'Target L0 25' }],
+    };
+    expect(variantResults([b], '/c')).toEqual([{ slug: 'bench', label: 'Bench', place: 2, of: 6, at: 'Target L0 25' }]);
+    expect(variantResults([b], '/d')).toEqual([]);
+  });
 });

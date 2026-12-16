@@ -2196,6 +2196,10 @@ export interface MethodVariant {
    */
   credits?: Credit[];
   /**
+   * Who submitted the variant to OpenAudit, when not its authors. Latest Updates and the variant's page show them after the authors ("Gao et al. · Submitted by Leslie Osei-Anane").
+   */
+  submittedBy?: Credit[];
+  /**
    * The prompts of a variant that is an LLM, as the judge prompt of a monitor.
    */
   prompts?: MethodPrompt[];

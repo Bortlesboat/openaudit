@@ -173,11 +173,26 @@ test("the SAE rank rules: the grid of the seeded variants, and the suite's match
   assert.ok(matched.targets.includes(matched.default));
 });
 
-test("a ruled eval ranks the site's default view: the middle target, the mean over seeds", () => {
+test("a ruled eval ranks the site's default view: where the most variants are, the mean over seeds", () => {
   const board = harnessBoard(SAE);
   const e = board.evals.find((x) => x.slug === "synth-sae-bench-16k");
   const rule = rankRules(saeRules())["synth-sae-bench-16k"];
-  assert.equal(e.view.at[rule.param], String(rule.targets[3]));
+  // The target with the most variants, of the grid.
+  const shown = e.view.at[rule.param];
+  assert.ok(rule.targets.map(String).includes(shown));
+  const variantsAt = (t) =>
+    new Set(
+      loadData()
+        .artifacts.filter(
+          (a) =>
+            a.method === "sparse-autoencoders" &&
+            String(a.params?.[rule.param]) === t &&
+            a.results?.some((r) => r.eval === "synth-sae-bench-16k"),
+        )
+        .map((a) => a.variant),
+    ).size;
+  for (const t of rule.targets.map(String))
+    assert.ok(variantsAt(t) <= variantsAt(shown));
   for (const r of e.overall) assert.equal(r.seeds, rule.seeds);
   const scr = board.evals.find((x) => x.slug === "sae-bench-scr");
   assert.equal(scr.view.at.l0, rankRules(saeRules())["sae-bench-scr"].default);
@@ -198,11 +213,15 @@ test("the rank preview of a ruled eval: a full grid ranks, an SAE with no target
       {
         eval: "synth-sae-bench-16k",
         version: "16k-v2",
-        metrics: { mcc, l0: 30 },
+        metrics: { mcc, l0: 25 },
       },
     ],
   });
-  const grid = [0, 1, 2, 3, 4].map((seed) => sae({ targetL0: 30, seed }, 1));
+  const shown = board.evals.find((x) => x.slug === "synth-sae-bench-16k").view
+    .at.targetL0;
+  const grid = [0, 1, 2, 3, 4].map((seed) =>
+    sae({ targetL0: Number(shown), seed }, 1),
+  );
   const [best] = ruledPreview(grid, rules, board);
   assert.equal(best.overall.rank, 1);
   assert.deepEqual(best.models[0].notes, []);

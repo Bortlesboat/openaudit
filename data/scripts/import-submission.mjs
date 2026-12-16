@@ -15,7 +15,12 @@ import {
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { checkSubmission, rulesFor, runOf } from "../../submissions/check.mjs";
+import {
+  checkSubmission,
+  rulesFor,
+  runOf,
+  submittersOf,
+} from "../../submissions/check.mjs";
 import { typedParams } from "../../submissions/site-views.mjs";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
@@ -114,6 +119,12 @@ const entries = s.artifacts.length
       path: s.recipe?.file?.path,
       params: {},
     }));
+// A part of an artifact key: the seed takes lowercase letters, digits and . - only.
+const keyPart = (x) =>
+  String(x)
+    .toLowerCase()
+    .replace(/[^a-z0-9.]+/g, "-")
+    .replace(/^-+|-+$/g, "");
 const artifacts = [];
 let gaps = 0;
 for (const a of entries) {
@@ -142,7 +153,9 @@ for (const a of entries) {
   artifacts.push({
     key: [
       `submission/${s.variant}/${a.model.toLowerCase()}`,
-      ...(tag.length ? [tag.map(([k, v]) => `${k}-${v}`).join("_")] : []),
+      ...(tag.length
+        ? [tag.map(([k, v]) => `${keyPart(k)}-${keyPart(v)}`).join("_")]
+        : []),
     ].join("/"),
     method: s.method,
     variant: s.variant,
@@ -222,6 +235,18 @@ const seedPath = join(ROOT, "data", "seed", "methods", `${s.method}.json`);
 const seedAccess =
   readJson(seedPath)?.variants?.find((v) => v.access)?.access ?? "white_box";
 
+// submission.json's `submittedBy`; an older one without it: its first author.
+const credit = ({ name, url }) => ({ name, ...(url && { url }) });
+const submittedBy = submittersOf(s)?.length
+  ? submittersOf(s).map(credit)
+  : s.authors?.[0]
+    ? [credit(s.authors[0])]
+    : [];
+if (s.submittedBy === undefined && submittedBy.length) {
+  console.log(
+    `warning: no submittedBy in submission.json: credited the first author, ${submittedBy[0].name}. Check it.`,
+  );
+}
 const variant = {
   slug: s.variant,
   displayName: s.displayName,
@@ -235,10 +260,13 @@ const variant = {
     url,
     ...(title && { title }),
   })),
+  // Who submitted it ("Submitted by"). `credits` are the paper's authors ("Gao et al."): leave this
+  // out when they are the same.
+  ...(submittedBy.length && { submittedBy }),
 };
 const where = readJson(seedPath)
   ? `data/seed/methods/${s.method}.json`
   : `the variants of a new data/seed/methods/${s.method}.json, with { "method": <${dirArg}/../method.json> }`;
 console.log(
-  `\nAdd this variant to ${where}, then edit its summary:\n${JSON.stringify(variant, null, 2)}`,
+  `\nAdd this variant to ${where}, then edit its summary and credits:\n${JSON.stringify(variant, null, 2)}`,
 );

@@ -4,7 +4,7 @@ import { FIELD_LIMITS, REPLY_TIME, SUBMIT_PAGE } from '@/lib/report';
 import { HARNESSES, REPO_URL, submitPath } from '@/lib/submissions';
 
 /** The version of the guide. Agents put it in the research log, so we know which guide they used. */
-const AGENT_GUIDE_VERSION = '2026-12-15';
+const AGENT_GUIDE_VERSION = '2026-12-16';
 
 // A plain-text guide for AI agents that help a person contribute. The Contributing page and
 // llms.txt link to it. The methods with a harness come from `HARNESSES`.
@@ -33,7 +33,7 @@ A **method evaluation harness** (in this guide, a harness) is our code that runs
   1. The idea: when the person says that it is ready (after the checks of the idea, step 3), do a Reality check. Then ask: refine the idea, or start the build?
   2. Before you spend money (GPU time or API calls): give the estimated cost, and compare it with the budget.
   3. After each pilot or smoke run: show the results, and discuss them before you continue.
-  4. The fairness statement: what data the work used, and if it used any items of our evaluations. Also ask for the authors, a contact email and the license of the person's files.
+  4. The fairness statement: what data the work used, and if it used any items of our evaluations. Also ask for the authors, a contact email and the license of the person's files. List the paper's authors in the paper's order in \`authors\`. Put the person who submits in \`submittedBy\`: ask how they want to be credited. The site shows it as "Submitted by".
   5. Before you submit: show the summary (step 4) and a Reality check of the results, then all files and all text.
 - Do not fit, train or tune on evaluation items, and do not choose settings on them. We check all submissions for this. You can read a harness's training and validation files at any time.
 - Do not use eval content from ${SITE_NAME} to train AI models (${url}/terms#ai-training).
