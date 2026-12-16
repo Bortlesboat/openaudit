@@ -11,10 +11,15 @@ allowBuilds:
   prisma: true
   unrs-resolver: true
   workerd: true
-# Security fixes in dependencies of the prisma CLI and quicktype (minor versions).
+# Security fixes in transitive dependencies (prisma CLI, quicktype, OpenNext, vite, eslint).
 overrides:
   effect@3: ^3.22.1
   mysql2@3: ^3.23.1
   stream-json@3: ^3.7.0
+  terser@5: ^5.51.3
+  minimatch@11: ^11.0.10
+  "@opennextjs/cloudflare>glob": ^14.0.6
+  typescript-json-schema>glob: ^14.0.6
+  happy-dom@20: ^21.0.4
 patchedDependencies:
   '@opennextjs/cloudflare@1.20.18': patches/@opennextjs__cloudflare@1.20.18.patch

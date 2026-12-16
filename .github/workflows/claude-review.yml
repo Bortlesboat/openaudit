@@ -10,9 +10,9 @@ concurrency:
 
 jobs:
   review:
-    # Fork PRs don't receive repo secrets, so skip them instead of failing.
+    # Fork and Dependabot PRs don't receive repo secrets, so skip them instead of failing.
     # Maintainers can review fork PRs another way (e.g. manually or via managed Code Review).
-    if: github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft
+    if: github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft && github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
