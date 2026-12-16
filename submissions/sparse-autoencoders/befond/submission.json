@@ -1,0 +1,205 @@
+{
+  "schema": "openaudit.submission/1",
+  "method": "sparse-autoencoders",
+  "variant": "befond",
+  "displayName": "BeFOND",
+  "summary": "Bernoulli sparse coding without a learned encoder: each code is inferred by natural-gradient flow on a variational free energy, and the decoder and prior are learned with natural-gradient updates.",
+  "authors": [
+    {
+      "name": "David Chanin",
+      "url": "https://scholar.google.com/citations?user=xnGP_IcAAAAJ"
+    },
+    {
+      "name": "Hadi Vafaii",
+      "url": "https://scholar.google.com/citations?user=caQ3wQIAAAAJ"
+    },
+    {
+      "name": "Tejas Rao",
+      "url": "https://scholar.google.com/citations?user=E_90VlEAAAAJ"
+    }
+  ],
+  "contact": "chanindav@gmail.com",
+  "license": "MIT",
+  "links": [
+    {
+      "kind": "paper",
+      "url": "https://arxiv.org/abs/2610.07389",
+      "title": "Inference and learning in sparse autoencoders as natural gradient flow (2026)"
+    },
+    {
+      "kind": "repo",
+      "url": "https://github.com/hadivafaii/BeFOND/tree/b9fe13b2ed1e866fbde351a4c3d9a7c93d4aec3f",
+      "title": "BeFOND code"
+    },
+    {
+      "kind": "repo",
+      "url": "https://github.com/chanind/befond-synthsaebench-v2/tree/e472f93ce74cb986b14db8ca49fead2c7ce577b4",
+      "title": "BeFOND on SynthSAEBench v2: training patch, config and run scripts"
+    }
+  ],
+  "artifacts": [
+    {
+      "model": "decoderesearch/synth-sae-bench-16k-v2",
+      "path": "code/befond_cap4_seed0.py",
+      "sha256": "8122f082455e305efc2b5b6e4f56f2eaea170a3d192b57d28984317c848ab178",
+      "params": {
+        "width": "4096",
+        "targetL0": "25",
+        "trainData": "decoderesearch/synth-sae-bench-16k-v2 at 2300093f8d8b62805a34fb88e8c92a1cae4c9d34, own samples (BeFOND data seed = seed + 1)",
+        "trainingSamples": "200M",
+        "batchSize": "1024",
+        "learningRate": "0.001",
+        "dtype": "float32 (training's natural-gradient matrix products in BF16)",
+        "normalizeActivations": "none",
+        "seed": "0"
+      }
+    },
+    {
+      "model": "decoderesearch/synth-sae-bench-16k-v2",
+      "path": "code/befond_cap4_seed1.py",
+      "sha256": "23601bf44f3d105a161b50746bdcf500af56b78c92aa28d03fb4e62957cc8e97",
+      "params": {
+        "width": "4096",
+        "targetL0": "25",
+        "trainData": "decoderesearch/synth-sae-bench-16k-v2 at 2300093f8d8b62805a34fb88e8c92a1cae4c9d34, own samples (BeFOND data seed = seed + 1)",
+        "trainingSamples": "200M",
+        "batchSize": "1024",
+        "learningRate": "0.001",
+        "dtype": "float32 (training's natural-gradient matrix products in BF16)",
+        "normalizeActivations": "none",
+        "seed": "1"
+      }
+    },
+    {
+      "model": "decoderesearch/synth-sae-bench-16k-v2",
+      "path": "code/befond_cap4_seed2.py",
+      "sha256": "bb8222ece9637ca331e95b5b020656a1268f47d105120408a0b975ada3ca9ba5",
+      "params": {
+        "width": "4096",
+        "targetL0": "25",
+        "trainData": "decoderesearch/synth-sae-bench-16k-v2 at 2300093f8d8b62805a34fb88e8c92a1cae4c9d34, own samples (BeFOND data seed = seed + 1)",
+        "trainingSamples": "200M",
+        "batchSize": "1024",
+        "learningRate": "0.001",
+        "dtype": "float32 (training's natural-gradient matrix products in BF16)",
+        "normalizeActivations": "none",
+        "seed": "2"
+      }
+    },
+    {
+      "model": "decoderesearch/synth-sae-bench-16k-v2",
+      "path": "code/befond_cap4_seed3.py",
+      "sha256": "39d9b1a2c052fffcbc3c6561c49abf9517935278cef1b70f4471418b406480f9",
+      "params": {
+        "width": "4096",
+        "targetL0": "25",
+        "trainData": "decoderesearch/synth-sae-bench-16k-v2 at 2300093f8d8b62805a34fb88e8c92a1cae4c9d34, own samples (BeFOND data seed = seed + 1)",
+        "trainingSamples": "200M",
+        "batchSize": "1024",
+        "learningRate": "0.001",
+        "dtype": "float32 (training's natural-gradient matrix products in BF16)",
+        "normalizeActivations": "none",
+        "seed": "3"
+      }
+    },
+    {
+      "model": "decoderesearch/synth-sae-bench-16k-v2",
+      "path": "code/befond_cap4_seed4.py",
+      "sha256": "d0e661cd4ca6ee606ad69fa730cbfbc11ff962195203f1f604483a0aa70778e9",
+      "params": {
+        "width": "4096",
+        "targetL0": "25",
+        "trainData": "decoderesearch/synth-sae-bench-16k-v2 at 2300093f8d8b62805a34fb88e8c92a1cae4c9d34, own samples (BeFOND data seed = seed + 1)",
+        "trainingSamples": "200M",
+        "batchSize": "1024",
+        "learningRate": "0.001",
+        "dtype": "float32 (training's natural-gradient matrix products in BF16)",
+        "normalizeActivations": "none",
+        "seed": "4"
+      }
+    },
+    {
+      "model": "decoderesearch/synth-sae-bench-16k-v2",
+      "path": "code/befond_cap4p5_seed0.py",
+      "sha256": "ed09c7f22a9779bd545ecfbbe38d6981f1dc03096bd05abe793818ab5149eefe",
+      "params": {
+        "width": "4096",
+        "trainData": "decoderesearch/synth-sae-bench-16k-v2 at 2300093f8d8b62805a34fb88e8c92a1cae4c9d34, own samples (BeFOND data seed = seed + 1)",
+        "trainingSamples": "200M",
+        "batchSize": "1024",
+        "learningRate": "0.001",
+        "dtype": "float32 (training's natural-gradient matrix products in BF16)",
+        "normalizeActivations": "none",
+        "seed": "0"
+      }
+    },
+    {
+      "model": "decoderesearch/synth-sae-bench-16k-v2",
+      "path": "code/befond_cap4p5_seed1.py",
+      "sha256": "ef9236a9c5998099772951226bc27dd087b49bd14561b87e7e526a357bc7e8a7",
+      "params": {
+        "width": "4096",
+        "trainData": "decoderesearch/synth-sae-bench-16k-v2 at 2300093f8d8b62805a34fb88e8c92a1cae4c9d34, own samples (BeFOND data seed = seed + 1)",
+        "trainingSamples": "200M",
+        "batchSize": "1024",
+        "learningRate": "0.001",
+        "dtype": "float32 (training's natural-gradient matrix products in BF16)",
+        "normalizeActivations": "none",
+        "seed": "1"
+      }
+    },
+    {
+      "model": "decoderesearch/synth-sae-bench-16k-v2",
+      "path": "code/befond_cap4p5_seed2.py",
+      "sha256": "500646532b7ce0ab331cb4b6a7876939f455202e5e1e6d3b22220599339dd114",
+      "params": {
+        "width": "4096",
+        "trainData": "decoderesearch/synth-sae-bench-16k-v2 at 2300093f8d8b62805a34fb88e8c92a1cae4c9d34, own samples (BeFOND data seed = seed + 1)",
+        "trainingSamples": "200M",
+        "batchSize": "1024",
+        "learningRate": "0.001",
+        "dtype": "float32 (training's natural-gradient matrix products in BF16)",
+        "normalizeActivations": "none",
+        "seed": "2"
+      }
+    },
+    {
+      "model": "decoderesearch/synth-sae-bench-16k-v2",
+      "path": "code/befond_cap4p5_seed3.py",
+      "sha256": "2123b8f1a7d6707feec349ad8e6f44d900c8c77b53c6d69b8dea5e61b4e4c721",
+      "params": {
+        "width": "4096",
+        "trainData": "decoderesearch/synth-sae-bench-16k-v2 at 2300093f8d8b62805a34fb88e8c92a1cae4c9d34, own samples (BeFOND data seed = seed + 1)",
+        "trainingSamples": "200M",
+        "batchSize": "1024",
+        "learningRate": "0.001",
+        "dtype": "float32 (training's natural-gradient matrix products in BF16)",
+        "normalizeActivations": "none",
+        "seed": "3"
+      }
+    },
+    {
+      "model": "decoderesearch/synth-sae-bench-16k-v2",
+      "path": "code/befond_cap4p5_seed4.py",
+      "sha256": "fa3d6f8b1647fa5efcbd84060bb53f13d1fe2b7819a5408d162fd13619a2b65f",
+      "params": {
+        "width": "4096",
+        "trainData": "decoderesearch/synth-sae-bench-16k-v2 at 2300093f8d8b62805a34fb88e8c92a1cae4c9d34, own samples (BeFOND data seed = seed + 1)",
+        "trainingSamples": "200M",
+        "batchSize": "1024",
+        "learningRate": "0.001",
+        "dtype": "float32 (training's natural-gradient matrix products in BF16)",
+        "normalizeActivations": "none",
+        "seed": "4"
+      }
+    }
+  ],
+  "recipe": {
+    "summary": "BeFOND with the recorded width-4,096 settings of the BeFOND paper's SynthSAEBench run, trained on samples of the v2 synthetic model as shipped (child features scaled by their parent). There is no encoder to train: codes come from 100 steps of BeFOND's posterior inference, and the SAE keeps latents with posterior probability above 0.5. Two groups of five seeds: decoder-norm cap 4 (the paper's setting, targetL0 25, ranked) and cap 4.5 (chosen by MCC, no targetL0, not ranked). Each SAE is its own file in code/, and all of them share code/befond_core.py, whose sha256 each file checks.",
+    "fitData": "Own samples of decoderesearch/synth-sae-bench-16k-v2 at 2300093f8d8b62805a34fb88e8c92a1cae4c9d34: 194,924 batches of 1,024 (199.6M samples) per SAE plus prior-fitting batches from a separate stream. Seed N uses BeFOND data seed N+1; never the eval's torch seed 0.",
+    "selection": "Cap-4 SAEs: every setting is the recorded seed-0 setting of the d=768 BeFOND run behind the paper's Figure 3 (Section 4.1), in configs/superposition-paper-seed0.json of hadivafaii/BeFOND at b9fe13b (the paper does not print them): learning rate 0.001 with linear decay, 194,924 updates of 1,024, beta 1, decoder norm initialized at 2 and clipped at 4, prior logit -8, inference horizon exp-5.5, 100 inference steps. That run used v1 (the same true features, no parent scaling); nothing was chosen on v2. Their targetL0 is 25 because their L0 on our own samples (torch seed 20261210) is 25.6. Cap-4.5 SAEs: the same settings with the decoder-norm cap at 4.5, chosen by MCC against v2's true features from one-seed runs at caps 3.5, 3.75, 4, 4.25, 4.5 and 5 (MCC 0.724, 0.753, 0.778, 0.787, 0.789, 0.762) and beta 1.15 at caps 4 and 4.5 (0.779, 0.779); every one of these runs is in runs/. That is tuning on the eval, so they have no targetL0. Seed 0 at cap 4.5 is the sweep's run; seeds 1 to 4 were trained after the choice.",
+    "evalItemsUsed": "For the cap-4.5 SAEs only: the true features of decoderesearch/synth-sae-bench-16k-v2, through MCC, to choose the decoder-norm cap (see selection). The cap-4 SAEs, which are the ranked ones, use no eval items. No eval samples were used: training used BeFOND's own sample stream, and scoring used torch seed 20261210.",
+    "script": "https://github.com/chanind/befond-synthsaebench-v2/tree/e472f93ce74cb986b14db8ca49fead2c7ce577b4: befond-v2.patch on BeFOND b9fe13b2ed1e866fbde351a4c3d9a7c93d4aec3f, then python -m experiments.synthetic.train --config configs/synthetic-v2-w4096-cap4.5.json --set model.seed=N --set data.seed=N+1 (README, Reproduce one seed).",
+    "compute": "NVIDIA L40S on RunPod ($1.09/hour). One training run takes about 38 minutes alone, or 70 minutes with two runs on one GPU; one harness run takes about 1.5 minutes alone, or 4.5 minutes with three at once. The 10 submitted SAEs cost about $7 (training and harness runs). All the work cost $25.53 on RunPod: about $18 of GPU time (the cap-4 seeds and FP32 check, the cap sweep, the cap-4.5 seeds, the harness runs, setup and idle time; about 16 GPU-hours) and about $7.50 of disk storage for stopped pods."
+  }
+}

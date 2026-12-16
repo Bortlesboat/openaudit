@@ -384,6 +384,41 @@
       ]
     },
     {
+      "slug": "befond",
+      "credits": [
+        { "name": "Vafaii et al.", "url": "https://arxiv.org/abs/2610.07389" }
+      ],
+      "submittedBy": [
+        {
+          "name": "David Chanin",
+          "url": "https://scholar.google.com/citations?user=xnGP_IcAAAAJ"
+        }
+      ],
+      "displayName": "BeFOND",
+      "aliases": ["BeFOND", "befond"],
+      "access": "white_box",
+      "summary": "Bernoulli sparse coding without a learned encoder: each code is inferred by natural-gradient flow on a variational free energy, and the decoder and prior are learned with natural-gradient updates.",
+      "baseline": false,
+      "params": [],
+      "links": [
+        {
+          "kind": "paper",
+          "url": "https://arxiv.org/abs/2610.07389",
+          "title": "Vafaii et al., Inference and learning in sparse autoencoders as natural gradient flow"
+        },
+        {
+          "kind": "repo",
+          "url": "https://github.com/hadivafaii/BeFOND/tree/b9fe13b2ed1e866fbde351a4c3d9a7c93d4aec3f",
+          "title": "BeFOND code (2026)"
+        },
+        {
+          "kind": "repo",
+          "url": "https://github.com/chanind/befond-synthsaebench-v2/tree/e472f93ce74cb986b14db8ca49fead2c7ce577b4",
+          "title": "BeFOND on SynthSAEBench v2: training patch, config and run scripts (2026)"
+        }
+      ]
+    },
+    {
       "slug": "raw-activations",
       "displayName": "Raw Activations",
       "aliases": ["identity", "identity_sae"],

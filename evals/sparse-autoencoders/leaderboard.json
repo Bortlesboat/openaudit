@@ -1945,12 +1945,12 @@
       "view": {
         "model": "decoderesearch/synth-sae-bench-16k-v2",
         "at": {
-          "targetL0": "30"
+          "targetL0": "25"
         }
       },
       "at": {
         "decoderesearch/synth-sae-bench-16k-v2": {
-          "targetL0": "30"
+          "targetL0": "25"
         }
       },
       "same": {
@@ -1964,33 +1964,41 @@
           "method": "sparse-autoencoders",
           "variant": "matryoshka-batchtopk",
           "baseline": false,
-          "value": 0.7936280846595765,
+          "value": 0.7927356719970703,
           "seeds": 5,
           "rank": 1
         },
         {
           "method": "sparse-autoencoders",
-          "variant": "batchtopk",
+          "variant": "befond",
           "baseline": false,
-          "value": 0.7615217447280884,
+          "value": 0.7757824182510376,
           "seeds": 5,
           "rank": 2
         },
         {
           "method": "sparse-autoencoders",
-          "variant": "jumprelu",
+          "variant": "batchtopk",
           "baseline": false,
-          "value": 0.7546836733818054,
+          "value": 0.7574267148971557,
           "seeds": 5,
           "rank": 3
         },
         {
           "method": "sparse-autoencoders",
-          "variant": "matching-pursuit",
+          "variant": "jumprelu",
           "baseline": false,
-          "value": 0.7080021381378174,
+          "value": 0.752740490436554,
           "seeds": 5,
           "rank": 4
+        },
+        {
+          "method": "sparse-autoencoders",
+          "variant": "matching-pursuit",
+          "baseline": false,
+          "value": 0.6929831981658936,
+          "seeds": 5,
+          "rank": 5
         },
         {
           "method": "sparse-autoencoders",
@@ -2004,9 +2012,9 @@
           "method": "sparse-autoencoders",
           "variant": "relu",
           "baseline": false,
-          "value": 0.6201973795890808,
+          "value": 0.603866171836853,
           "seeds": 5,
-          "rank": 5
+          "rank": 6
         }
       ],
       "models": {
@@ -2015,33 +2023,41 @@
             "method": "sparse-autoencoders",
             "variant": "matryoshka-batchtopk",
             "baseline": false,
-            "value": 0.7936280846595765,
+            "value": 0.7927356719970703,
             "seeds": 5,
             "rank": 1
           },
           {
             "method": "sparse-autoencoders",
-            "variant": "batchtopk",
+            "variant": "befond",
             "baseline": false,
-            "value": 0.7615217447280884,
+            "value": 0.7757824182510376,
             "seeds": 5,
             "rank": 2
           },
           {
             "method": "sparse-autoencoders",
-            "variant": "jumprelu",
+            "variant": "batchtopk",
             "baseline": false,
-            "value": 0.7546836733818054,
+            "value": 0.7574267148971557,
             "seeds": 5,
             "rank": 3
           },
           {
             "method": "sparse-autoencoders",
-            "variant": "matching-pursuit",
+            "variant": "jumprelu",
             "baseline": false,
-            "value": 0.7080021381378174,
+            "value": 0.752740490436554,
             "seeds": 5,
             "rank": 4
+          },
+          {
+            "method": "sparse-autoencoders",
+            "variant": "matching-pursuit",
+            "baseline": false,
+            "value": 0.6929831981658936,
+            "seeds": 5,
+            "rank": 5
           },
           {
             "method": "sparse-autoencoders",
@@ -2055,9 +2071,9 @@
             "method": "sparse-autoencoders",
             "variant": "relu",
             "baseline": false,
-            "value": 0.6201973795890808,
+            "value": 0.603866171836853,
             "seeds": 5,
-            "rank": 5
+            "rank": 6
           }
         ]
       }

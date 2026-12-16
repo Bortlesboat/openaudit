@@ -1,0 +1,48 @@
+{
+  "schema": "openaudit.sparse-autoencoders.results/1",
+  "runs": {
+    "decoderesearch/synth-sae-bench-16k-v2": {
+      "model": "decoderesearch/synth-sae-bench-16k-v2",
+      "suite": "synth",
+      "tier": "full",
+      "partial": false,
+      "sae": {
+        "file": "befond_cap4_seed4.py",
+        "sha256": "d0e661cd4ca6ee606ad69fa730cbfbc11ff962195203f1f604483a0aa70778e9"
+      },
+      "sites": [],
+      "harness": {
+        "openaudit": "1b3a534041ca85dd1f40e2a8af5b2e97b8cf0f07",
+        "openauditDirty": false,
+        "model": {
+          "repo": "decoderesearch/synth-sae-bench-16k-v2",
+          "revision": "2300093f8d8b62805a34fb88e8c92a1cae4c9d34"
+        }
+      },
+      "evals": {
+        "synth-sae-bench-16k": {
+          "version": "16k-v2",
+          "metrics": {
+            "mcc": 0.7730007767677307,
+            "f1_score": 0.8876388669013977,
+            "precision": 0.8818249106407166,
+            "recall": 0.9186983704566956,
+            "explained_variance": 0.7551110474533215,
+            "l0": 25.624779,
+            "dead_latents": 0,
+            "shrinkage": 0.8340098016662598,
+            "uniqueness": 0.93701171875
+          },
+          "samples": 1000000,
+          "seed": 0
+        }
+      },
+      "seconds": 273,
+      "gpus": [
+        "NVIDIA L40S"
+      ],
+      "torch": "2.14.1+cu130",
+      "date": "2026-12-16T01:58:00Z"
+    }
+  }
+}

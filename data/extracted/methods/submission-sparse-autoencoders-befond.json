@@ -1,0 +1,442 @@
+{
+  "source": {
+    "submission": "submissions/sparse-autoencoders/befond"
+  },
+  "artifacts": [
+    {
+      "key": "submission/befond/decoderesearch/synth-sae-bench-16k-v2/seed-0_targetl0-25",
+      "method": "sparse-autoencoders",
+      "variant": "befond",
+      "displayName": "BeFOND, synth-sae-bench-16k-v2, cap 4, seed 0, targetL0 25 (OpenAudit run)",
+      "subject": "decoderesearch/synth-sae-bench-16k-v2",
+      "sites": [],
+      "params": {
+        "width": 4096,
+        "targetL0": 25,
+        "trainingSamples": 200000000,
+        "batchSize": 1024,
+        "learningRate": 0.001,
+        "dtype": "float32 (training's natural-gradient matrix products in BF16)",
+        "normalizeActivations": "none",
+        "seed": 0
+      },
+      "license": "MIT",
+      "sourceUrl": "https://github.com/decoderesearch/openaudit/blob/main/submissions/sparse-autoencoders/befond/code/befond_cap4_seed0.py",
+      "results": [
+        {
+          "eval": "synth-sae-bench-16k",
+          "version": "16k-v2",
+          "sourceUrl": "https://github.com/decoderesearch/openaudit/tree/d269f421e46a5c37e5ba70113a0b9210cbc92c63/evals/sparse-autoencoders",
+          "metrics": {
+            "mcc": 0.7778055667877197,
+            "f1_score": 0.8909416794776917,
+            "precision": 0.8830807209014893,
+            "recall": 0.9222521781921387,
+            "explained_variance": 0.7557058547653834,
+            "l0": 25.597075,
+            "dead_latents": 0,
+            "shrinkage": 0.8344492554016113,
+            "uniqueness": 0.940673828125
+          }
+        }
+      ],
+      "credits": [
+        {
+          "name": "David Chanin",
+          "url": "https://scholar.google.com/citations?user=xnGP_IcAAAAJ"
+        }
+      ]
+    },
+    {
+      "key": "submission/befond/decoderesearch/synth-sae-bench-16k-v2/seed-1_targetl0-25",
+      "method": "sparse-autoencoders",
+      "variant": "befond",
+      "displayName": "BeFOND, synth-sae-bench-16k-v2, cap 4, seed 1, targetL0 25 (OpenAudit run)",
+      "subject": "decoderesearch/synth-sae-bench-16k-v2",
+      "sites": [],
+      "params": {
+        "width": 4096,
+        "targetL0": 25,
+        "trainingSamples": 200000000,
+        "batchSize": 1024,
+        "learningRate": 0.001,
+        "dtype": "float32 (training's natural-gradient matrix products in BF16)",
+        "normalizeActivations": "none",
+        "seed": 1
+      },
+      "license": "MIT",
+      "sourceUrl": "https://github.com/decoderesearch/openaudit/blob/main/submissions/sparse-autoencoders/befond/code/befond_cap4_seed1.py",
+      "results": [
+        {
+          "eval": "synth-sae-bench-16k",
+          "version": "16k-v2",
+          "sourceUrl": "https://github.com/decoderesearch/openaudit/tree/d269f421e46a5c37e5ba70113a0b9210cbc92c63/evals/sparse-autoencoders",
+          "metrics": {
+            "mcc": 0.7728423476219177,
+            "f1_score": 0.8861921429634094,
+            "precision": 0.8805217742919922,
+            "recall": 0.9172303676605225,
+            "explained_variance": 0.754890305184092,
+            "l0": 25.645916,
+            "dead_latents": 0,
+            "shrinkage": 0.8344361474914551,
+            "uniqueness": 0.934814453125
+          }
+        }
+      ],
+      "credits": [
+        {
+          "name": "David Chanin",
+          "url": "https://scholar.google.com/citations?user=xnGP_IcAAAAJ"
+        }
+      ]
+    },
+    {
+      "key": "submission/befond/decoderesearch/synth-sae-bench-16k-v2/seed-2_targetl0-25",
+      "method": "sparse-autoencoders",
+      "variant": "befond",
+      "displayName": "BeFOND, synth-sae-bench-16k-v2, cap 4, seed 2, targetL0 25 (OpenAudit run)",
+      "subject": "decoderesearch/synth-sae-bench-16k-v2",
+      "sites": [],
+      "params": {
+        "width": 4096,
+        "targetL0": 25,
+        "trainingSamples": 200000000,
+        "batchSize": 1024,
+        "learningRate": 0.001,
+        "dtype": "float32 (training's natural-gradient matrix products in BF16)",
+        "normalizeActivations": "none",
+        "seed": 2
+      },
+      "license": "MIT",
+      "sourceUrl": "https://github.com/decoderesearch/openaudit/blob/main/submissions/sparse-autoencoders/befond/code/befond_cap4_seed2.py",
+      "results": [
+        {
+          "eval": "synth-sae-bench-16k",
+          "version": "16k-v2",
+          "sourceUrl": "https://github.com/decoderesearch/openaudit/tree/d269f421e46a5c37e5ba70113a0b9210cbc92c63/evals/sparse-autoencoders",
+          "metrics": {
+            "mcc": 0.7780077457427979,
+            "f1_score": 0.8927488327026367,
+            "precision": 0.8837166428565979,
+            "recall": 0.9241015911102295,
+            "explained_variance": 0.7549098042835898,
+            "l0": 25.475488,
+            "dead_latents": 0,
+            "shrinkage": 0.8346506901550294,
+            "uniqueness": 0.9423828125
+          }
+        }
+      ],
+      "credits": [
+        {
+          "name": "David Chanin",
+          "url": "https://scholar.google.com/citations?user=xnGP_IcAAAAJ"
+        }
+      ]
+    },
+    {
+      "key": "submission/befond/decoderesearch/synth-sae-bench-16k-v2/seed-3_targetl0-25",
+      "method": "sparse-autoencoders",
+      "variant": "befond",
+      "displayName": "BeFOND, synth-sae-bench-16k-v2, cap 4, seed 3, targetL0 25 (OpenAudit run)",
+      "subject": "decoderesearch/synth-sae-bench-16k-v2",
+      "sites": [],
+      "params": {
+        "width": 4096,
+        "targetL0": 25,
+        "trainingSamples": 200000000,
+        "batchSize": 1024,
+        "learningRate": 0.001,
+        "dtype": "float32 (training's natural-gradient matrix products in BF16)",
+        "normalizeActivations": "none",
+        "seed": 3
+      },
+      "license": "MIT",
+      "sourceUrl": "https://github.com/decoderesearch/openaudit/blob/main/submissions/sparse-autoencoders/befond/code/befond_cap4_seed3.py",
+      "results": [
+        {
+          "eval": "synth-sae-bench-16k",
+          "version": "16k-v2",
+          "sourceUrl": "https://github.com/decoderesearch/openaudit/tree/d269f421e46a5c37e5ba70113a0b9210cbc92c63/evals/sparse-autoencoders",
+          "metrics": {
+            "mcc": 0.777255654335022,
+            "f1_score": 0.8956077098846436,
+            "precision": 0.8902638554573059,
+            "recall": 0.9233994483947754,
+            "explained_variance": 0.7553201114273956,
+            "l0": 25.596619,
+            "dead_latents": 0,
+            "shrinkage": 0.834088024017334,
+            "uniqueness": 0.937255859375
+          }
+        }
+      ],
+      "credits": [
+        {
+          "name": "David Chanin",
+          "url": "https://scholar.google.com/citations?user=xnGP_IcAAAAJ"
+        }
+      ]
+    },
+    {
+      "key": "submission/befond/decoderesearch/synth-sae-bench-16k-v2/seed-4_targetl0-25",
+      "method": "sparse-autoencoders",
+      "variant": "befond",
+      "displayName": "BeFOND, synth-sae-bench-16k-v2, cap 4, seed 4, targetL0 25 (OpenAudit run)",
+      "subject": "decoderesearch/synth-sae-bench-16k-v2",
+      "sites": [],
+      "params": {
+        "width": 4096,
+        "targetL0": 25,
+        "trainingSamples": 200000000,
+        "batchSize": 1024,
+        "learningRate": 0.001,
+        "dtype": "float32 (training's natural-gradient matrix products in BF16)",
+        "normalizeActivations": "none",
+        "seed": 4
+      },
+      "license": "MIT",
+      "sourceUrl": "https://github.com/decoderesearch/openaudit/blob/main/submissions/sparse-autoencoders/befond/code/befond_cap4_seed4.py",
+      "results": [
+        {
+          "eval": "synth-sae-bench-16k",
+          "version": "16k-v2",
+          "sourceUrl": "https://github.com/decoderesearch/openaudit/tree/d269f421e46a5c37e5ba70113a0b9210cbc92c63/evals/sparse-autoencoders",
+          "metrics": {
+            "mcc": 0.7730007767677307,
+            "f1_score": 0.8876361846923828,
+            "precision": 0.8816512823104858,
+            "recall": 0.9188580513000488,
+            "explained_variance": 0.7551298576081681,
+            "l0": 25.625558,
+            "dead_latents": 0,
+            "shrinkage": 0.8339940657348632,
+            "uniqueness": 0.93701171875
+          }
+        }
+      ],
+      "credits": [
+        {
+          "name": "David Chanin",
+          "url": "https://scholar.google.com/citations?user=xnGP_IcAAAAJ"
+        }
+      ]
+    },
+    {
+      "key": "submission/befond/decoderesearch/synth-sae-bench-16k-v2/seed-0",
+      "method": "sparse-autoencoders",
+      "variant": "befond",
+      "displayName": "BeFOND, synth-sae-bench-16k-v2, cap 4.5, seed 0 (OpenAudit run)",
+      "subject": "decoderesearch/synth-sae-bench-16k-v2",
+      "sites": [],
+      "params": {
+        "width": 4096,
+        "trainingSamples": 200000000,
+        "batchSize": 1024,
+        "learningRate": 0.001,
+        "dtype": "float32 (training's natural-gradient matrix products in BF16)",
+        "normalizeActivations": "none",
+        "seed": 0
+      },
+      "license": "MIT",
+      "sourceUrl": "https://github.com/decoderesearch/openaudit/blob/main/submissions/sparse-autoencoders/befond/code/befond_cap4p5_seed0.py",
+      "results": [
+        {
+          "eval": "synth-sae-bench-16k",
+          "version": "16k-v2",
+          "sourceUrl": "https://github.com/decoderesearch/openaudit/tree/d269f421e46a5c37e5ba70113a0b9210cbc92c63/evals/sparse-autoencoders",
+          "metrics": {
+            "mcc": 0.7887901067733765,
+            "f1_score": 0.9261742830276489,
+            "precision": 0.9481469392776489,
+            "recall": 0.922096312046051,
+            "explained_variance": 0.7561989922036272,
+            "l0": 23.33421,
+            "dead_latents": 0,
+            "shrinkage": 0.8510418356323243,
+            "uniqueness": 0.95947265625
+          }
+        }
+      ],
+      "credits": [
+        {
+          "name": "David Chanin",
+          "url": "https://scholar.google.com/citations?user=xnGP_IcAAAAJ"
+        }
+      ]
+    },
+    {
+      "key": "submission/befond/decoderesearch/synth-sae-bench-16k-v2/seed-1",
+      "method": "sparse-autoencoders",
+      "variant": "befond",
+      "displayName": "BeFOND, synth-sae-bench-16k-v2, cap 4.5, seed 1 (OpenAudit run)",
+      "subject": "decoderesearch/synth-sae-bench-16k-v2",
+      "sites": [],
+      "params": {
+        "width": 4096,
+        "trainingSamples": 200000000,
+        "batchSize": 1024,
+        "learningRate": 0.001,
+        "dtype": "float32 (training's natural-gradient matrix products in BF16)",
+        "normalizeActivations": "none",
+        "seed": 1
+      },
+      "license": "MIT",
+      "sourceUrl": "https://github.com/decoderesearch/openaudit/blob/main/submissions/sparse-autoencoders/befond/code/befond_cap4p5_seed1.py",
+      "results": [
+        {
+          "eval": "synth-sae-bench-16k",
+          "version": "16k-v2",
+          "sourceUrl": "https://github.com/decoderesearch/openaudit/tree/d269f421e46a5c37e5ba70113a0b9210cbc92c63/evals/sparse-autoencoders",
+          "metrics": {
+            "mcc": 0.784561038017273,
+            "f1_score": 0.919715166091919,
+            "precision": 0.9394205808639526,
+            "recall": 0.9205100536346436,
+            "explained_variance": 0.7556124218371054,
+            "l0": 23.20645,
+            "dead_latents": 0,
+            "shrinkage": 0.8494688793945312,
+            "uniqueness": 0.96142578125
+          }
+        }
+      ],
+      "credits": [
+        {
+          "name": "David Chanin",
+          "url": "https://scholar.google.com/citations?user=xnGP_IcAAAAJ"
+        }
+      ]
+    },
+    {
+      "key": "submission/befond/decoderesearch/synth-sae-bench-16k-v2/seed-2",
+      "method": "sparse-autoencoders",
+      "variant": "befond",
+      "displayName": "BeFOND, synth-sae-bench-16k-v2, cap 4.5, seed 2 (OpenAudit run)",
+      "subject": "decoderesearch/synth-sae-bench-16k-v2",
+      "sites": [],
+      "params": {
+        "width": 4096,
+        "trainingSamples": 200000000,
+        "batchSize": 1024,
+        "learningRate": 0.001,
+        "dtype": "float32 (training's natural-gradient matrix products in BF16)",
+        "normalizeActivations": "none",
+        "seed": 2
+      },
+      "license": "MIT",
+      "sourceUrl": "https://github.com/decoderesearch/openaudit/blob/main/submissions/sparse-autoencoders/befond/code/befond_cap4p5_seed2.py",
+      "results": [
+        {
+          "eval": "synth-sae-bench-16k",
+          "version": "16k-v2",
+          "sourceUrl": "https://github.com/decoderesearch/openaudit/tree/d269f421e46a5c37e5ba70113a0b9210cbc92c63/evals/sparse-autoencoders",
+          "metrics": {
+            "mcc": 0.7759538888931274,
+            "f1_score": 0.9163421988487244,
+            "precision": 0.9426267743110657,
+            "recall": 0.9127521514892578,
+            "explained_variance": 0.7561453077854389,
+            "l0": 23.252876,
+            "dead_latents": 0,
+            "shrinkage": 0.8493015867919922,
+            "uniqueness": 0.946533203125
+          }
+        }
+      ],
+      "credits": [
+        {
+          "name": "David Chanin",
+          "url": "https://scholar.google.com/citations?user=xnGP_IcAAAAJ"
+        }
+      ]
+    },
+    {
+      "key": "submission/befond/decoderesearch/synth-sae-bench-16k-v2/seed-3",
+      "method": "sparse-autoencoders",
+      "variant": "befond",
+      "displayName": "BeFOND, synth-sae-bench-16k-v2, cap 4.5, seed 3 (OpenAudit run)",
+      "subject": "decoderesearch/synth-sae-bench-16k-v2",
+      "sites": [],
+      "params": {
+        "width": 4096,
+        "trainingSamples": 200000000,
+        "batchSize": 1024,
+        "learningRate": 0.001,
+        "dtype": "float32 (training's natural-gradient matrix products in BF16)",
+        "normalizeActivations": "none",
+        "seed": 3
+      },
+      "license": "MIT",
+      "sourceUrl": "https://github.com/decoderesearch/openaudit/blob/main/submissions/sparse-autoencoders/befond/code/befond_cap4p5_seed3.py",
+      "results": [
+        {
+          "eval": "synth-sae-bench-16k",
+          "version": "16k-v2",
+          "sourceUrl": "https://github.com/decoderesearch/openaudit/tree/d269f421e46a5c37e5ba70113a0b9210cbc92c63/evals/sparse-autoencoders",
+          "metrics": {
+            "mcc": 0.7892118692398071,
+            "f1_score": 0.9223169088363647,
+            "precision": 0.9433358907699585,
+            "recall": 0.9204139113426208,
+            "explained_variance": 0.7566456910900816,
+            "l0": 23.559551,
+            "dead_latents": 0,
+            "shrinkage": 0.8525803607177734,
+            "uniqueness": 0.961181640625
+          }
+        }
+      ],
+      "credits": [
+        {
+          "name": "David Chanin",
+          "url": "https://scholar.google.com/citations?user=xnGP_IcAAAAJ"
+        }
+      ]
+    },
+    {
+      "key": "submission/befond/decoderesearch/synth-sae-bench-16k-v2/seed-4",
+      "method": "sparse-autoencoders",
+      "variant": "befond",
+      "displayName": "BeFOND, synth-sae-bench-16k-v2, cap 4.5, seed 4 (OpenAudit run)",
+      "subject": "decoderesearch/synth-sae-bench-16k-v2",
+      "sites": [],
+      "params": {
+        "width": 4096,
+        "trainingSamples": 200000000,
+        "batchSize": 1024,
+        "learningRate": 0.001,
+        "dtype": "float32 (training's natural-gradient matrix products in BF16)",
+        "normalizeActivations": "none",
+        "seed": 4
+      },
+      "license": "MIT",
+      "sourceUrl": "https://github.com/decoderesearch/openaudit/blob/main/submissions/sparse-autoencoders/befond/code/befond_cap4p5_seed4.py",
+      "results": [
+        {
+          "eval": "synth-sae-bench-16k",
+          "version": "16k-v2",
+          "sourceUrl": "https://github.com/decoderesearch/openaudit/tree/d269f421e46a5c37e5ba70113a0b9210cbc92c63/evals/sparse-autoencoders",
+          "metrics": {
+            "mcc": 0.7870906591415405,
+            "f1_score": 0.9194390773773193,
+            "precision": 0.9398009777069092,
+            "recall": 0.9194651246070862,
+            "explained_variance": 0.7570452256711886,
+            "l0": 23.531324,
+            "dead_latents": 0,
+            "shrinkage": 0.8531157674560547,
+            "uniqueness": 0.96044921875
+          }
+        }
+      ],
+      "credits": [
+        {
+          "name": "David Chanin",
+          "url": "https://scholar.google.com/citations?user=xnGP_IcAAAAJ"
+        }
+      ]
+    }
+  ]
+}
