@@ -22,4 +22,4 @@ overrides:
   typescript-json-schema>glob: ^14.0.6
   happy-dom@20: ^21.0.4
 patchedDependencies:
-  '@opennextjs/cloudflare@1.20.18': patches/@opennextjs__cloudflare@1.20.18.patch
+  '@opennextjs/cloudflare@1.21.0': patches/@opennextjs__cloudflare@1.21.0.patch
