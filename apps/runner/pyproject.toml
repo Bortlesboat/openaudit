@@ -13,7 +13,7 @@ dependencies = [
   "inspect-evals[makemesay,gdown]==0.22.0",
   # AbstentionBench. It works without torch.
   "hydra-core>=1.4.0.dev1",
-  "omegaconf>=2.4.0.dev2",
+  "omegaconf>=2.4.1rc4",
   "scikit-learn",
   "loguru",
   # Petri and Petri Bloom need Python 3.12.

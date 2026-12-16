@@ -3318,14 +3318,14 @@ wheels = [
 
 [[package]]
 name = "omegaconf"
-version = "2.4.1rc2"
+version = "2.4.1rc4"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pyyaml" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/40/11/1cd1b9135e1ccef7bf7438bc1a527846037381b3720f301a2b845fc8d97a/omegaconf-2.4.1rc2.tar.gz", hash = "sha256:5d44556d785cd6df60419ea1bca74740517e54877d5a50daed92a3c2a478f922", size = 3545933, upload-time = "2026-10-28T12:22:06.364Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/99/94/cd5912bd28015441aa1af0130e6589d04be33ea161c67ae21247365110c4/omegaconf-2.4.1rc4.tar.gz", hash = "sha256:798bf50e1db91964b02a51de8b876482727fc8514000a17a53251a5d82bcb1d8", size = 3567118, upload-time = "2026-12-03T13:56:10.724Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/0c/0f/eea98e0a6c516c4d5f28ab9de29bf6dc00bb68e334d1f22e2af1bd1cb499/omegaconf-2.4.1rc2-py3-none-any.whl", hash = "sha256:4c7dbb92683503480617be4378b61df3d2765ccd1d2035dbe0d795325c10c143", size = 259143, upload-time = "2026-10-28T12:22:03.622Z" },
+    { url = "https://files.pythonhosted.org/packages/a9/8d/f0a7f613c0b81d18bb664c031c307c32c5e9d0eda6b3ba0484fb825bc52c/omegaconf-2.4.1rc4-py3-none-any.whl", hash = "sha256:e9e817970a1a5e0a62300d8a007bfdb3498c612d34fc41e38de519b0471ac1d9", size = 267000, upload-time = "2026-12-03T13:56:07.715Z" },
 ]
 
 [[package]]
@@ -3393,7 +3393,7 @@ requires-dist = [
     { name = "lab-bench", extras = ["lab-bench-2"], git = "https://github.com/Generality-Labs/lab-bench?rev=081864af494b180ecf6aae3f7333e384c0d227af" },
     { name = "labbench2", git = "https://github.com/EdisonScientific/labbench2?rev=c028ecdcf144b55ffcd92b68be45081df5628c20" },
     { name = "loguru" },
-    { name = "omegaconf", specifier = ">=2.4.0.dev2" },
+    { name = "omegaconf", specifier = ">=2.4.1rc4" },
     { name = "openai" },
     { name = "openaudit-spec", editable = "spec/generated/python" },
     { name = "petri-bloom", marker = "python_full_version >= '3.12'", specifier = "==0.2.6" },
