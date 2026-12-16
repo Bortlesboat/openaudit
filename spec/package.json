@@ -15,7 +15,7 @@
   },
   "devDependencies": {
     "json-schema-to-typescript": "^16.0.0",
-    "prettier": "3.9.9",
+    "prettier": "3.10.2",
     "quicktype": "^26.0.0",
     "vitest": "^4.1.12"
   }
