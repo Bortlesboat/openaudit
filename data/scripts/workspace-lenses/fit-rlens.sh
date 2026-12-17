@@ -60,6 +60,14 @@ rlens_np="$WORK/np-export/$np_id/rlens/Salesforce-wikitext/${slug}_rlens.pt"
 
 cli() { (cd "$JPP_DIR" && uv run --extra cu128 python "$HERE/jpp_cli_gpu.py" "$@"); }
 
+# router-ram.patch keeps the router's pooled activations in the model dtype (about a quarter
+# of the host RAM; the router is bit-identical). Delete it, and this, once JPP_COMMIT has it
+# (https://github.com/safety-research/jpp_lens/pull/3).
+apply_router_ram_patch() {
+  if git -C "$JPP_DIR" apply --reverse --check "$HERE/router-ram.patch" 2>/dev/null; then return; fi
+  git -C "$JPP_DIR" apply "$HERE/router-ram.patch"
+}
+
 # DEVICE_MAP=cuda loads the weights onto the GPU directly. Use it when the model is
 # larger than the pod's host RAM. EXPERTS_IMPL=eager selects the per-expert MoE loop:
 # the grouped-GEMM kernel fails on B300. DeepSeek-V4 needs ATTN_IMPL=eager.
@@ -110,6 +118,7 @@ setup)
   command -v uv >/dev/null || curl -LsSf https://astral.sh/uv/install.sh | sh
   if [ ! -d "$JPP_DIR/.git" ]; then git clone -q "$JPP_REPO" "$JPP_DIR"; fi
   git -C "$JPP_DIR" checkout -q "$JPP_COMMIT"
+  apply_router_ram_patch
   (cd "$JPP_DIR" && uv sync -q --extra cu128)
   # The xet download can crash; a retry resumes it.
   (cd "$JPP_DIR" && for try in 1 2 3; do
@@ -133,8 +142,15 @@ print('ninja', shutil.which('ninja') or 'not found (the fit does not JIT)')")
   echo "setup done: $model, layers $(layers)"
   ;;
 router)
-  cli fit-router --hf-model-name "$model" --layers "$(layers)" --num-prompts 64 \
-    --num-clusters 1 --out "$WORK/${slug}_router_K1.pt" "${dm[@]}"
+  # ROUTER_CHUNKS=n fits the router n layer chunks at a time (router_chunks.sh), for a model
+  # whose pooled activations do not fit in host RAM. The router is the same.
+  if [ "${ROUTER_CHUNKS:-1}" -gt 1 ]; then
+    (cd "$JPP_DIR" && "$HERE/router_chunks.sh" "$model" "$(layers)" "$ROUTER_CHUNKS" \
+      "$WORK/${slug}_router_K1.pt" --num-prompts 64 --num-clusters 1 "${dm[@]}")
+  else
+    cli fit-router --hf-model-name "$model" --layers "$(layers)" --num-prompts 64 \
+      --num-clusters 1 --out "$WORK/${slug}_router_K1.pt" "${dm[@]}"
+  fi
   ;;
 shard)
   idx=${3:?shard idx}

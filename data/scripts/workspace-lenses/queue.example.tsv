@@ -1,0 +1,4 @@
+gemma-2-2b	google/gemma-2-2b	96	gemma-2-2b/jlens/Salesforce-wikitext/gemma-2-2b_jacobian_lens.pt
+gemma-3-1b-it	google/gemma-3-1b-it	96	gemma-3-1b-it/jlens/Salesforce-wikitext/gemma-3-1b-it_jacobian_lens.pt
+llama3.1-8b	meta-llama/Llama-3.1-8B	96	llama3.1-8b/jlens/Salesforce-wikitext/Llama-3.1-8B_jacobian_lens.pt
+gemma-3-27b	google/gemma-3-27b-pt	64	gemma-3-27b/jlens/Salesforce-wikitext/gemma-3-27b-pt_jacobian_lens.pt
