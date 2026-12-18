@@ -50,7 +50,10 @@ import { createContext, useContext, useEffect, useMemo, useState, type FormEvent
 // other query values (`?submit=method&method=Workspace Lenses`).
 
 type State =
-  { kind: 'idle' } | { kind: 'sending' } | { kind: 'sent'; confirmed: boolean } | { kind: 'error'; message: string };
+  | { kind: 'idle' }
+  | { kind: 'sending' }
+  | { kind: 'sent'; confirmed: boolean; status: string | null }
+  | { kind: 'error'; message: string };
 
 const ReportKey = createContext<string | null>(null);
 
@@ -245,8 +248,14 @@ function useSubmission({
       const data = (await res.json().catch(() => null)) as {
         error?: string;
         confirmed?: boolean;
+        status?: string;
       } | null;
-      if (res.ok) return setState({ kind: 'sent', confirmed: data?.confirmed === true });
+      if (res.ok)
+        return setState({
+          kind: 'sent',
+          confirmed: data?.confirmed === true,
+          status: typeof data?.status === 'string' ? data.status : null,
+        });
       setState({ kind: 'error', message: data?.error ?? 'We could not send your submission. Try again later.' });
     } catch {
       setState({ kind: 'error', message: 'We could not send your submission. Check your connection and try again.' });
@@ -306,6 +315,37 @@ function GuidedFlowNote({ type, onLeave }: { type: ReportType; onLeave?: () => v
   );
 }
 
+/** The link to a new submission's status page, with a copy button. Anyone with the link can see
+ * the status, so it is the sender's to keep. */
+function StatusLink({ path, onLeave }: { path: string; onLeave?: () => void }) {
+  const [copied, setCopied] = useState(false);
+  const url = typeof window === 'undefined' ? path : `${window.location.origin}${path}`;
+  const copy = () =>
+    navigator.clipboard.writeText(url).then(
+      () => setCopied(true),
+      () => setCopied(false),
+    );
+  return (
+    <div className="flex flex-col gap-1.5">
+      <p className="text-xs font-semibold text-slate-700">Save this link to see its status:</p>
+      <div className="flex items-center gap-2 rounded-md bg-slate-100 py-1 pr-1 pl-3">
+        <Link
+          href={path}
+          hover={false}
+          onClick={onLeave}
+          className="min-w-0 flex-1 truncate font-mono text-xs text-sky-800 hover:underline"
+          title={url}
+        >
+          {url}
+        </Link>
+        <Button type="button" size="xs" variant="outline" className="shrink-0 bg-white" onClick={copy}>
+          {copied ? 'Copied' : 'Copy'}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 /** The form of a `useSubmission`, or its thank-you note once sent. `onCancel`: a Cancel button.
  * `onLeave`: a link leaves the form. `onType`: after a new type. `done`: the buttons under the
  * thank-you note. */
@@ -351,9 +391,10 @@ function SubmissionForm({
       <p className="text-sm text-slate-700">
         Thank you. We got your submission.{' '}
         {state.confirmed
-          ? `We sent a confirmation to ${email}. Expect our reply in ${REPLY_TIME}, depending on our backlog.`
+          ? `We sent a confirmation to ${email}. We review submissions in ${REPLY_TIME}, depending on our backlog, and email you when the status changes.`
           : `We review submissions in ${REPLY_TIME}, depending on our backlog.`}
       </p>
+      {state.status && <StatusLink path={state.status} onLeave={onLeave} />}
       <DialogFooter>{done}</DialogFooter>
     </div>
   ) : (

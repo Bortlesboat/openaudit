@@ -21,6 +21,7 @@ export const TOP_ROUTES = new Set([
   'samples',
   'settings',
   'signin',
+  'submissions',
   'submit',
   'terms',
   'topics',

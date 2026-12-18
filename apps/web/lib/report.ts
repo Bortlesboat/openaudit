@@ -164,7 +164,7 @@ export const REPORT_LIMITS = { body: 32_768, email: 254, page: 300 } as const;
 
 export const REPORT_TURNSTILE_ACTION = 'report';
 
-/** The time that the confirmation email gives for a reply. */
+/** The time that the confirmation email gives for a review. */
 export const REPLY_TIME = '2–5 business days';
 
 export type Report = {
@@ -178,19 +178,37 @@ export type Report = {
   fields: Record<string, string>;
 };
 
-/** The review states of a submission, in order. `received` is new: admins have not read it. */
+/** The review states of a submission. A new one is `reviewing`. `email`: a change to it emails the
+ * sender. `tone`: the pill color on the status page. */
 export const SUBMISSION_STATUSES = [
-  { id: 'received', label: 'Received' },
-  { id: 'reviewing', label: 'Reviewing' },
-  { id: 'accepted', label: 'Accepted' },
-  { id: 'declined', label: 'Declined' },
+  { id: 'reviewing', label: 'Under Review', email: false, tone: 'slate' },
+  { id: 'more_info', label: 'More Information Requested', email: true, tone: 'amber' },
+  { id: 'accepted', label: 'Accepted', email: true, tone: 'emerald' },
+  { id: 'rejected', label: 'Rejected', email: true, tone: 'rose' },
 ] as const;
 
 export type SubmissionStatus = (typeof SUBMISSION_STATUSES)[number]['id'];
 
 export const isSubmissionStatus = (v: unknown): v is SubmissionStatus => SUBMISSION_STATUSES.some((s) => s.id === v);
 
-/** The reference in the emails and the admin page. */
+/** The status of a row. Rows from before the status page can still have `received` or `declined`. */
+export function statusOf(v: string): SubmissionStatus {
+  if (isSubmissionStatus(v)) return v;
+  return v === 'declined' ? 'rejected' : 'reviewing';
+}
+
+export const submissionStatus = (id: SubmissionStatus) => SUBMISSION_STATUSES.find((s) => s.id === id)!;
+
+export const MESSAGE_LIMIT = 4000;
+
+/** The sender's status page. `token` is the random `Submission.token`. */
+export const statusPath = (token: string) => `/submissions/${token}`;
+
+/** True when `v` can be a `Submission.token` (32 hex characters). */
+export const isSubmissionToken = (v: string) => /^[0-9a-f]{32}$/.test(v);
+
+/** The reference on the admin page and in server logs. Senders never see it: it would tell how
+ * many submissions there are. */
 export const submissionRef = (n: number) => `SUB-${n}`;
 
 /** The fields of `type` that `fields` shows, in order, with their display values, then the credit

@@ -78,7 +78,7 @@ function subjectCrumb(subject: SubjectKind): Crumb {
 }
 /** The last crumb of an eval's subpage. */
 const EVAL_SUBPAGES: Record<string, string> = { samples: 'Samples', 'known-errors': 'Known Errors' };
-const HIDDEN = new Set(['signin', 'onboarding', 'api', 'updates']);
+const HIDDEN = new Set(['signin', 'onboarding', 'api', 'updates', 'submissions']);
 /** Pages of one segment with no parent: only Home is before them. */
 const PAGES: Record<string, string> = {
   contribute: 'How to Contribute',

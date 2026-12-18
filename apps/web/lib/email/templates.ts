@@ -72,19 +72,47 @@ ${button(url, 'Open confirm page')}
 }
 
 /** The receipt for a submission from the Submit form. It does not repeat what the sender wrote,
- * so the form cannot send other text to an address. `label`: the submission type. */
-export function submissionConfirmEmail(label: string, replyTime: string): EmailContent {
+ * and the status page does not show it either, so the form cannot send other text to an address.
+ * `label`: the submission type. `statusUrl`: the submission's status page. */
+export function submissionConfirmEmail(label: string, replyTime: string, statusUrl: string): EmailContent {
   const lines = [
-    `Thank you for your ${label.toLowerCase()} submission to ${SITE_NAME}. We will review it and reply to this address in ${replyTime}, depending on our backlog.`,
+    `Thank you for your ${label.toLowerCase()} submission to ${SITE_NAME}. We will review it in ${replyTime}, depending on our backlog. We will email you when its status changes.`,
     'If you did not send it, ignore this email.',
   ];
   return {
     subject: `We got your ${SITE_NAME} submission`,
-    text: lines.join('\n\n'),
+    text: `${lines[0]}\n\nSee its status: ${statusUrl}\n\n${lines[1]}`,
     html: frame(
       'We got your submission',
       `<p style="${P}">${escapeHtml(lines[0])}</p>
+${button(statusUrl, 'See status')}
 <p style="${P};font-size:12px;color:#64748b">${escapeHtml(lines[1])}</p>`,
+    ),
+  };
+}
+
+/** The email to the sender when admins set the status of a submission to one that emails.
+ * `message`: the admins' message, or empty. It has no submission reference: the sequential number
+ * would tell how many submissions there are. */
+export function submissionStatusEmail(input: {
+  label: string;
+  status: string;
+  message: string;
+  statusUrl: string;
+  moreInfo: boolean;
+}): EmailContent {
+  const { label, status, message, statusUrl, moreInfo } = input;
+  const intro = `The status of your ${label.toLowerCase()} submission to ${SITE_NAME} is now: ${status}.`;
+  const ask = moreInfo ? 'Reply to this email with the information, and we will review it again.' : '';
+  return {
+    subject: `${status}: your ${SITE_NAME} submission`,
+    text: [intro, message, ask, `See its status: ${statusUrl}`].filter(Boolean).join('\n\n'),
+    html: frame(
+      status,
+      `<p style="${P}">${escapeHtml(intro)}</p>
+${message ? `<p style="${P};white-space:pre-wrap;background:#f1f5f9;border-radius:6px;padding:12px">${escapeHtml(message)}</p>` : ''}
+${ask ? `<p style="${P}">${escapeHtml(ask)}</p>` : ''}
+${button(statusUrl, 'See status')}`,
     ),
   };
 }

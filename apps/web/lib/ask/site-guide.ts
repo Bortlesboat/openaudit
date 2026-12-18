@@ -17,7 +17,7 @@ Home and help
 - /faqs : Frequently Asked Questions.
 - /contribute : How to Contribute. Agent prompts and paths for each kind of contribution.
 - /contribute/agents.md : the guide for AI agents that help a person contribute.
-- /submit : the Submit form: an incident, an evaluation, a method, or other feedback and errors.
+- /submit : the Submit form: an incident, an evaluation, a method, or other feedback and errors. After a submission, the form gives a private link to its status page (Under Review, More Information Requested, Accepted or Rejected, with an optional message from us). A sender who gave an email address also gets the link by email, and an email when the status changes.
 - /terms and /privacy : the Terms of Service and the Privacy Policy.
 
 Models

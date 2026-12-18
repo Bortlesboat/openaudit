@@ -40,7 +40,7 @@ export default async function AdminPage() {
       href: '/admin/submissions',
       title: 'Submissions',
       text: 'Read what people sent with the Submit form, and set its status.',
-      stat: `${plural(s.newSubmissions, 'new submission')} · ${s.openSubmissions} open`,
+      stat: `${plural(s.newSubmissions, 'submission')} under review · ${s.openSubmissions} open`,
       alert: s.newSubmissions > 0,
     },
     {

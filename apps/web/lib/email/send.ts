@@ -3,7 +3,7 @@ import { EMAIL_FROM_ADDRESS, REPLY_TO_ADDRESS, RESEND_API_KEY } from '../env';
 import { inboxKey } from './address';
 import type { EmailContent } from './templates';
 
-export type EmailType = 'magic_link' | 'admin_alert' | 'updates_confirm' | 'report_confirm';
+export type EmailType = 'magic_link' | 'admin_alert' | 'updates_confirm' | 'report_confirm' | 'submission_status';
 
 // Sends one email through Resend and records it in `EmailLog`. Without a Resend key the text
 // prints to the server console, which is enough for local development.

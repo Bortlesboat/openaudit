@@ -24,6 +24,7 @@ export const TOP_LEVEL_ROUTES = new Set([
   'samples',
   'settings',
   'signin',
+  'submissions',
   'submit',
   'terms',
   'topics',

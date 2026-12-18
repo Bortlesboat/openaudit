@@ -1,14 +1,14 @@
 import { prisma } from '@/lib/db';
 
-/** The admin work that waits: run requests, card and panel drafts to review, card errors and new
- * submissions. */
+/** The admin work that waits: run requests, card and panel drafts to review, card errors and
+ * submissions under review. */
 export async function adminTodo() {
   const [requested, cardDrafts, panelDrafts, failedCards, newSubmissions] = await Promise.all([
     prisma.evalRun.count({ where: { status: 'requested' } }),
     prisma.openAuditCard.count({ where: { versions: { some: { status: 'draft' } } } }),
     prisma.deployPanel.count({ where: { status: 'draft' } }),
     prisma.openAuditCard.count({ where: { error: { not: null } } }),
-    prisma.submission.count({ where: { status: 'received' } }),
+    prisma.submission.count({ where: { status: { in: ['reviewing', 'received'] } } }),
   ]);
   return {
     requested,
@@ -33,7 +33,7 @@ export async function adminSummary() {
       prisma.organization.count({ where: { hidden: true } }),
       prisma.evalSampleIssue.count({ where: { status: 'proposed' } }),
       prisma.evalSampleIssue.count({ where: { status: 'confirmed' } }),
-      prisma.submission.count({ where: { status: { in: ['received', 'reviewing'] } } }),
+      prisma.submission.count({ where: { status: { in: ['reviewing', 'received', 'more_info'] } } }),
     ]);
   return { ...todo, active, users, staff, panels, orgs, hiddenOrgs, proposedIssues, confirmedIssues, openSubmissions };
 }

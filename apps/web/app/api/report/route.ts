@@ -1,5 +1,5 @@
 import { clientIp } from '@/lib/rate-limit';
-import { parseReport, REPORT_TURNSTILE_ACTION, submissionRef } from '@/lib/report';
+import { parseReport, REPORT_TURNSTILE_ACTION, statusPath, submissionRef } from '@/lib/report';
 import { allow, tooMany } from '@/lib/server/limits';
 import { reportLimitError } from '@/lib/server/report-limits';
 import { saveReport, sendReport, sendReportConfirm } from '@/lib/server/reports';
@@ -7,7 +7,7 @@ import { verifyTurnstile } from '@/lib/server/turnstile';
 
 // The navbar's Submit form: 1 a minute per IP (Cloudflare), a Turnstile check and a total hourly
 // limit. Then a `Submission` row, one email to the support inbox, and a receipt to the sender if
-// they gave an address.
+// they gave an address. The response has the path of the submission's status page.
 
 export async function POST(request: Request) {
   const ip = clientIp(request.headers);
@@ -26,17 +26,20 @@ export async function POST(request: Request) {
   }
   const limited = await reportLimitError();
   if (limited) return problem(429, limited);
-  let number: number;
+  let saved: { id: string; number: number; token: string };
   try {
-    number = await saveReport(parsed.report);
+    saved = await saveReport(parsed.report);
   } catch (e) {
     console.error('[report] save failed', e);
     return problem(502, 'We could not save your submission. Try again later.');
   }
-  if (!(await sendReport(parsed.report, number)))
-    console.error(`[report] ${submissionRef(number)} saved, email failed`);
-  const confirmed = await sendReportConfirm(parsed.report);
-  return Response.json({ ok: true, confirmed }, { headers: { 'cache-control': 'no-store' } });
+  if (!(await sendReport(parsed.report, saved.id)))
+    console.error(`[report] ${submissionRef(saved.number)} saved, email failed`);
+  const confirmed = await sendReportConfirm(parsed.report, saved.token);
+  return Response.json(
+    { ok: true, confirmed, status: statusPath(saved.token) },
+    { headers: { 'cache-control': 'no-store' } },
+  );
 }
 
 function problem(status: number, error: string) {

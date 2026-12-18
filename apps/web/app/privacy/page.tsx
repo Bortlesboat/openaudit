@@ -43,7 +43,9 @@ export default function PrivacyPage() {
             <strong>Submissions.</strong> What you send with the Submit form: the type, your text, the other fields,
             your email address if you give it, and the page that you sent it from. We do not keep your IP address with
             it. We email a copy to our inbox, and a receipt to you if you give an address. Our admins read submissions
-            to review and reply.
+            to review and reply. Each submission has a status page at a private link: it shows the type, the status and
+            our message to you, not what you wrote. If you give an address, we email you the link and each change of
+            status.
           </li>
           <li>
             <strong>Pull requests.</strong> When you submit a method or results as a pull request to our GitHub

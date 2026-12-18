@@ -2,10 +2,12 @@ import { SubmissionControl } from '@/components/admin/submission-control';
 import { Section } from '@/components/catalog/parts';
 import Link from '@/components/link';
 import { Page, PageHeader } from '@/components/page';
+import { SITE_NAME } from '@/lib/env';
 import {
   isSubmissionStatus,
   reportLabel,
   shownFields,
+  statusPath,
   SUBMISSION_STATUSES,
   submissionRef,
   type ReportType,
@@ -48,7 +50,7 @@ export default async function AdminSubmissionsPage({ searchParams }: { searchPar
           </Link>
         }
         title="Submissions"
-        description="What people sent with the Submit form. Reply by email from the support inbox, then set the status. Senders do not see the status or the note."
+        description="What people sent with the Submit form. Senders see the status and the message on their status page. A change to More Information Requested, Accepted or Rejected emails the message to them. The note is for admins only."
       />
       <div className="flex flex-wrap gap-1.5">
         {tab('/admin/submissions', 'All', total, !status)}
@@ -67,7 +69,7 @@ export default async function AdminSubmissionsPage({ searchParams }: { searchPar
               return (
                 <li
                   key={r.id}
-                  id={ref}
+                  id={r.id}
                   className="grid scroll-mt-20 gap-4 rounded-md border border-slate-200 bg-white p-3 target:border-sky-400 md:grid-cols-[minmax(0,1fr)_14rem]"
                 >
                   <div className="flex min-w-0 flex-col gap-2">
@@ -77,7 +79,7 @@ export default async function AdminSubmissionsPage({ searchParams }: { searchPar
                       <span>{DATE.format(r.createdAt)} UTC</span>
                       {r.email ? (
                         <a
-                          href={`mailto:${r.email}?subject=${encodeURIComponent(`Re: ${ref}`)}`}
+                          href={`mailto:${r.email}?subject=${encodeURIComponent(`Re: your ${SITE_NAME} submission`)}`}
                           className="text-sky-800 hover:underline"
                         >
                           {r.email}
@@ -90,6 +92,9 @@ export default async function AdminSubmissionsPage({ searchParams }: { searchPar
                           {r.page}
                         </Link>
                       )}
+                      <Link href={statusPath(r.token)} hover={false} className="text-sky-800 hover:underline">
+                        Status Page
+                      </Link>
                     </div>
                     {fields.length > 0 && (
                       <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-0.5 text-xs">
@@ -121,7 +126,13 @@ export default async function AdminSubmissionsPage({ searchParams }: { searchPar
                       {r.body}
                     </p>
                   </div>
-                  <SubmissionControl id={r.id} status={r.status} note={r.note ?? ''} />
+                  <SubmissionControl
+                    id={r.id}
+                    status={r.status}
+                    message={r.message ?? ''}
+                    note={r.note ?? ''}
+                    hasEmail={!!r.email}
+                  />
                 </li>
               );
             })}

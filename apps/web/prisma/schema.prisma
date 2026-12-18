@@ -906,10 +906,16 @@ model Submission {
   id        String   @id @default(uuid(7)) @db.Uuid
   // The reference in the emails: "SUB-<number>".
   number    Int      @unique @default(autoincrement())
+  // The random id in the sender's status page link (`/submissions/<token>`). Not guessable, unlike
+  // `id` and `number`.
+  token     String   @unique @default(dbgenerated("replace(gen_random_uuid()::text, '-', '')"))
   // incident | evaluation | method | other
   type      String
-  // received | reviewing | accepted | declined (a CHECK in the migration).
-  status    String   @default("received")
+  // reviewing | more_info | accepted | rejected (a CHECK in the migration). The CHECK also allows
+  // the old received and declined, which the code reads as reviewing and rejected.
+  status    String   @default("reviewing")
+  // When the status last changed.
+  statusAt  DateTime @default(now()) @db.Timestamptz(3)
   body      String
   // A lower-case address, or null: anonymous.
   email     String?
@@ -919,6 +925,8 @@ model Submission {
   fields    Json     @default("{}")
   // For admins only.
   note      String?
+  // The admins' message to the sender, on the status page and in the status emails.
+  message   String?
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
 
