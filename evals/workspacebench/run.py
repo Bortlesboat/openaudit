@@ -410,6 +410,9 @@ def main() -> None:
     commit, patch, wsb_dir = pin(inst)
     if git("rev-parse", "HEAD", cwd=wsb_dir) != commit:
         raise SystemExit(f"{wsb_dir} is not at {commit}: run ./setup.sh --version {args.version}")
+    # Before any GPU work: a run that cannot name its commits fails here, not at the end.
+    openaudit_commit = git("rev-parse", "HEAD", cwd=REPO)
+    openaudit_dirty = bool(git("status", "--porcelain", "--", str(HERE), cwd=REPO))
     os.chdir(wsb_dir)
     sys.path.insert(0, str(HERE))
 
@@ -505,9 +508,9 @@ def main() -> None:
         "partial": partial,
         "lens": lens_facts,
         "harness": {
-            "openaudit": git("rev-parse", "HEAD", cwd=REPO),
-            "openauditDirty": bool(git("status", "--porcelain", "--", str(HERE), cwd=REPO)),
-            "workspaceBench": git("rev-parse", "HEAD", cwd=wsb_dir),
+            "openaudit": openaudit_commit,
+            "openauditDirty": openaudit_dirty,
+            "workspaceBench": commit,
             "patch": patch.name,
             "patchSha256": sha256_of(patch),
         },

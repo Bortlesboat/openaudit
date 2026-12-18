@@ -264,6 +264,14 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     tier = args.tier or ("smoke" if args.model == SMOKE_MODEL else "full")
     jpp_dir = Path(os.environ["JPP_DIR"]).resolve()
+    # Before any GPU work: a run that cannot name its commits fails here, not at the end.
+    harness = {
+        "openaudit": git("rev-parse", "HEAD", cwd=REPO),
+        "openauditDirty": bool(
+            git("status", "--porcelain", "--", str(HERE), str(LENS_SCRIPTS), cwd=REPO)
+        ),
+        "jppLens": git("rev-parse", "HEAD", cwd=jpp_dir),
+    }
     os.chdir(jpp_dir)
     sys.path[:0] = [str(jpp_dir / "scripts"), str(LENS_SCRIPTS), str(HERE)]
 
@@ -357,13 +365,7 @@ def main() -> None:
         "tier": tier,
         "partial": bool(args.limit),
         "lens": {"file": lens_path.name, "sha256": sha256_of(lens_path)},
-        "harness": {
-            "openaudit": git("rev-parse", "HEAD", cwd=REPO),
-            "openauditDirty": bool(
-                git("status", "--porcelain", "--", str(HERE), str(LENS_SCRIPTS), cwd=REPO)
-            ),
-            "jppLens": git("rev-parse", "HEAD", cwd=jpp_dir),
-        },
+        "harness": harness,
         "layers": layers,
         "readoutLayers": readout,
         "correctness": {"file": correctness.name, "gradedBy": graded_by},
