@@ -15,6 +15,7 @@ export const SITE_EVENT_KINDS = [
   'new_variant',
   'new_leader',
   'new_method_eval_runs',
+  'eval_data_fix',
 ] as const;
 export type SiteEventKind = (typeof SITE_EVENT_KINDS)[number];
 
@@ -35,6 +36,8 @@ export type SiteEventData = {
   metric?: string;
   old?: LeaderRef;
   new?: LeaderRef;
+  /** eval_data_fix: the ids of the known errors (`eval_sample_issue`) that staff confirmed. */
+  issues?: string[];
 };
 
 export type SiteEventInput = {
@@ -53,6 +56,29 @@ export type SiteEventInput = {
 };
 
 type Named = { displayName: string };
+
+/** The key of a data fix's event: the eval version and a hash of its known errors. */
+const dataFixKey = (slug: string, version: string, issues: string[]) =>
+  `eval-data-fix:${slug}@${version}:${hash([...issues].sort().join('\n'))}`;
+
+/** Known errors in an eval version's data that staff confirmed together (EVAL_KNOWN_ERRORS.md).
+ * The feed tells what changed from the issues that are still confirmed. */
+export function evalDataFixEvent(
+  e: Named & { slug: string },
+  version: string,
+  issues: string[],
+  at: Date,
+): SiteEventInput {
+  return {
+    key: dataFixKey(e.slug, version, issues),
+    kind: 'eval_data_fix',
+    occurredAt: at,
+    evalSlug: e.slug,
+    evalVersion: version,
+    title: e.displayName,
+    data: { issues: [...issues].sort() },
+  };
+}
 
 export function modelAuditedEvent(m: Named & { source: string; name: string }, at: Date): SiteEventInput {
   const modelKey = `${m.source}|${m.name}`;
@@ -343,6 +369,7 @@ export const SITE_EVENT_LABELS: Record<SiteEventKind, string> = {
   new_variant: 'New Method Variant',
   new_leader: 'New Leader',
   new_method_eval_runs: 'New Method Evaluation Runs',
+  eval_data_fix: 'Evaluation Data Fix',
 };
 
 /** An entry's kind, with the subject of its eval: `New Method Evaluation Version`. A model's runs:

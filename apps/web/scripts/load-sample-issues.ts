@@ -1,6 +1,9 @@
 // Loads the verdicts of a sample review as proposed known errors (EVAL_KNOWN_ERRORS.md). The file
-// is a JSON array of { slug?, split?, sourceId, verdict, reason }. Only the verdicts that are
-// dataset errors load; a sample that has an issue already keeps it. With --replace, a new review
+// is a JSON array of { slug?, split?, sourceId, verdict, reason, source?, effect?, credits?, reports? }. Only
+// the verdicts that are dataset errors load; a sample that has an issue already keeps it. A verdict
+// with a `source` other than llm_review (a report, for example) can also be `other`. `credits`:
+// who found it ([{ name, url? }]), for a report from outside the staff. `reports`: its reports to
+// the dataset maintainers, and who posted each ([{ url, title?, by? }]). With --replace, a new review
 // replaces a proposed issue of an LLM review, and deletes it when the verdict is not a dataset
 // error. Staff reviews do not change. A dry run by default.
 //   node scripts/with-env.mjs pnpm exec tsx scripts/load-sample-issues.ts <file> [--slug x] [--replace] [--apply]
@@ -24,12 +27,26 @@ const KINDS: Record<string, string> = {
   grader_error: 'grader_error',
 };
 
-type Verdict = { slug?: string; split?: string; sourceId: string; verdict: string; reason: string };
+type Verdict = {
+  slug?: string;
+  split?: string;
+  sourceId: string;
+  verdict: string;
+  reason: string;
+  source?: string;
+  effect?: string;
+  credits?: { name: string; url?: string }[];
+  reports?: { url: string; title?: string; by?: string }[];
+};
+
+/** The issue kind of a verdict, or undefined when it is not a dataset error. */
+const kindOf = (v: Verdict) =>
+  KINDS[v.verdict] ?? (v.verdict === 'other' && v.source && v.source !== 'llm_review' ? 'other' : undefined);
 
 async function main() {
   if (!file) throw new Error('Give the verdicts file.');
   const all = JSON.parse(readFileSync(file, 'utf8')) as Verdict[];
-  const verdicts = replace ? all : all.filter((v) => KINDS[v.verdict]);
+  const verdicts = replace ? all : all.filter((v) => kindOf(v));
   const slugs = [...new Set(verdicts.map((v) => v.slug ?? slugArg))];
   if (slugs.some((s) => !s)) throw new Error('Give --slug, or a slug in each verdict.');
   const rows = [];
@@ -62,7 +79,7 @@ async function main() {
         continue;
       }
       const s = found[0]!;
-      const kind = KINDS[v.verdict];
+      const kind = kindOf(v);
       const evidence = { verdict: v.verdict, failed: s.failed, graded: s.graded, review: basename(file) };
       if (s.issue) {
         if (!replace || s.issue.status !== 'proposed' || s.issue.source !== 'llm_review') continue;
@@ -71,11 +88,19 @@ async function main() {
         console.log(`${kind ? 'Replace' : 'Delete'} ${slug}/${v.sourceId}: ${s.issue.kind} -> ${v.verdict}`);
         continue;
       }
-      if (kind) rows.push({ evalSampleId: s.id, kind, note: v.reason.trim(), source: 'llm_review', evidence });
+      if (kind)
+        rows.push({
+          evalSampleId: s.id,
+          kind,
+          note: v.reason.trim(),
+          source: v.source ?? 'llm_review',
+          ...(v.effect && { effect: v.effect }),
+          ...(v.credits?.length && { credits: v.credits }),
+          ...(v.reports?.length && { reports: v.reports }),
+          evidence,
+        });
     }
-    console.log(
-      `${slug}@${version.version}: ${mine.filter((v) => KINDS[v.verdict]).length} dataset errors in the file.`,
-    );
+    console.log(`${slug}@${version.version}: ${mine.filter((v) => kindOf(v)).length} dataset errors in the file.`);
   }
   for (const m of missing) console.log(`Not found or not unique: ${m}`);
   const counts = new Map<string, number>();

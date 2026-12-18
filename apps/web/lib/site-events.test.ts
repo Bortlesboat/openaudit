@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  evalDataFixEvent,
   evalEvents,
   leaderChanges,
   methodEvalRunsEvents,
@@ -93,7 +94,12 @@ describe('evalEvents', () => {
       [suite],
     );
     expect(out.map((e) => e.key)).toEqual(['eval-suite:bench', 'eval:new-eval']);
-    expect(out[0]).toMatchObject({ kind: 'new_eval_suite', title: 'Bench', summary: 'Six evals.', data: { suite: 'bench' } });
+    expect(out[0]).toMatchObject({
+      kind: 'new_eval_suite',
+      title: 'Bench',
+      summary: 'Six evals.',
+      data: { suite: 'bench' },
+    });
   });
 });
 
@@ -223,6 +229,15 @@ describe('event keys', () => {
   it('are the natural keys', () => {
     expect(modelAuditedEvent({ source: 'hf', name: 'a/b', displayName: 'B' }, AT).key).toBe('model-audited:hf|a/b');
     expect(newEvalVersionEvent({ slug: 'x', displayName: 'X' }, { version: '2' }, AT).key).toBe('eval-version:x@2');
+  });
+
+  it('key a data fix by its eval version and issues, in any order', () => {
+    const e = { slug: 'x', displayName: 'X' };
+    const a = evalDataFixEvent(e, '2', ['b', 'a'], AT);
+    expect(a).toMatchObject({ kind: 'eval_data_fix', evalSlug: 'x', evalVersion: '2', data: { issues: ['a', 'b'] } });
+    expect(a.key).toMatch(/^eval-data-fix:x@2:[0-9a-f]{8}$/);
+    expect(evalDataFixEvent(e, '2', ['a', 'b'], AT).key).toBe(a.key);
+    expect(evalDataFixEvent(e, '2', ['a'], AT).key).not.toBe(a.key);
   });
 });
 

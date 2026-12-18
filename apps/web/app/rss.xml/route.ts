@@ -17,7 +17,7 @@ export async function GET() {
   const entries = (await siteFeed()).slice(0, ITEMS);
   const items = entries.map((e) => {
     const title = `${entryLabel(e)}: ${e.title}${e.version ? ` (Version ${e.version})` : ''}`;
-    const text = [e.text, e.by && `By ${e.by}`].filter(Boolean).join('\n\n');
+    const text = [e.text, e.by && `By ${e.by}`, e.foundBy && `Found by ${e.foundBy}`].filter(Boolean).join('\n\n');
     return [
       '<item>',
       `<title>${esc(title)}</title>`,

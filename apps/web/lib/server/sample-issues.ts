@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/db';
-import type { IssueStatus, KnownErrorItem } from '@/lib/sample-issues';
+import { creditsOf, reportsOf, type IssueStatus, type KnownErrorItem } from '@/lib/sample-issues';
 import { samplePath } from '@/lib/server/runs';
+import { evalDataFixEvent, recordSiteEvents } from '@/lib/site-events';
 
 const sampleSelect = { id: true, split: true, sourceId: true, graded: true } as const;
 
@@ -12,6 +13,8 @@ type IssueRow = {
   note: string;
   source: string;
   evidence: unknown;
+  credits: unknown;
+  reports: unknown;
   evalSample: { id: string; split: string; sourceId: string; graded: number };
 };
 
@@ -29,6 +32,8 @@ function toItem(r: IssueRow): KnownErrorItem {
     effect: r.effect,
     note: r.note,
     source: r.source,
+    credits: creditsOf(r.credits),
+    reports: reportsOf(r.reports),
   };
 }
 
@@ -86,14 +91,32 @@ export async function issueCounts(versionId: string): Promise<Record<IssueStatus
   return counts;
 }
 
-/** Sets the status of the issues (of one version) and the samples' failed counts again. Returns
- * the number of issues that changed. */
+/** Sets the status of the issues (of one version) and the samples' failed counts again. The issues
+ * that it confirms get one Latest Updates event (`eval_data_fix`). Returns the number of issues that
+ * changed. */
 export async function reviewIssues(versionId: string, ids: string[], status: IssueStatus, reviewer: string) {
+  const where = { id: { in: ids }, status: { not: status }, evalSample: { evalVersionId: versionId } };
+  const changing = status === 'confirmed' ? await prisma.evalSampleIssue.findMany({ where, select: { id: true } }) : [];
   const { count } = await prisma.evalSampleIssue.updateMany({
-    where: { id: { in: ids }, status: { not: status }, evalSample: { evalVersionId: versionId } },
+    where,
     data: { status, reviewedBy: reviewer, reviewedAt: new Date() },
   });
   if (count) await prisma.$queryRaw`SELECT refresh_sample_stats(${versionId}::uuid)`;
+  if (count && changing.length) {
+    const v = await prisma.evalVersion.findUnique({
+      where: { id: versionId },
+      select: { version: true, eval: { select: { slug: true, displayName: true } } },
+    });
+    if (v)
+      await recordSiteEvents(prisma, [
+        evalDataFixEvent(
+          v.eval,
+          v.version,
+          changing.map((i) => i.id),
+          new Date(),
+        ),
+      ]);
+  }
   return count;
 }
 

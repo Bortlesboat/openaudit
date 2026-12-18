@@ -1,9 +1,11 @@
 import { Section } from '@/components/catalog/parts';
+import { ReportLinks } from '@/components/catalog/report-links';
 import { EvalAccessGate } from '@/components/eval-attestation';
 import { EvalLink } from '@/components/eval-link';
 import { FillHeight } from '@/components/fill-height';
 import { InfoPopover } from '@/components/info-popover';
 import Link from '@/components/link';
+import { CreditNames } from '@/components/methods/credit-names';
 import { Eyebrow } from '@/components/page';
 import {
   Fact,
@@ -198,12 +200,27 @@ export async function SampleAttempts({
         {issue && (
           <p className="shrink-0 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
             <TriangleAlert className="mr-1 inline size-3.5 align-[-2px] text-amber-600" aria-hidden />
-            <span className="font-semibold">Known error: {kindLabel(issue.kind)}.</span>
+            <span className="font-semibold">
+              {issue.effect === 'note' ? 'Note only.' : `Known error: ${kindLabel(issue.kind)}.`}
+            </span>
             <span className="mt-1 block">
               {access.canRead(versionRule(version)) && issue.note}{' '}
               {issue.effect === 'exclude' &&
                 "This sample is not counted for or against a model's pass rate, since it's a known error."}
+              {issue.effect === 'note' &&
+                'The error does not change the grade, so this sample still counts toward pass rates.'}
             </span>
+            {issue.reports.length > 0 ? (
+              <span className="mt-1 block text-amber-800/80">
+                Reported by <ReportLinks reports={issue.reports} />
+              </span>
+            ) : (
+              issue.credits.length > 0 && (
+                <span className="mt-1 block text-amber-800/80">
+                  Found by <CreditNames credits={issue.credits} />
+                </span>
+              )
+            )}
             <Link href={`/evaluations/${e.slug}/known-errors`} className="mt-1 block text-sky-800 hover:underline">
               All Known Errors for {e.displayName} →
             </Link>

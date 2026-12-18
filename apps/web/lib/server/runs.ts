@@ -15,6 +15,7 @@ import { mainScore } from '@/lib/runs/main-score';
 import { NLA_PASS_OVER } from '@/lib/runs/nla-reads';
 import { canRun } from '@/lib/runs/routes';
 import { attemptRule, redactAttempt, strictest, versionRule } from '@/lib/runs/terms';
+import { creditsOf, reportsOf } from '@/lib/sample-issues';
 import { excludedAttempt } from '@/lib/server/excluded-attempts';
 import { attemptHazards, publicLocked, runHazard } from '@/lib/server/hazard';
 import { r2Get } from '@/lib/server/r2';
@@ -868,7 +869,13 @@ export async function getSampleAttempts(id: string, runId?: string) {
     sample: { id: row.id, split: row.split, sourceId: row.sourceId },
     issue:
       row.issue?.status === 'confirmed'
-        ? { kind: row.issue.kind, effect: row.issue.effect, note: row.issue.note }
+        ? {
+            kind: row.issue.kind,
+            effect: row.issue.effect,
+            note: row.issue.note,
+            credits: creditsOf(row.issue.credits),
+            reports: reportsOf(row.issue.reports),
+          }
         : null,
     eval: evalFromRow(row.evalVersion.eval),
     version,

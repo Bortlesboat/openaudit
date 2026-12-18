@@ -23,15 +23,17 @@ Run commands from `apps/web` unless a step says otherwise.
 
 Table `eval_sample_issue` (Prisma `EvalSampleIssue`), one row for each sample at most:
 
-| Column                     | Values                                                                              |
-| -------------------------- | ----------------------------------------------------------------------------------- |
-| `kind`                     | `label_error`, `missing_context`, `prompt_conflict`, `grader_error`, `other`        |
-| `status`                   | `proposed` (default), `confirmed`, `rejected`                                       |
-| `effect`                   | `exclude` (default): leave the sample out of the counts. `note`: show the note only |
-| `source`                   | `llm_review`, `staff`, `report`, `upstream`                                         |
-| `note`                     | The public sentence                                                                 |
-| `evidence`                 | JSON: the review verdict, and the `failed` and `graded` counts when it was found    |
-| `reviewedBy`, `reviewedAt` | The staff member's email and the time of the confirm or reject                      |
+| Column                     | Values                                                                                |
+| -------------------------- | ------------------------------------------------------------------------------------- |
+| `kind`                     | `label_error`, `missing_context`, `prompt_conflict`, `grader_error`, `other`          |
+| `status`                   | `proposed` (default), `confirmed`, `rejected`                                         |
+| `effect`                   | `exclude` (default): leave the sample out of the counts. `note`: show the note only   |
+| `source`                   | `llm_review`, `staff`, `report`, `upstream`                                           |
+| `note`                     | The public sentence                                                                   |
+| `evidence`                 | JSON: the review verdict, and the `failed` and `graded` counts when it was found      |
+| `credits`                  | Who found it, for a report from outside the staff: `[{ name, url? }]`                 |
+| `reports`                  | Its reports to the dataset maintainers, and who posted each: `[{ url, title?, by? }]` |
+| `reviewedBy`, `reviewedAt` | The staff member's email and the time of the confirm or reject                        |
 
 SQL `CHECK` constraints hold the values. The migration is
 `apps/web/prisma/migrations/20261023100000_sample_issues`.
@@ -44,12 +46,18 @@ SQL `CHECK` constraints hold the values. The migration is
   metric of each run still includes the sample; the cell's title shows it.
 - **Eval page, Eval Samples:** `refresh_sample_stats` sets the sample's `failed` to 0, so the
   "Failed" order puts it at the end. The row shows a "Known error" tag in place of the count.
-- **Sample pages:** a banner shows the kind and the note, and links to the list.
+- **Sample pages:** a banner shows the kind, the note, who reported it (or who found it, when no
+  report is linked), and links to the list.
 - **Known Errors page:** `/evaluations/<slug>/known-errors` lists the confirmed issues of the newest
   version. The eval page links to it when the eval has one. Admins also see the proposed and
   rejected issues there, and confirm, reject or reopen them. A note shows only to readers who can
   read the samples under the dataset terms.
 - **Flagger:** `candidates()` in `apps/runner/openaudit_runner/cards.py` skips the sample's attempts.
+- **Latest Updates:** each confirm adds one "Evaluation Data Fix" event for its issues
+  (`eval_data_fix`, `reviewIssues` in `lib/server/sample-issues.ts`). The home page tells what it
+  changed and who found the issues, and links to the Known Errors page. A note-only issue gets one
+  too. An issue that is no longer confirmed drops out of it. Hide an event on `/admin` if it should
+  not show.
 
 The official results (`eval_result`) do not change. System cards and model cards use them.
 
@@ -90,7 +98,10 @@ The official results (`eval_result`) do not change. System cards and model cards
    shuffle the choices in each attempt: give each reply its own target and choice order.
 
 4. Load the dataset verdicts as proposed issues. The file is a JSON array of
-   `{ slug?, split?, sourceId, verdict, reason }`. A sample that has an issue keeps it. With
+   `{ slug?, split?, sourceId, verdict, reason, source?, effect?, credits?, reports? }`. For a report from
+   outside the staff (the Submit form), give `source: "report"`, and `credits` from the report's
+   "Credit Me As" and "Credit Link" (not when it asks for no credit). Such a verdict can also be
+   `other`, for example with `effect: "note"` for an error that does not change the grade. A sample that has an issue keeps it. With
    `--replace`, a new review replaces a proposed issue of an LLM review, and deletes it when the new
    verdict is not a dataset error. Staff reviews do not change. A dry run by default:
 

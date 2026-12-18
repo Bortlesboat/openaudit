@@ -26,6 +26,8 @@ const issue = (id: string, status: KnownErrorItem['status'], note: string | null
   effect: 'exclude',
   note,
   source: 'llm_review',
+  credits: [],
+  reports: [],
 });
 
 const issues = [issue('1', 'confirmed'), issue('2', 'proposed'), issue('3', 'rejected')];
@@ -38,6 +40,40 @@ describe('KnownErrorsTable', () => {
     expect(screen.getByText('Label error')).toBeInTheDocument();
     expect(screen.getByText('20/20')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Confirm' })).toBeNull();
+  });
+
+  it('names who reported an issue, linked to their reports', () => {
+    const reported = {
+      ...issue('1', 'confirmed'),
+      credits: [{ name: 'Jane Doe', url: 'https://jane.example' }],
+      reports: [
+        { url: 'https://github.com/o/r/issues/17', by: 'Jane Doe' },
+        { url: 'https://github.com/o/s/issues/4', title: 'S labels', by: 'Jane Doe' },
+        { url: 'https://huggingface.co/datasets/o/d/discussions/3' },
+      ],
+    };
+    render(<KnownErrorsTable slug="e" issues={[reported]} admin={false} />);
+    expect(screen.getByRole('link', { name: 'Jane Doe' })).toHaveAttribute('href', 'https://github.com/o/r/issues/17');
+    expect(screen.getByRole('link', { name: 'Also: S labels' })).toHaveAttribute('href', 'https://github.com/o/s/issues/4');
+    expect(screen.getByRole('link', { name: 'Hugging Face #3' })).toBeInTheDocument();
+  });
+
+  it('labels an issue that changes no pass rate as note only', () => {
+    render(
+      <KnownErrorsTable
+        slug="e"
+        issues={[{ ...issue('1', 'confirmed'), kind: 'other', effect: 'note' }]}
+        admin={false}
+      />,
+    );
+    expect(screen.getByText('Note only')).toBeInTheDocument();
+  });
+
+  it('credits who found an issue without a report', () => {
+    const found = { ...issue('1', 'confirmed'), credits: [{ name: 'Jane Doe', url: 'https://jane.example' }] };
+    render(<KnownErrorsTable slug="e" issues={[found]} admin={false} />);
+    expect(screen.getByRole('columnheader', { name: 'Reported By' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Jane Doe' })).toHaveAttribute('href', 'https://jane.example');
   });
 
   it('shows the hidden text in place of a note that the reader cannot read', () => {
@@ -69,7 +105,9 @@ describe('KnownErrorsTable', () => {
     render(<KnownErrorsTable slug={null} issues={mixed} admin />);
     expect(screen.getByRole('link', { name: 'Eval A' })).toHaveAttribute('href', '/evaluations/a/known-errors');
     expect(screen.getByText('Note 2')).toBeInTheDocument();
-    fireEvent.change(screen.getByRole('combobox', { name: 'Eval' }), { target: { value: 'a v1' } });
+    expect(screen.getByRole('columnheader', { name: 'Evaluation' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'All 2' })).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(screen.getByRole('button', { name: 'Eval A 1' }));
     expect(screen.queryByText('Note 2')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
     await waitFor(() => expect(reviewIssuesAction).toHaveBeenCalledWith(null, ['1'], 'confirmed'));

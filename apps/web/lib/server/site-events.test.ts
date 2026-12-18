@@ -8,6 +8,7 @@ const db = vi.hoisted(() => ({
   evalVersion: { findMany: vi.fn() },
   methodArtifact: { findMany: vi.fn() },
   evalRun: { findMany: vi.fn().mockResolvedValue([]) },
+  evalSampleIssue: { findMany: vi.fn().mockResolvedValue([]) },
   $queryRaw: vi.fn(),
 }));
 vi.mock('@/lib/db', () => ({ prisma: db }));
@@ -36,7 +37,7 @@ vi.mock('@/lib/server/method-benchmarks', () => ({
   ]),
 }));
 
-const { siteFeedPage, variantResults } = await import('./site-events');
+const { dataFixText, siteFeedPage, variantResults } = await import('./site-events');
 const { getEvalBoard } = await import('@/lib/server/methods');
 const { valueKey } = await import('@/lib/methods');
 
@@ -279,11 +280,49 @@ describe('siteFeedPage', () => {
     ]);
   });
 
+  it('tells a data fix from its issues that are still confirmed, and who found them', async () => {
+    rows([
+      event('eval_data_fix', { evalSlug: 'ev', evalVersion: '2' }, { issues: ['i1', 'i2', 'i3'] }),
+      event('eval_data_fix', { evalSlug: 'ev', evalVersion: '2' }, { issues: ['gone'] }),
+    ]);
+    const jane = { name: 'Jane', url: 'https://jane.example' };
+    db.evalSampleIssue.findMany.mockResolvedValue([
+      { id: 'i1', kind: 'label_error', effect: 'exclude', credits: [jane] },
+      { id: 'i2', kind: 'other', effect: 'note', credits: [jane] },
+      { id: 'i3', kind: 'other', effect: 'note', credits: [] },
+    ]);
+    const { entries } = await siteFeedPage(0);
+    expect(db.evalSampleIssue.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { id: { in: ['i1', 'i2', 'i3', 'gone'] }, status: 'confirmed' } }),
+    );
+    expect(entries).toEqual([
+      expect.objectContaining({
+        kind: 'eval_data_fix',
+        title: 'Eval',
+        eval: 'ev',
+        version: '2',
+        href: '/evaluations/ev/known-errors',
+        foundBy: 'Jane',
+        text: 'Excluded 1 sample from the pass rates (label error). Added a note to 2 samples.',
+      }),
+    ]);
+  });
+
   it('gives pages of `size` from `offset`', async () => {
     rows(Array.from({ length: 5 }, () => event('new_eval', { evalSlug: 'ev' })));
     const first = await siteFeedPage(0, 2);
     const last = await siteFeedPage(4, 2);
     expect([first.entries.length, first.more, last.entries.length, last.more]).toEqual([2, true, 1, false]);
+  });
+});
+
+describe('dataFixText', () => {
+  it('counts the excluded samples with their kinds, and the noted ones', () => {
+    const x = (kind: string, effect = 'exclude') => ({ kind, effect });
+    expect(dataFixText([x('label_error'), x('label_error'), x('missing_context')])).toBe(
+      'Excluded 3 samples from the pass rates (label error, missing context).',
+    );
+    expect(dataFixText([x('other', 'note')])).toBe('Added a note to 1 sample.');
   });
 });
 

@@ -88,6 +88,20 @@ describe('SiteFeedRow', () => {
     expect(screen.getByText('Leslie Osei-Anane · Original by Gurnee et al.')).toBeTruthy();
   });
 
+  it('shows an evaluation data fix with who found it', () => {
+    const e: SiteFeedEntry = {
+      ...base,
+      kind: 'eval_data_fix',
+      eval: 'ev',
+      version: '2',
+      foundBy: 'Jane Doe',
+      text: 'Excluded 1 sample from the pass rates (label error).',
+    };
+    render(<SiteFeedRow entry={e} />);
+    expect(screen.getByText('Evaluation Data Fix')).toBeTruthy();
+    expect(screen.getByText('Found by Jane Doe')).toBeTruthy();
+  });
+
   it('shows who submitted a variant after its authors', () => {
     const e: SiteFeedEntry = {
       ...base,

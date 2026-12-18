@@ -47,8 +47,15 @@ export default async function AllKnownErrorsPage() {
           These eval samples have an error in the dataset: for example a wrong answer key, or a question that lost the
           text it refers to. Many models fail them for that reason, not because of their own mistakes. Our staff confirm
           each one, and the eval pages leave the confirmed samples out of their Adjusted Pass Rate and Pass / Fail
-          counts.
+          counts, except the note-only ones.
         </p>
+        {confirmed.some((i) => i.effect === 'note') && (
+          <p>
+            <span className="font-medium">Note only</span> samples have an error that does not change the grade, for
+            example a mistake in a reference solution that does not change which answers pass. They still count toward
+            the pass rates; the note is there for readers.
+          </p>
+        )}
         {admin && (
           <p className="text-slate-500">
             {issues.length - confirmed.length} proposed or rejected (only admins see them).

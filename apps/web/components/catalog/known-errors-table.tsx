@@ -1,11 +1,12 @@
 'use client';
 
 import { reviewIssuesAction } from '@/app/evaluations/[slug]/known-errors/actions';
+import { ReportLinks } from '@/components/catalog/report-links';
 import Link from '@/components/link';
+import { CreditNames } from '@/components/methods/credit-names';
 import { Button } from '@/components/ui/button';
 import { SegmentedControl } from '@/components/ui/segmented-control';
-import { SelectNative } from '@/components/ui/select-native';
-import { kindLabel, type IssueStatus, type KnownErrorItem } from '@/lib/sample-issues';
+import { issueLabel, type IssueStatus, type KnownErrorItem } from '@/lib/sample-issues';
 import { cn } from '@/lib/utils';
 import { useRouter } from 'nextjs-toploader/app';
 import { useMemo, useState, useTransition } from 'react';
@@ -21,9 +22,9 @@ const STATUS_STYLE: Record<IssueStatus, string> = {
 
 const evalKey = (i: KnownErrorItem) => (i.eval ? `${i.eval.slug} ${i.eval.version}` : '');
 
-/** Known errors. `slug`: of that eval; null: of all evals, with an eval column. `hiddenText`: in
- * place of a note that the reader cannot read. `admin`: a status and eval filter, and buttons to
- * confirm or reject the selected issues. */
+/** Known errors. `slug`: of that eval; null: of all evals, with an eval column and a filter by
+ * eval. `hiddenText`: in place of a note that the reader cannot read. `admin`: a status filter,
+ * and buttons to confirm or reject the selected issues. */
 export function KnownErrorsTable({
   slug,
   issues,
@@ -46,12 +47,13 @@ export function KnownErrorsTable({
     for (const i of issues) {
       if (!i.eval) continue;
       const key = evalKey(i);
-      const e = seen.get(key) ?? { key, label: `${i.eval.name} (${i.eval.version})`, n: 0 };
-      e.n += 1;
+      const e = seen.get(key) ?? { key, label: i.eval.name, n: 0 };
+      if (filter === 'all' || i.status === filter) e.n += 1;
       seen.set(key, e);
     }
-    return [...seen.values()];
-  }, [issues]);
+    return [...seen.values()].filter((e) => e.n > 0).sort((a, b) => a.label.localeCompare(b.label));
+  }, [issues, filter]);
+  const ofStatus = issues.filter((i) => filter === 'all' || i.status === filter).length;
   const inEval = useMemo(() => issues.filter((i) => !evalFilter || evalKey(i) === evalFilter), [issues, evalFilter]);
   const shown = useMemo(() => inEval.filter((i) => filter === 'all' || i.status === filter), [inEval, filter]);
   const chosen = shown.filter((i) => picked.has(i.id));
@@ -77,30 +79,38 @@ export function KnownErrorsTable({
   const count = (s: IssueStatus) => inEval.filter((i) => i.status === s).length;
   const cls = 'h-6 px-2 text-[11px]';
   const multi = slug === null;
-  const columns = 4 + (admin ? 2 : 0) + (multi ? 1 : 0);
+  const columns = 5 + (admin ? 2 : 0) + (multi ? 1 : 0);
+
+  const chip = (key: string, label: string, n: number) => (
+    <button
+      key={key || 'all'}
+      type="button"
+      aria-pressed={evalFilter === key}
+      onClick={() => {
+        setEvalFilter(key);
+        setPicked(new Set());
+      }}
+      className={cn(
+        'cursor-pointer rounded-full border px-2.5 py-0.5 text-[11px] transition-colors',
+        evalFilter === key
+          ? 'border-sky-800 bg-sky-800 text-white'
+          : 'border-slate-200 bg-white text-slate-700 hover:border-sky-300 hover:bg-sky-50',
+      )}
+    >
+      {label} <span className={evalFilter === key ? 'text-sky-100' : 'text-slate-400'}>{n}</span>
+    </button>
+  );
 
   return (
     <div className="flex flex-col gap-2">
+      {multi && evals.length > 1 && (
+        <div role="group" aria-label="Filter by evaluation" className="flex flex-wrap gap-1.5">
+          {chip('', 'All', ofStatus)}
+          {evals.map((e) => chip(e.key, e.label, e.n))}
+        </div>
+      )}
       {admin && (
         <div className="flex flex-wrap items-center gap-2">
-          {multi && (
-            <SelectNative
-              aria-label="Eval"
-              value={evalFilter}
-              onChange={(ev) => {
-                setEvalFilter(ev.target.value);
-                setPicked(new Set());
-              }}
-              className="h-7 w-auto text-xs sm:h-7 sm:text-xs"
-            >
-              <option value="">All evals ({issues.length})</option>
-              {evals.map((e) => (
-                <option key={e.key} value={e.key}>
-                  {e.label} ({e.n})
-                </option>
-              ))}
-            </SelectNative>
-          )}
           <SegmentedControl
             label="Status"
             small
@@ -142,8 +152,8 @@ export function KnownErrorsTable({
           </Button>
         </div>
       )}
-      {/* Under `sm`, each row is a card: the eval and the error, then the sample, the note and the
-          count of failed models. */}
+      {/* Under `sm`, each row is a card: the eval and the error, then the sample, the note, who found
+          it and the count of failed models. */}
       <div className="overflow-x-auto rounded-md border border-slate-200 bg-white">
         <table className="w-full text-left text-xs max-sm:block">
           <thead className="bg-slate-50 text-[11px] text-slate-500 max-sm:hidden">
@@ -158,10 +168,11 @@ export function KnownErrorsTable({
                   />
                 </th>
               )}
-              {multi && <th className="px-3 py-2 font-medium">Eval</th>}
+              {multi && <th className="px-3 py-2 font-medium">Evaluation</th>}
               <th className="px-3 py-2 font-medium">Sample</th>
               <th className="px-3 py-2 font-medium">Error</th>
               <th className="px-3 py-2 font-medium">Note</th>
+              <th className="min-w-40 px-3 py-2 font-medium whitespace-nowrap">Reported By</th>
               <th className="px-3 py-2 text-center font-medium whitespace-nowrap">Failed when found</th>
               {admin && <th className="px-3 py-2 font-medium">Status</th>}
             </tr>
@@ -209,10 +220,24 @@ export function KnownErrorsTable({
                   <div className="font-sans text-[10px] text-slate-400">{i.split.replaceAll('_', ' ')}</div>
                 </td>
                 <td className="px-3 py-2 whitespace-nowrap text-slate-700 max-sm:col-start-2 max-sm:row-start-1 max-sm:text-right max-sm:font-medium">
-                  {kindLabel(i.kind)}
+                  {issueLabel(i)}
                 </td>
                 <td className="px-3 py-2 text-slate-700 max-sm:col-span-2">
                   {i.note ?? <span className="text-slate-400 italic">{hiddenText}</span>}
+                </td>
+                <td
+                  className={cn(
+                    'px-3 py-2 text-slate-700 max-sm:col-span-2 max-sm:text-[11px] max-sm:before:text-slate-500 max-sm:before:content-["Reported_by:_"]',
+                    !i.credits.length && !i.reports.length && 'max-sm:hidden',
+                  )}
+                >
+                  {i.reports.length ? (
+                    <ReportLinks reports={i.reports} />
+                  ) : i.credits.length ? (
+                    <CreditNames credits={i.credits} className="text-sky-800" />
+                  ) : (
+                    <span className="text-slate-400">—</span>
+                  )}
                 </td>
                 <td className="px-3 py-2 text-center text-slate-500 tabular-nums max-sm:col-span-2 max-sm:text-left max-sm:text-[11px] max-sm:before:content-['Failed_when_found:_']">
                   {i.found ?? '—'}

@@ -4,7 +4,7 @@ import Link from '@/components/link';
 import { NavSection } from '@/components/nav/nav-section';
 import { Page, PageHeader } from '@/components/page';
 import { versionRule } from '@/lib/runs/terms';
-import { ISSUE_KINDS, kindLabel } from '@/lib/sample-issues';
+import { issueLabel } from '@/lib/sample-issues';
 import { getEval } from '@/lib/server/catalog';
 import { versionIssues, withReadableNotes } from '@/lib/server/sample-issues';
 import { sampleAccess } from '@/lib/server/terms';
@@ -33,9 +33,11 @@ export default async function KnownErrorsPage({ params }: Props) {
   const issues = withReadableNotes(await versionIssues(version.id, admin), () => readable);
   const confirmed = issues.filter((i) => i.status === 'confirmed');
   const reports = e.links.filter((l) => l.kind === 'error_report');
-  const kinds = Object.keys(ISSUE_KINDS)
-    .map((k) => [k, confirmed.filter((i) => i.kind === k).length] as const)
-    .filter(([, n]) => n > 0);
+  // Counts by label, note-only last.
+  const kinds = [...new Set(confirmed.map(issueLabel))]
+    .sort((a, b) => Number(a === 'Note only') - Number(b === 'Note only'))
+    .map((k) => [k, confirmed.filter((i) => issueLabel(i) === k).length] as const);
+  const noteOnly = confirmed.some((i) => i.effect === 'note');
 
   return (
     <Page>
@@ -61,11 +63,18 @@ export default async function KnownErrorsPage({ params }: Props) {
           of the samples that most models fail, and our staff confirm each one.
         </p>
         <p>
-          The eval page does not count the confirmed samples: its{' '}
+          The eval page does not count the confirmed samples, except the note-only ones: its{' '}
           <span className="font-medium">Adjusted Pass Rate</span> and Pass / Fail counts leave them out, and the models
           rank by the adjusted pass rate. The headline metric that the eval reports still includes them. If you find
           another error, tell us with the Report button.
         </p>
+        {noteOnly && (
+          <p>
+            <span className="font-medium">Note only</span> samples have an error that does not change the grade, for
+            example a mistake in a reference solution that does not change which answers pass. They still count toward
+            the pass rates; the note is there for readers.
+          </p>
+        )}
         {reports.length > 0 && (
           <p>
             We reported dataset errors to the maintainers:{' '}
@@ -87,7 +96,7 @@ export default async function KnownErrorsPage({ params }: Props) {
         )}
         <p className="text-slate-500">
           {confirmed.length
-            ? `${confirmed.length} confirmed: ${kinds.map(([k, n]) => `${n} ${kindLabel(k).toLowerCase()}`).join(', ')}.`
+            ? `${confirmed.length} confirmed: ${kinds.map(([k, n]) => `${n} ${k.toLowerCase()}`).join(', ')}.`
             : 'No confirmed known errors yet.'}
           {admin && ` ${issues.length - confirmed.length} more proposed or rejected (only admins see them).`}
         </p>

@@ -5,6 +5,7 @@ import { titleCase } from '@/lib/format';
 import { newestVersionFirst } from '@/lib/latest-runs';
 import { better, methodPath, oneEach, subjectBoard, valueKey, variantMedians, variantPath } from '@/lib/methods';
 import { plainText } from '@/lib/org-research';
+import { creditsOf, kindLabel } from '@/lib/sample-issues';
 import { LISTED_METHOD, modelPath, SHOWN_MODEL } from '@/lib/server/catalog';
 import { loadMethodBenchmarks, methodBenchmarks, type MethodBenchmark } from '@/lib/server/method-benchmarks';
 import { getEvalBoard } from '@/lib/server/methods';
@@ -63,6 +64,8 @@ export type SiteFeedEntry = {
   versionBy?: string;
   /** new_variant: who submitted it, when not its authors. */
   submittedBy?: string;
+  /** eval_data_fix: who found the known errors, when someone outside the staff reported them. */
+  foundBy?: string;
   /** new_eval and new_eval_version of a methods eval: its top 3. */
   top?: FeedTop;
   /** new_eval, new_eval_version: what the eval evaluates. */
@@ -110,6 +113,22 @@ const names = (list: unknown) =>
 
 /** The first sentence of `text`: up to the first ".", "!" or "?" before a space or the end. */
 export const firstSentence = (text: string) => text.match(/^[\s\S]*?[.!?](?=\s|$)/)?.[0] ?? text;
+
+const samples = (n: number) => `${n} ${n === 1 ? 'sample' : 'samples'}`;
+
+/** What a data fix changed, from its known errors that are still confirmed: "Excluded 1 sample from
+ * the pass rates (label error). Added a note to 4 samples." */
+export function dataFixText(issues: { kind: string; effect: string }[]): string {
+  const excluded = issues.filter((i) => i.effect === 'exclude');
+  const noted = issues.length - excluded.length;
+  const kinds = [...new Set(excluded.map((i) => kindLabel(i.kind).toLowerCase()))].join(', ');
+  return [
+    excluded.length && `Excluded ${samples(excluded.length)} from the pass rates (${kinds}).`,
+    noted && `Added a note to ${samples(noted)}.`,
+  ]
+    .filter(Boolean)
+    .join(' ');
+}
 
 /** The places of the variant at `href` on the method evals, the best first. */
 export function variantResults(benches: MethodBenchmark[], href: string): VariantResult[] {
@@ -339,6 +358,17 @@ async function loadSiteFeed(): Promise<SiteFeedEntry[]> {
       : undefined;
   };
   const ranked = new Set(benches.filter((b) => b.ranked.length).map((b) => b.slug));
+  // Data fixes: their known errors that are still confirmed.
+  const fixIds = events.flatMap((e) => (e.kind === 'eval_data_fix' ? ((e.data as SiteEventData).issues ?? []) : []));
+  const fixIssues = new Map(
+    (fixIds.length
+      ? await prisma.evalSampleIssue.findMany({
+          where: { id: { in: fixIds }, status: 'confirmed' },
+          select: { id: true, kind: true, effect: true, credits: true },
+        })
+      : []
+    ).map((i) => [i.id, i]),
+  );
   // New runs on method evals: the models, the variants and credits of their artifacts, and each
   // variant's place on each model.
   const runEvents = events.filter((e) => e.kind === 'new_method_eval_runs' && e.evalSlug);
@@ -611,6 +641,22 @@ async function loadSiteFeed(): Promise<SiteFeedEntry[]> {
           text: v.summary ?? undefined,
           method: { label: m.displayName, href: methodPath(m.slug) },
           results: variantResults(benches, href).filter((r) => r.of > 1),
+        });
+        break;
+      }
+      case 'eval_data_fix': {
+        const issues = (data.issues ?? []).flatMap((id) => fixIssues.get(id) ?? []);
+        if (!ev || !issues.length) break;
+        const credits = issues.flatMap((i) => creditsOf(i.credits));
+        out.push({
+          ...base,
+          href: `${evalHref}/known-errors`,
+          title: ev.displayName,
+          eval: ev.slug,
+          version: e.evalVersion ?? undefined,
+          subject,
+          foundBy: names(credits.filter((c, i) => credits.findIndex((x) => x.name === c.name) === i)),
+          text: e.summary ?? dataFixText(issues),
         });
         break;
       }

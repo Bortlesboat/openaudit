@@ -640,6 +640,10 @@ model EvalSampleIssue {
   // For example the review's verdict, and the failed and graded counts when it was made.
   evidence     Json       @default("{}")
   source       String
+  // Who found it, when someone outside the staff reported it (`Credit[]` from the spec).
+  credits      Json       @default("[]")
+  // The reports of it to the dataset maintainers, ours or the finder's: [{ url, title? }].
+  reports      Json       @default("[]")
   // The email of the staff member who confirmed or rejected it.
   reviewedBy   String?
   reviewedAt   DateTime?  @db.Timestamptz(3)
@@ -1434,7 +1438,7 @@ model DeployHumanReview {
 model SiteEvent {
   id          String   @id @default(uuid(7)) @db.Uuid
   key         String   @unique
-  // model_audited | new_eval | new_eval_suite | new_eval_version | new_method | new_variant | new_leader | new_method_eval_runs
+  // model_audited | new_eval | new_eval_suite | new_eval_version | new_method | new_variant | new_leader | new_method_eval_runs | eval_data_fix
   kind        String
   occurredAt  DateTime @db.Timestamptz(3)
   modelKey    String?

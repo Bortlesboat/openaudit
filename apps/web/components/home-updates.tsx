@@ -213,12 +213,15 @@ function Audit({ audit: a, href, model }: { audit: FeedAudit; href: string; mode
 
 /** The line below the name: a variant's method ("Variant of Sparse Autoencoders"), the authors,
  * and who made a new version when it was someone else ("Gurnee et al. · Version by Leslie
- * Osei-Anane"), or who submitted a variant ("Vafaii et al. · Submitted by David Chanin"). */
+ * Osei-Anane"), or who submitted a variant ("Vafaii et al. · Submitted by David Chanin"), or who
+ * found the known errors of a data fix ("Found by Jane Doe"). */
 function Byline({ e }: { e: SiteFeedEntry }) {
   // A version: its own authors first, then the eval's ("Original by").
-  const text = e.versionBy
-    ? [e.versionBy, e.by && `Original by ${e.by}`].filter(Boolean).join(' · ')
-    : [e.by, e.submittedBy && `Submitted by ${e.submittedBy}`].filter(Boolean).join(' · ');
+  const text = e.foundBy
+    ? `Found by ${e.foundBy}`
+    : e.versionBy
+      ? [e.versionBy, e.by && `Original by ${e.by}`].filter(Boolean).join(' · ')
+      : [e.by, e.submittedBy && `Submitted by ${e.submittedBy}`].filter(Boolean).join(' · ');
   if (!text) return null;
   return (
     <span className="truncate text-[11px] text-slate-400" title={text}>
@@ -322,6 +325,7 @@ export function SiteFeedRow({ entry: e }: { entry: SiteFeedEntry }) {
 /** The hint under a hovered entry: what its box opens. */
 function openHint(e: SiteFeedEntry): string {
   if (e.kind === 'model_audited') return 'Open Results';
+  if (e.kind === 'eval_data_fix') return 'Open Known Errors';
   if (e.eval) return 'Open Evaluation';
   if (e.kind === 'new_eval_suite') return 'Open Suite';
   return 'Open';
@@ -330,7 +334,7 @@ function openHint(e: SiteFeedEntry): string {
 const renderEntry = boxed((e: SiteFeedEntry) => <SiteFeedRow entry={e} />, openHint);
 
 /** The home page's Recent Updates, its left column: models audited, new evaluations and versions, new methods and
- * variants, new runs on method evaluations, and new leaders of method evaluations, newest first (no dates for now), in white
+ * variants, new runs on method evaluations, new leaders of method evaluations, and fixes of evaluation data, newest first (no dates for now), in white
  * rounded boxes on the slate column of the other home columns. More load from `/api/site-feed` as the reader scrolls. */
 export function HomeUpdates({ first, className }: { first: FeedPage<SiteFeedEntry>; className?: string }) {
   return (
