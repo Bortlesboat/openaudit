@@ -1,0 +1,54 @@
+# Pilot: per-layer transcoders (PLTs) on all 26 layers of Gemma 2 2B, TopK, 16k features per layer,
+# on a short 50M-token budget to measure speed and memory before the full runs.
+name: plt-topk-gemma-2-2b-pilot
+variant: per-layer-transcoder
+
+model: google/gemma-2-2b
+model_dtype: torch.bfloat16
+n_layers: 26
+d_model: 2304
+layers: all
+# The same hooks for every variant (CLT included): the MLP's input after its layernorm, and its output.
+hook_in: blocks.{layer}.ln2.hook_normalized
+hook_out: blocks.{layer}.hook_mlp_out
+
+d_sae: 16384
+act_fn: topk
+top_k: 64
+
+dataset:
+  path: monology/pile-uncopyrighted
+  split: train
+  text_column: text
+  # The first train file (about 10B tokens), downloaded before training so a run never streams it.
+  data_files: {train: train/00.jsonl.zst}
+  prefetch: true
+context_size: 1024
+model_batch_size: 8 # context windows per model forward pass
+batch_size: 4096 # tokens per training step
+buffer_size: 32768 # tokens in the shuffle buffer (all 52 hooks, bf16: about 7.8 GB)
+num_workers: 2
+
+total_training_tokens: 50_000_000
+checkpoint_every_tokens: 50_000_000 # resume.pt, for --resume
+log_every: 200
+norm_batches: 8
+grid_search_init_norm: true
+seed: 42
+# Speed (measured on an RTX 5090, same training): metrics on every 50th step and each logging step
+# (1.3x), fused Adam, and a compiled encode (1.35x).
+metrics_every: 50
+fused_adam: true
+compile_encode: true
+
+# Passed to llamascopium's TrainerConfig.
+trainer:
+  lr: 2.0e-4
+  lr_scheduler_name: constantwithwarmup
+  lr_warm_up_steps: 0.02
+  lr_cool_down_steps: 0.2
+  k_warmup_steps: 0
+  auxk_coefficient: 0.03125
+  k_aux: 512
+  amp_dtype: torch.bfloat16
+  clip_grad_norm: 0.0

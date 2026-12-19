@@ -609,7 +609,7 @@ async function sampleDetectorData(version: Version | undefined, slug: string) {
     version && kinds.size
       ? await detectorKeys(version.id, version.scores, new Set(kinds.keys()))
       : { keys: [], kind: 'label' as const };
-  const keyMetrics = version && keys.length ? await sampleMetrics(version, keys) : [];
+  const keyMetrics = version && keys.length ? await sampleMetrics(version, keys, kind) : [];
   const splitCounts = version && keyMetrics.some((m) => m.split) ? await usedSplitCounts(version.id) : null;
   const groups = version && keys.length && Object.hasOwn(TARGET_GROUPS, slug) ? await replyTargets(version.id) : [];
   return { kinds, keys, kind, keyMetrics, splitCounts, groups };

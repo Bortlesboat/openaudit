@@ -1,6 +1,7 @@
 import { InfoPopover } from '@/components/info-popover';
 import type { PromptRow } from '@/components/runs/prompt-preview';
 import { promptOf, seedOf } from '@/lib/runs/auditor-prompt';
+import { GRAPH_KEYS } from '@/lib/runs/circuit-graphs';
 import { READOUT_KEYS } from '@/lib/runs/lens-readout';
 import { NLA_KEYS } from '@/lib/runs/nla-reads';
 import { SWAP_KEYS } from '@/lib/runs/probe-swap';
@@ -291,6 +292,7 @@ export function metadataOf(transcript?: Transcript | null): [string, unknown][] 
     'openauditSettings',
     ...(meta.lensReadout ? READOUT_KEYS : []),
     ...(meta.probeSwap ? SWAP_KEYS : []),
+    ...(meta.circuitGraphs ? GRAPH_KEYS : []),
     ...(meta.wsbReadout ? WSB_KEYS : []),
     ...(meta.nlaReads ? NLA_KEYS : []),
   ]);

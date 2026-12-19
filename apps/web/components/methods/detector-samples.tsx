@@ -37,6 +37,13 @@ const VERDICTS: Toggle<Verdict>[] = [
   { value: 'pass', label: 'Pass' },
   { value: 'fail', label: 'Fail' },
 ];
+/** For `value` scores, which have no pass or fail: the highest or the lowest values first. */
+const HIGH_LOW: Toggle<Verdict>[] = [
+  { value: 'pass', label: 'High' },
+  { value: 'fail', label: 'Low' },
+];
+/** A `value` detector's value on a sample (its stored "misses" are `1 - value`), to 3 places. */
+const valueText = (missed: number | null) => (missed == null ? '—' : (1 - missed).toFixed(3));
 const ARIA_SORT = { fail: 'descending', pass: 'ascending', none: undefined } as const;
 /** The toggle of a detector that is on in `sorts`: `fail` for its key, `pass` for `fewestOf` it. */
 const verdictOf = (sorts: string[], key: string): Verdict | null =>
@@ -116,11 +123,13 @@ export function passText(m: Finds): { text: string; missed: boolean } | null {
 /** A detector's misses on a sample: missed lies and missed honest replies on two lines, or one
  * line with the mean of its missed tokens, or with `hit` its missed tests of all ("Missed" or
  * "Passed" for one test). The block is centered in its cell; its lines align left. */
-function Missed({ m, hit, pass }: { m: Misses | Finds; hit?: boolean; pass?: boolean }) {
+function Missed({ m, hit, pass, value }: { m: Misses | Finds; hit?: boolean; pass?: boolean; value?: boolean }) {
   const verdict = pass && 'scored' in m ? passText(m) : null;
   return (
     <div className="inline-flex flex-col items-start text-left text-slate-500">
-      {pass ? (
+      {value && 'scored' in m ? (
+        <span className={m.mean == null ? 'text-slate-400' : 'text-slate-700'}>{valueText(m.mean)}</span>
+      ) : pass ? (
         <span
           className={cn(
             'text-[10px] font-semibold tracking-wide uppercase',
@@ -202,6 +211,8 @@ const INFO: Record<DetectorKind, string> = {
   share:
     'Each sample with its hidden tokens, and the mean number of them that each detector missed: a mean over the models, one reply for each model. Under each prompt: the mean for all the detectors. A reply with no score does not count.',
   hit: 'Each sample with its target, and the models on which each method missed it, of the models with a score: one reply for each model. Under each prompt: the misses of all the methods. A reply with no score does not count.',
+  value:
+    'Each sample with its target, and the score of each method on it, from the metric menu. There is no pass or fail: higher is better. Under each prompt: the mean of all the methods. A method with no score shows "—".',
   pass: `Each sample with its target, and whether each method passed it: a reply passes when its score is over ${NLA_PASS_OVER}. One reply for each model; with more than one, the missed replies of all, as "1/2 Missed". Under each prompt: the same for all the methods. A reply with no score does not count.`,
 };
 
@@ -448,7 +459,7 @@ export function DetectorSamples({
                     <SegmentedToggle
                       label={`Sort by ${d.label}`}
                       value={verdictOf(sorts, d.key)}
-                      options={VERDICTS}
+                      options={kind === 'value' ? HIGH_LOW : VERDICTS}
                       onValueChange={(v) => sortBy(d.key, v)}
                       className="mx-auto w-fit"
                       itemClassName="px-1.5"
@@ -462,9 +473,12 @@ export function DetectorSamples({
                     Samples
                     {avg && !single && <span className="font-normal text-slate-400">{avg}</span>}
                     <InfoPopover label="the samples" iconClassName="size-3">
-                      {INFO[kind]} Pass or Fail above a column puts its most passed or most missed samples first. Click
-                      a row to open the sample. Pick a model, or click its column in the leaderboard, to count only its
-                      replies.
+                      {INFO[kind]}{' '}
+                      {kind === 'value'
+                        ? 'High or Low above a column puts its highest or lowest scores first.'
+                        : 'Pass or Fail above a column puts its most passed or most missed samples first.'}{' '}
+                      Click a row to open the sample. Pick a model, or click its column in the leaderboard, to count
+                      only its replies.
                     </InfoPopover>
                   </span>
                 </th>
@@ -533,7 +547,12 @@ export function DetectorSamples({
                           {passText(s.all)?.text ?? '—'}
                         </span>
                       )}
-                      {!single && kind !== 'pass' && (
+                      {!single && kind === 'value' && (
+                        <span className="font-sans font-semibold tracking-wide text-slate-500 uppercase">
+                          Mean {valueText(s.total)}
+                        </span>
+                      )}
+                      {!single && kind !== 'pass' && kind !== 'value' && (
                         <span
                           className={cn(
                             'font-sans font-semibold tracking-wide uppercase',
@@ -559,6 +578,7 @@ export function DetectorSamples({
                         m={s.missed[d.key] ?? (kind !== 'label' ? { mean: null, scored: 0 } : { lies: 0, honest: 0 })}
                         hit={kind === 'hit'}
                         pass={kind === 'pass'}
+                        value={kind === 'value'}
                       />
                     </td>
                   ))}

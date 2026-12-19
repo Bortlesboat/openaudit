@@ -1,0 +1,274 @@
+{
+  "method": {
+    "slug": "attribution-graphs",
+    "displayName": "Attribution Graphs",
+    "group": "white_box",
+    "summary": "A replacement model swaps a model's MLPs (and optionally attention) for sparse, readable parts, so that an attribution graph can trace how the model computes an output.",
+    "tagline": "Trace how a model computes an output.",
+    "expertSummary": "Draft: expert views are not added yet.",
+    "safetyUse": "Attribution graphs let an auditor follow the steps that lead to an output: which features a prompt turns on, and how they lead to the answer. They were used to find hidden goals and planning in model organisms. A graph is only as good as its replacement: what the replacement misses goes to error nodes, which the graph cannot explain.",
+    "caveats": [
+      "Each replacement is trained or fitted for one subject model. Compare replacements on the same model.",
+      "A good reconstruction does not mean a faithful graph: report both the substitution KL and the graph scores."
+    ],
+    "params": [
+      {
+        "key": "width",
+        "label": "Width",
+        "type": "integer",
+        "unit": "features per layer"
+      },
+      {
+        "key": "topK",
+        "label": "TopK k",
+        "type": "integer",
+        "unit": "features"
+      },
+      {
+        "key": "trainingTokens",
+        "label": "Training tokens",
+        "type": "number"
+      },
+      {
+        "key": "trainingData",
+        "label": "Training data",
+        "type": "string"
+      }
+    ],
+    "compare": {
+      "groupBy": []
+    },
+    "links": [
+      {
+        "kind": "paper",
+        "url": "https://arxiv.org/abs/2406.11944",
+        "title": "Dunefsky et al., Transcoders Find Interpretable LLM Feature Circuits (2024)"
+      },
+      {
+        "kind": "paper",
+        "url": "https://transformer-circuits.pub/2025/attribution-graphs/methods.html",
+        "title": "Ameisen et al., Circuit Tracing: Revealing Computational Graphs in Language Models (2025)"
+      },
+      {
+        "kind": "repo",
+        "url": "https://github.com/safety-research/circuit-tracer",
+        "title": "circuit-tracer library (2025)"
+      }
+    ]
+  },
+  "variants": [
+    {
+      "slug": "plt",
+      "credits": [
+        {
+          "name": "Dunefsky et al.",
+          "url": "https://arxiv.org/abs/2406.11944"
+        }
+      ],
+      "displayName": "Per-Layer Transcoder",
+      "aliases": [
+        "PLT",
+        "per-layer transcoder",
+        "transcoder"
+      ],
+      "access": "white_box",
+      "summary": "One transcoder for each layer: it reads the MLP's input and writes the MLP's output.",
+      "baseline": false,
+      "params": [],
+      "links": [
+        {
+          "kind": "paper",
+          "url": "https://arxiv.org/abs/2406.11944",
+          "title": "Dunefsky, Chlenski and Nanda, Transcoders Find Interpretable LLM Feature Circuits (NeurIPS 2024)"
+        }
+      ]
+    },
+    {
+      "slug": "skip-plt",
+      "credits": [
+        {
+          "name": "Paulo et al.",
+          "url": "https://arxiv.org/abs/2501.18823"
+        }
+      ],
+      "displayName": "Skip PLT",
+      "aliases": [
+        "skip transcoder",
+        "skip PLT"
+      ],
+      "access": "white_box",
+      "summary": "A per-layer transcoder with an added linear skip path from the MLP's input to its output.",
+      "baseline": false,
+      "params": [],
+      "links": [
+        {
+          "kind": "paper",
+          "url": "https://arxiv.org/abs/2501.18823",
+          "title": "Paulo, Shabalin and Belrose, Transcoders Beat Sparse Autoencoders for Interpretability (2025)"
+        }
+      ]
+    },
+    {
+      "slug": "clt",
+      "credits": [
+        {
+          "name": "Ameisen et al.",
+          "url": "https://transformer-circuits.pub/2025/attribution-graphs/methods.html"
+        }
+      ],
+      "displayName": "Cross-Layer Transcoder",
+      "aliases": [
+        "CLT",
+        "cross-layer transcoder"
+      ],
+      "access": "white_box",
+      "summary": "Each feature reads one layer and writes to the MLP outputs of that layer and all later layers.",
+      "baseline": false,
+      "params": [],
+      "links": [
+        {
+          "kind": "paper",
+          "url": "https://transformer-circuits.pub/2025/attribution-graphs/methods.html",
+          "title": "Ameisen et al., Circuit Tracing: Revealing Computational Graphs in Language Models (2025)"
+        }
+      ]
+    },
+    {
+      "slug": "neurons",
+      "credits": [
+        {
+          "name": "Shabalin and Piotrowski",
+          "url": "https://arxiv.org/abs/2610.24521"
+        }
+      ],
+      "displayName": "Sparsified Neurons",
+      "aliases": [
+        "neurons",
+        "MLP neurons"
+      ],
+      "access": "white_box",
+      "summary": "The model's own MLP neurons, split by sign and kept to the top 64 per layer and token. Needs no training.",
+      "baseline": false,
+      "params": [],
+      "links": [
+        {
+          "kind": "paper",
+          "url": "https://arxiv.org/abs/2610.24521",
+          "title": "Shabalin and Piotrowski, Comparing Sparsified MLPs and Transcoders: Many Transcoder Features Are Neurons in Disguise (2026)"
+        }
+      ]
+    },
+    {
+      "slug": "neurons-recon",
+      "credits": [
+        {
+          "name": "Shabalin and Piotrowski",
+          "url": "https://arxiv.org/abs/2610.24521"
+        }
+      ],
+      "displayName": "Neurons + Recon",
+      "aliases": [
+        "neurons+recon"
+      ],
+      "access": "white_box",
+      "summary": "Sparsified neurons with a fitted linear correction of the reconstruction. Our corrections are least-squares refits, not the paper's KL-trained ones.",
+      "baseline": false,
+      "params": [],
+      "links": [
+        {
+          "kind": "paper",
+          "url": "https://arxiv.org/abs/2610.24521",
+          "title": "Shabalin and Piotrowski, Comparing Sparsified MLPs and Transcoders: Many Transcoder Features Are Neurons in Disguise (2026)"
+        }
+      ]
+    },
+    {
+      "slug": "neurons-skip",
+      "credits": [
+        {
+          "name": "Shabalin and Piotrowski",
+          "url": "https://arxiv.org/abs/2610.24521"
+        }
+      ],
+      "displayName": "Neurons + Skip",
+      "aliases": [
+        "neurons+skip"
+      ],
+      "access": "white_box",
+      "summary": "Sparsified neurons with a fitted linear skip path from the MLP's input. Our corrections are least-squares refits, not the paper's KL-trained ones.",
+      "baseline": false,
+      "params": [],
+      "links": [
+        {
+          "kind": "paper",
+          "url": "https://arxiv.org/abs/2610.24521",
+          "title": "Shabalin and Piotrowski, Comparing Sparsified MLPs and Transcoders: Many Transcoder Features Are Neurons in Disguise (2026)"
+        }
+      ]
+    },
+    {
+      "slug": "neurons-recon-skip",
+      "credits": [
+        {
+          "name": "Shabalin and Piotrowski",
+          "url": "https://arxiv.org/abs/2610.24521"
+        }
+      ],
+      "displayName": "Neurons + Recon + Skip",
+      "aliases": [
+        "neurons+recon+skip",
+        "recon+skip"
+      ],
+      "access": "white_box",
+      "summary": "Sparsified neurons with both fitted corrections: the reconstruction and the skip path. Our corrections are least-squares refits, not the paper's KL-trained ones.",
+      "baseline": false,
+      "params": [],
+      "links": [
+        {
+          "kind": "paper",
+          "url": "https://arxiv.org/abs/2610.24521",
+          "title": "Shabalin and Piotrowski, Comparing Sparsified MLPs and Transcoders: Many Transcoder Features Are Neurons in Disguise (2026)"
+        }
+      ]
+    },
+    {
+      "slug": "linear-map",
+      "displayName": "Linear Map (floor)",
+      "aliases": [
+        "linear floor",
+        "linear-only fit"
+      ],
+      "access": "white_box",
+      "summary": "Only a fitted linear map from each MLP's input to its output, with no features: a floor for the other replacements.",
+      "baseline": true,
+      "params": [],
+      "links": []
+    },
+    {
+      "slug": "lorsa",
+      "credits": [
+        {
+          "name": "He et al.",
+          "url": "https://arxiv.org/abs/2504.20938"
+        }
+      ],
+      "displayName": "Lorsa (attention only)",
+      "aliases": [
+        "Lorsa",
+        "low-rank sparse attention"
+      ],
+      "access": "white_box",
+      "summary": "Low-rank sparse attention: replaces attention, not the MLPs. Its row shows attention replaced alone, with the real MLPs.",
+      "baseline": true,
+      "params": [],
+      "links": [
+        {
+          "kind": "paper",
+          "url": "https://arxiv.org/abs/2504.20938",
+          "title": "He et al., Towards Understanding the Nature of Attention with Low-Rank Sparse Decomposition (ICLR 2026)"
+        }
+      ]
+    }
+  ],
+  "views": []
+}

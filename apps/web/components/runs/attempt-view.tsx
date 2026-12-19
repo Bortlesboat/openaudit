@@ -31,6 +31,7 @@ import {
 import { FlaggedScroll } from '@/components/runs/flagged-scroll';
 import { WithheldReply } from '@/components/runs/hazard-note';
 import { JlensButton } from '@/components/runs/jlens-button';
+import { CircuitGraphsView } from '@/components/runs/circuit-graphs';
 import { LensReadoutView } from '@/components/runs/lens-readout';
 import { AttemptLogLinks } from '@/components/runs/log-link';
 import { MessageActions } from '@/components/runs/message-actions';
@@ -52,6 +53,7 @@ import { attemptScoreDef, labelAnswer, onScale, rubricVotes, shownScoreNames } f
 import type { AttemptRole } from '@/lib/runs/attempt-settings';
 import { blockText, type AttemptBlock } from '@/lib/runs/blocks';
 import { detectorCalls, detectorsOf } from '@/lib/runs/detectors';
+import { circuitGraphsOf } from '@/lib/runs/circuit-graphs';
 import { lensReadoutOf } from '@/lib/runs/lens-readout';
 import { groupDirections, sampleBar } from '@/lib/runs/main-score';
 import { messageAnchor, messageText, type ThreadSide } from '@/lib/runs/message-link';
@@ -133,6 +135,7 @@ export function AttemptView({
   const audit = shown && auditor?.messages.length ? auditor : undefined;
   const lens = shown ? lensReadoutOf(found.transcript) : null;
   const swap = shown ? probeSwapOf(found.transcript) : null;
+  const graphs = shown ? circuitGraphsOf(found.transcript) : null;
   const wsb = shown ? wsbReadoutOf(found.transcript) : null;
   const nla = shown ? nlaReadsOf(found.transcript) : null;
   const tokens =
@@ -398,6 +401,12 @@ export function AttemptView({
           <LensReadoutView
             readout={lens.readout}
             facts={lens.facts}
+            names={Object.fromEntries(version.scores.map((s) => [s.key, s.displayName]))}
+          />
+        )}
+        {graphs && (
+          <CircuitGraphsView
+            graphs={graphs}
             names={Object.fromEntries(version.scores.map((s) => [s.key, s.displayName]))}
           />
         )}

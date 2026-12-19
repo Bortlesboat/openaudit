@@ -92,7 +92,7 @@ async function boardSamples(evalSlug: string, versionId: string, slug: string) {
     canary: e.eval.canary,
     kind,
     detector: keys.length ? { key, label } : null,
-    metrics: keys.length ? await sampleMetrics(version, [key]) : [],
+    metrics: keys.length ? await sampleMetrics(version, [key], kind) : [],
     ranked: !keys.length && (await anyFailedSample(versionId)),
   };
 }

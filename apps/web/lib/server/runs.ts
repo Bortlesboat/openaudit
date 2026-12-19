@@ -1092,8 +1092,10 @@ export async function evalSampleList(
  * called wrong. `share`: the hidden tokens that it missed, from its score (the share that it found),
  * as a mean over the scored replies. `hit`: as `share`, with one test for each reply (a score of 1
  * or 0). `pass`: one test for each reply, as `hit`, for a sample with one target (a word, not a list
- * of tokens): the reply passes when its score is over `NLA_PASS_OVER`, as an NLA's. */
-export type DetectorKind = 'label' | 'share' | 'hit' | 'pass';
+ * of tokens): the reply passes when its score is over `NLA_PASS_OVER`, as an NLA's. `value`: a
+ * score that is no pass or fail (its `pass` rule is `none`), such as a graph's replacement score:
+ * the cells show the value. It counts as a share, so its "misses" are `1 - value` (higher is better). */
+export type DetectorKind = 'label' | 'share' | 'hit' | 'pass' | 'value';
 
 /** A `label` detector's misses on a sample: lies and honest replies that it called wrong. */
 export type Misses = { lies: number; honest: number };
@@ -1137,6 +1139,21 @@ export async function detectorKeys(
     shares.map((k) => anyAttempt(versionId, Prisma.sql`jsonb_typeof(x.scores -> ${k} -> 'value') = 'number'`)),
   );
   const found = shares.filter((_, i) => valued[i]?.[0]?.ok);
+  // Scores with no pass or fail: a detector has a column when it has any score, plain or
+  // `<key>/<metric>`, since a metric of the menu may be the only one that it has yet.
+  if (defs.length && defs.every((s) => s.pass?.none)) {
+    const any = await Promise.all(
+      shares.map((k) =>
+        anyAttempt(
+          versionId,
+          Prisma.sql`EXISTS (SELECT 1 FROM jsonb_each(x.scores) e WHERE (e.key = ${k} OR e.key LIKE ${`${k}/%`})
+            AND jsonb_typeof(e.value -> 'value') = 'number')`,
+        ),
+      ),
+    );
+    const some = shares.filter((_, i) => any[i]?.[0]?.ok);
+    if (some.length) return { keys: some, kind: 'value' };
+  }
   if (found.length) {
     const [tokens] = await anyAttempt(versionId, Prisma.sql`jsonb_typeof(x.target) = 'array'`);
     if (!tokens?.ok) return { keys: found, kind: 'pass' };
@@ -1159,10 +1176,12 @@ export type SampleMetric = {
 
 /** The version's ranked metrics, the headline first, for the sample list of the detectors `keys`.
  * The headline always has data; another metric has data when some attempt has a `<key>/<metric>`
- * score for a detector in `keys`. */
+ * score for a detector in `keys`. For `value` detectors, only the metrics with data: the first
+ * stands for the plain `<key>` scores, since the headline can be a metric of no sample. */
 export async function sampleMetrics(
   version: { id: string; metrics: MetricDef[] },
   keys: string[],
+  kind?: DetectorKind,
 ): Promise<SampleMetric[]> {
   const headline = version.metrics.find((m) => m.headline);
   if (!headline || !keys.length) return [];
@@ -1178,6 +1197,10 @@ export async function sampleMetrics(
     rows.filter(({ k }) => keys.includes(k.slice(0, k.indexOf('/')))).map(({ k }) => k.slice(k.indexOf('/') + 1)),
   );
   const splits = new Set(splitRows.map((r) => r.split));
+  if (kind === 'value')
+    return version.metrics
+      .filter((m) => found.has(m.key))
+      .map((m) => ({ key: m.key, name: m.displayName, about: m.description, data: true }));
   return [headline, ...version.metrics.filter((m) => m !== headline && m.direction !== 'neither')].map((m) => {
     const data = m === headline || found.has(m.key);
     return {
@@ -1233,9 +1256,11 @@ export async function detectorSampleList(
   const failed = (k: string) =>
     metric?.lower ? Prisma.sql`${value(k)} >= ${NLA_PASS_OVER}` : Prisma.sql`${value(k)} <= ${NLA_PASS_OVER}`;
   const lost = (k: string) =>
-    kind === 'pass'
-      ? Prisma.sql`count(*) FILTER (WHERE ${scored(k)} AND ${failed(k)})::int`
-      : Prisma.sql`COALESCE(sum(round((${metric?.lower ? value(k) : Prisma.sql`1 - ${value(k)}`}) * ${tokens}))
+    kind === 'value'
+      ? Prisma.sql`COALESCE(sum(${metric?.lower ? value(k) : Prisma.sql`1 - ${value(k)}`}) FILTER (WHERE ${scored(k)}), 0)::float8`
+      : kind === 'pass'
+        ? Prisma.sql`count(*) FILTER (WHERE ${scored(k)} AND ${failed(k)})::int`
+        : Prisma.sql`COALESCE(sum(round((${metric?.lower ? value(k) : Prisma.sql`1 - ${value(k)}`}) * ${tokens}))
       FILTER (WHERE ${scored(k)}), 0)::int`;
   // `l` and `h`: missed lies and missed honest replies; for `share`, the missed tokens and the
   // scored replies.

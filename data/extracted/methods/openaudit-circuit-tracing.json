@@ -1,0 +1,450 @@
+{
+  "source": {
+    "runner": "https://github.com/decoderesearch/openaudit/tree/main/data/scripts/circuit-tracing",
+    "inputs": {
+      "bos/plt-attnerr/summary.json": "6f80a3351e4797537ffdbed54a91dae629278590f3e43515548825f5b677b0bc",
+      "bos/plt/summary.json": "d930c62a22e8a475cf02b923c41dc0b522e1b6f2879acb849280cd51df9439f1",
+      "bos/skip-attnerr/summary.json": "b8dc16c8f8e7525c006f721d974bb82a48c082e5041ba2c56486595777019cbe",
+      "bos/skip/summary.json": "0995f6ac07306f1cc5c2dd8befd08e7f3f703d2c01f26d38deb6169e1fb42ca5",
+      "fill/s/clt-attnerr/s0/summary.json": "11b9fd4d01a9ed220fbe66ee8ce89802259d7be02431de0f42b2b3e1a7d25b69",
+      "fill/s/clt-attnerr/s1/summary.json": "07bac789138b8bab60dc5a82d4b0b0015f535e21826920f4bc39827c99a30c9c",
+      "fill/s/clt-attnerr/s2/summary.json": "f679ecf0f7395521f4621c9a3840ab2674ec43fcc5fdebb5772e7ed4418203c1",
+      "fill/s/clt-attnerr/s3/summary.json": "01b909df9f3956856eceb2ac6197d9a2e0ea972371aa276ad97e7a2dfbe77c7b",
+      "fill/s/clt-attnerr/s4/summary.json": "7bc0e38cdde640862c8511bc45be913f7774a5134fe27adc0145e50e7f19c549",
+      "fill/s/clt-attnerr/s5/summary.json": "9d4f47d5c77234220757177efbe36adf6729b147ab5b3c7490adcf8e46b123cc",
+      "fill/s/clt-attnerr/s6/summary.json": "0bedad2179b183648eb4360e7171c734c686a1f77ebb15e9031be515c4a201a0",
+      "fill/s/clt-attnerr/s7/summary.json": "413a30838551f02bc546db943f497ee43c007098ef34e54a5901f621e71846e9",
+      "fill/s/lorsa-clt/s0/summary.json": "5b444ac4f69369ac049676c0bebac4fe02997a0565c76fb81d2a73875c772097",
+      "fill/s/lorsa-clt/s1/summary.json": "88a270af945fe0b6bdaf6851cf8dee94f953a4b5b6561a851959dee7265a9d88",
+      "fill/s/lorsa-clt/s2/summary.json": "7b8001e53d6b939a8ec60cea42ce577dbc22bd29269190f282d946f84b5bae5d",
+      "fill/s/lorsa-clt/s3/summary.json": "91c8b8a3ec1cc4b1f11bd5e98af9fe46b0ec799efa4910e27fb021ce2de00806",
+      "fill/s/lorsa-clt/s4/summary.json": "10916b766a5a2bbf7a8ba73e4ab07ace377631ef0199655226a197c459237a27",
+      "fill/s/lorsa-clt/s5/summary.json": "9072b505846387d6bde382cc6722f33b7ba6058f9871ab6a5de761bb924ed78f",
+      "fill/s/lorsa-clt/s6/summary.json": "79a3df662330314c2983dcc48ed9053ac050f3b80d990c475f7ac600085b3658",
+      "fill/s/lorsa-clt/s7/summary.json": "77155007f9974de81d7bf7f090284ddf7cdbb72a82f9c1480400b47606016dc3",
+      "fix/clt-score-0/scores.jsonl": "e01935dc532afdc0fcfa10e2982dc3a8a9255562eb461c413616f23716d5de85",
+      "fix/clt-score-1/scores.jsonl": "3f736ee8e6d7c298fdbc25821b30a39033a68173fb155535c18b77cdaa39f17c",
+      "fix/clt-score-2/scores.jsonl": "7aeffb8188668e93c655cf2811289bb5ca8551add3be37a2d43abf08e496a6de",
+      "fixed/s/lorsa-neurons-recon-skip/s0/summary.json": "627b6db5ebcb00eb1fae5768feeb0e3e47324977b10f662114b235c0fe241aa0",
+      "fixed/s/lorsa-neurons-recon-skip/s1/summary.json": "968a60e040e64b229bc8ba7e1982a14d45784c1cc8a555969b1a7f4009aa3fb5",
+      "fixed/s/lorsa-neurons-recon-skip/s2/summary.json": "9fa6719256316b746095653e3f77e969f996543b8f6a5de65e6dba7d11ab0d30",
+      "fixed/s/lorsa-neurons-recon-skip/s3/summary.json": "423c7f873e0f557cd5bd130ebbef4a46f8f5f404e6025a81fe4723de7effab9e",
+      "fixed/s/lorsa-neurons-recon-skip/s4/summary.json": "c7b9006c3a088097572c37b2b605431be1aded74688f9e7bab0ccdc89c71b1f3",
+      "fixed/s/lorsa-neurons-recon-skip/s5/summary.json": "96323643a97625fba130a737a3019401cb787e120979abd268ed6b10be3721de",
+      "fixed/s/lorsa-neurons-recon-skip/s6/summary.json": "4fe853baac658bf15c7618ae75a1deab9a7b8a11578ed385066118bfba834fbd",
+      "fixed/s/lorsa-neurons-recon-skip/s7/summary.json": "fa53b5d4e9580cae6d8b4f0e30c5ff26f1c64742f4b0cedd8787a476ba234351",
+      "fixed/s/lorsa-neurons-recon/s0/summary.json": "fd19a369c8c279d34f59d91e16e215cf4692719073e9b46bcee2c5ce2c67ded6",
+      "fixed/s/lorsa-neurons-recon/s1/summary.json": "184e141c817dd9524f40cd55c1be6141e0daf3bc357c43639ddb326552e6563f",
+      "fixed/s/lorsa-neurons-recon/s2/summary.json": "2d30b12457410f25e6ef3412e4559a61e38466001ae824ed971bf78ceeab82b5",
+      "fixed/s/lorsa-neurons-recon/s3/summary.json": "538429fa9c20670cebd58bd8a2b5519e597a422e1236d7560d348af8b24c3183",
+      "fixed/s/lorsa-neurons-recon/s4/summary.json": "3da99fa8b57d9472607cfe124e2f1331f8d3417c85c9c1d2f4992a3a70f3e579",
+      "fixed/s/lorsa-neurons-recon/s5/summary.json": "7b5a9384582148baa33edd0eeba495639b43f7f002f65485ec53512e00b33a5b",
+      "fixed/s/lorsa-neurons-recon/s6/summary.json": "f62074cffe2a06ebfd097fbd8df4b481981a5f43398c1031ba54c9144e89a97c",
+      "fixed/s/lorsa-neurons-recon/s7/summary.json": "13673de835f4f4bec909a469d8ed4d92ecd9bbcd01804f7087c108589c56bb4c",
+      "fixed/s/lorsa-neurons-skip/s0/summary.json": "952e0ef25bc9aa10f1e499fb193a95c9f859e1917585fc1a0843df56b21f17df",
+      "fixed/s/lorsa-neurons-skip/s1/summary.json": "5651aca4903de7b9192ee802e0d135ace121b9a41b754ff1148c87cdce519985",
+      "fixed/s/lorsa-neurons-skip/s2/summary.json": "910e779f54a7b8cc3b66a911bc3320a19fd30b2fbbf01b615d1305b67a2d2407",
+      "fixed/s/lorsa-neurons-skip/s3/summary.json": "f7e8ab40064e0fd0952d093340f5340d8ae50e5f03b02a4e67b313c33e30647f",
+      "fixed/s/lorsa-neurons-skip/s4/summary.json": "7a115aaeeb9b01207259f72b631c760221adecb0f399e094cc3a306bfb9017fc",
+      "fixed/s/lorsa-neurons-skip/s5/summary.json": "9298fa63945830f4f14c13200891efa0c227eab1f3187e39565b90a6db8afcff",
+      "fixed/s/lorsa-neurons-skip/s6/summary.json": "57d5b60f1e234f2258e4bc02554fa26f87ab3d25c875f0b30c0b6afd7317f77d",
+      "fixed/s/lorsa-neurons-skip/s7/summary.json": "ed56f8a35e1a5e8a92f9a34824897a4c4e498f78dcfb3214e39b88b3d8b7a25f",
+      "fixed/s/lorsa-neurons/s0/summary.json": "59f1ff270bfc32095664633db9fc53e6127cec5cc2062728f45ea0d76c6c4476",
+      "fixed/s/lorsa-neurons/s1/summary.json": "36ad35c935a30f59061ef73a0431cd5a35c76de68763db52f10dd15ff4b3ab9a",
+      "fixed/s/lorsa-neurons/s2/summary.json": "5853a29c1b53e1c9a4e35b57d2c2a1ab0cfe8f7d44f4ff00e15da8d1fca250c3",
+      "fixed/s/lorsa-neurons/s3/summary.json": "c3b0c3f94f7122e3163abed5b4bc78bb9414f7727d954fdf992db04212fccc28",
+      "fixed/s/lorsa-neurons/s4/summary.json": "f0656f04e0f95cfa9cffdee707bbc31219e03e98c12edc6b5ef09c9abd59a33f",
+      "fixed/s/lorsa-neurons/s5/summary.json": "c8f3b26ebc36d56f709068b84631347fc485f1d98beb18b69d7d36e5ee5249a5",
+      "fixed/s/lorsa-neurons/s6/summary.json": "0571c3f5ddd36eb34710229e6a617b7743287ce67bdc5d07cca5673a43b1dc40",
+      "fixed/s/lorsa-neurons/s7/summary.json": "0c69fba137a8362a128c7660a3be7e2529a11c28596db7d48d3c625765a89669",
+      "kl-eb/fineweb/clt/summary.json": "d611e22ee9ad777812ef4a51c872a773d77e9b682fdfc0b8df00ae6b830ad1f3",
+      "kl-eb/fineweb/linear/summary.json": "4e6a6ae780f1f2a3e0eddda74bf8ce6dc9c8a2db8b10bbd6ba8147a85bbc1e50",
+      "kl-eb/fineweb/lorsa-clt/summary.json": "115cce41dd7ae1c19d9e5bc59224e496d8551862b8949f71bbcf09c5308ab5ab",
+      "kl-eb/fineweb/lorsa-linear/summary.json": "2e10f57b2b99c853f6b7355805be528a7758421327fa3e05410afaadf6860053",
+      "kl-eb/fineweb/lorsa-plt/summary.json": "56e10c33542a3306bda093c9c16f370a999f447cd8874684d52eb435a11b9fae",
+      "kl-eb/fineweb/lorsa-skiptc/summary.json": "ae0642675c633c1661fcb23c71d41f83961f3ac9caa8e1f634655018ac97c70f",
+      "kl-eb/fineweb/lorsa/summary.json": "108c55315d302fcc5e42a02199cfe1c85575f40715861438db8b8737ef965827",
+      "kl-eb/fineweb/plt/summary.json": "8f00e227fb05fcbafe4a60f5fdfd6954f3de0caab01d5e6dc939930d6ebba06c",
+      "kl-eb/fineweb/skiptc/summary.json": "c48ee85cc616640836ccf4f3810b78fe9f9a8f6cbf1a7c30e87a48b08a7be82f",
+      "kl-eb/pile/clt/summary.json": "9ddda92295201a36b8827a8ea6d679829987c6106f26cd42def66b89fd544cd8",
+      "kl-eb/pile/linear/summary.json": "179766d579057253919df43b0f1d816b713d06cbaccf398f43fc93182cc575d4",
+      "kl-eb/pile/lorsa-clt/summary.json": "766df1147dde26e7ca688990272de69e21bdc7545ce777b83a874e3e6c1b33df",
+      "kl-eb/pile/lorsa-linear/summary.json": "3b7baa0a3d26631a7a4c17baba4dcd5cb34d6b17423b1e06fb1333a439464fd9",
+      "kl-eb/pile/lorsa-plt/summary.json": "f4d067cada523abd8c13186090de1d35f56b8f074ee57c99fdcbe1674c7fa392",
+      "kl-eb/pile/lorsa-skiptc/summary.json": "15c8d3c051790353ced0f7c2ad738e3c85f5feb20e6c18a37f37df3e79efc96b",
+      "kl-eb/pile/lorsa/summary.json": "d5e5abad72f4ab782cf88de794534c42acccd7c770c209785178bb905b700b12",
+      "kl-eb/pile/plt/summary.json": "15919e0ffaa8673d83c0cec1e14e1da2b3a5af009ee2df9517f1a1cbc129a60a",
+      "kl-eb/pile/skiptc/summary.json": "185ae7999d846ecd0120fefe93c9a0f8c68ba9a35f8fef7554cf6b561cca7d96",
+      "kl-fixed/lorsa-neurons-recon-skip/summary.json": "9b9c9ad0b28fcdc000de7b712b89ca122c42981c7e03c76fe3e38aae44ddcb0b",
+      "kl-fixed/lorsa-neurons-recon/summary.json": "c0d0d9967bca3933525d6467b6b60b9549e936e06e772fa360322d780386e409",
+      "kl-fixed/lorsa-neurons-skip/summary.json": "0e9f6eb7a58687a70cbeb55c476b455a29b79a5de037de0cd03b427b40d245d9",
+      "kl-fixed/lorsa-neurons/summary.json": "2593351d60ed3f533f93a930f40fb0100cf27f44cc9b3c8cb66f6b4a4057e88e",
+      "kl-fixed/neurons-recon-skip/summary.json": "2681d182fae5687aa3660d6440aef185429c3294ccbba16391642382a5d0bbb1",
+      "kl-fixed/neurons-recon/summary.json": "8a457a0ac4d62e5406a707c79c6a76b50cbab0341889045e81d7d26a1ac1f6c3",
+      "kl-fixed/neurons-skip/summary.json": "ebac0fb152e4b6ee053a157346934c2f59e1b21d0b0618b13001e9256918dfcd",
+      "kl-fixed/neurons/summary.json": "a79d4a2b2c891b6fb50f4eef3fce003dfd7089df8ededf3893ddc4a24bf981f9",
+      "lorsa4/s/lorsa-skiptc/s0/summary.json": "509275f9670e8adc5812f804cca953dbf85d1230feb4b78e365535a3420f3343",
+      "lorsa4/s/lorsa-skiptc/s1/summary.json": "ba170199edb4db0dd8b1482fec8c7c6a395b92027cb3a4e20029b99b686853fe",
+      "lorsa4/s/lorsa-skiptc/s2/summary.json": "6bca9979824933f5502dc92c26d91c4439433e79802122a8fa868fac71648665",
+      "lorsa4/s/lorsa-skiptc/s3/summary.json": "32c55835e00bbe7fb9c71d4f547c56cab25e5f347ed43f54f6c9e8e68836a6e5",
+      "lorsa4/s/lorsa-skiptc/s4/summary.json": "311b6bde34d6161e7bce3006c9b573fde9cd3b272d8a138c46f2a464688c0a7f",
+      "lorsa4/s/lorsa-skiptc/s5/summary.json": "7a6d2a069bc66608f6cf6489ce1185c7e52151511a45c55cf25074f5b6baa19f",
+      "lorsa4/s/lorsa-skiptc/s6/summary.json": "2ff0538066505d5a653e9a3a10f85683e53918b0291376f3847831793c99a02a",
+      "lorsa4/s/lorsa-skiptc/s7/summary.json": "03d88b9ee30a25c95458f6187e0f13124c76eb0c8d5c5d1f1ea93ba1564853fc",
+      "pod2/clt-score/scores.jsonl": "d90f6ee4fad3d806cb3c451a400bdeb2132ce800cf5c314c94f0dd62c80737fe",
+      "pod2/merged/lorsa-plt/summary.json": "00bcd4c18047441b067f3fa55f60a4dcf53af250dd34f939e80f2881f0a72e28"
+    }
+  },
+  "artifacts": [
+    {
+      "key": "openaudit-2026-12/plt/google/gemma-2-2b",
+      "method": "attribution-graphs",
+      "variant": "plt",
+      "displayName": "PLT, Gemma 2 2B (OpenAudit)",
+      "subject": "google/gemma-2-2b",
+      "sites": [
+        {
+          "role": "write",
+          "source": "MLP out, layers 0-25"
+        }
+      ],
+      "params": {
+        "width": 16384,
+        "topK": 64,
+        "trainingData": "monology/pile-uncopyrighted",
+        "trainingTokens": 500000000
+      },
+      "credits": [
+        {
+          "name": "OpenAudit"
+        }
+      ],
+      "results": [
+        {
+          "eval": "circuit-tracing-fidelity",
+          "version": "2026-12",
+          "sourceUrl": "https://github.com/decoderesearch/openaudit/tree/main/data/scripts/circuit-tracing",
+          "metrics": {
+            "kl_mlp": 4.278,
+            "top1_mlp": 0.252,
+            "kl_lorsa_mlp": 4.677,
+            "top1_lorsa_mlp": 0.28,
+            "kl_fineweb_mlp": 4.608,
+            "kl_fineweb_lorsa_mlp": 5.379,
+            "replacement_mlp": 0.738,
+            "completeness_mlp": 0.937,
+            "replacement_lorsa": 0.714,
+            "replacement_attn_err": 0.252,
+            "fvu": 0.31,
+            "depth_deviation": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "openaudit-2026-12/skip-plt/google/gemma-2-2b",
+      "method": "attribution-graphs",
+      "variant": "skip-plt",
+      "displayName": "Skip PLT, Gemma 2 2B (OpenAudit)",
+      "subject": "google/gemma-2-2b",
+      "sites": [
+        {
+          "role": "write",
+          "source": "MLP out, layers 0-25"
+        }
+      ],
+      "params": {
+        "width": 16384,
+        "topK": 64,
+        "trainingData": "monology/pile-uncopyrighted",
+        "trainingTokens": 500000000
+      },
+      "credits": [
+        {
+          "name": "OpenAudit"
+        }
+      ],
+      "results": [
+        {
+          "eval": "circuit-tracing-fidelity",
+          "version": "2026-12",
+          "sourceUrl": "https://github.com/decoderesearch/openaudit/tree/main/data/scripts/circuit-tracing",
+          "metrics": {
+            "kl_mlp": 1.926,
+            "top1_mlp": 0.51,
+            "kl_lorsa_mlp": 4.957,
+            "top1_lorsa_mlp": 0.243,
+            "kl_fineweb_mlp": 2.364,
+            "kl_fineweb_lorsa_mlp": 5.467,
+            "replacement_mlp": 0.626,
+            "completeness_mlp": 0.925,
+            "replacement_lorsa": 0.574,
+            "replacement_attn_err": 0.142,
+            "fvu": 0.21,
+            "depth_deviation": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "openaudit-2026-12/clt/google/gemma-2-2b",
+      "method": "attribution-graphs",
+      "variant": "clt",
+      "displayName": "CLT, Gemma 2 2B (OpenAudit)",
+      "subject": "google/gemma-2-2b",
+      "sites": [
+        {
+          "role": "write",
+          "source": "MLP out, layers 0-25"
+        }
+      ],
+      "params": {
+        "width": 16384,
+        "topK": 64,
+        "trainingData": "monology/pile-uncopyrighted",
+        "trainingTokens": 150000000
+      },
+      "credits": [
+        {
+          "name": "OpenAudit"
+        }
+      ],
+      "results": [
+        {
+          "eval": "circuit-tracing-fidelity",
+          "version": "2026-12",
+          "sourceUrl": "https://github.com/decoderesearch/openaudit/tree/main/data/scripts/circuit-tracing",
+          "metrics": {
+            "kl_mlp": 3.124,
+            "top1_mlp": 0.374,
+            "kl_lorsa_mlp": 3.77,
+            "top1_lorsa_mlp": 0.339,
+            "kl_fineweb_mlp": 3.735,
+            "kl_fineweb_lorsa_mlp": 4.127,
+            "replacement_mlp": 0.709,
+            "completeness_mlp": 0.924,
+            "replacement_lorsa": 0.71,
+            "replacement_attn_err": 0.245,
+            "depth_deviation": 0.82
+          }
+        }
+      ]
+    },
+    {
+      "key": "openaudit-2026-12/neurons/google/gemma-2-2b",
+      "method": "attribution-graphs",
+      "variant": "neurons",
+      "displayName": "Neurons, Gemma 2 2B (OpenAudit)",
+      "subject": "google/gemma-2-2b",
+      "sites": [
+        {
+          "role": "write",
+          "source": "MLP out, layers 0-25"
+        }
+      ],
+      "params": {
+        "topK": 64
+      },
+      "credits": [
+        {
+          "name": "OpenAudit"
+        }
+      ],
+      "results": [
+        {
+          "eval": "circuit-tracing-fidelity",
+          "version": "2026-12",
+          "sourceUrl": "https://github.com/decoderesearch/openaudit/tree/main/data/scripts/circuit-tracing",
+          "metrics": {
+            "kl_mlp": 6.82,
+            "top1_mlp": 0.061,
+            "kl_lorsa_mlp": 6.408,
+            "top1_lorsa_mlp": 0.116,
+            "replacement_lorsa": 0.593
+          }
+        }
+      ]
+    },
+    {
+      "key": "openaudit-2026-12/neurons-recon/google/gemma-2-2b",
+      "method": "attribution-graphs",
+      "variant": "neurons-recon",
+      "displayName": "Neurons + Recon, Gemma 2 2B (OpenAudit)",
+      "subject": "google/gemma-2-2b",
+      "sites": [
+        {
+          "role": "write",
+          "source": "MLP out, layers 0-25"
+        }
+      ],
+      "params": {
+        "topK": 64,
+        "trainingData": "monology/pile-uncopyrighted"
+      },
+      "credits": [
+        {
+          "name": "OpenAudit"
+        }
+      ],
+      "results": [
+        {
+          "eval": "circuit-tracing-fidelity",
+          "version": "2026-12",
+          "sourceUrl": "https://github.com/decoderesearch/openaudit/tree/main/data/scripts/circuit-tracing",
+          "metrics": {
+            "kl_mlp": 4.324,
+            "top1_mlp": 0.187,
+            "kl_lorsa_mlp": 3.85,
+            "top1_lorsa_mlp": 0.275,
+            "replacement_lorsa": 0.658
+          }
+        }
+      ]
+    },
+    {
+      "key": "openaudit-2026-12/neurons-skip/google/gemma-2-2b",
+      "method": "attribution-graphs",
+      "variant": "neurons-skip",
+      "displayName": "Neurons + Skip, Gemma 2 2B (OpenAudit)",
+      "subject": "google/gemma-2-2b",
+      "sites": [
+        {
+          "role": "write",
+          "source": "MLP out, layers 0-25"
+        }
+      ],
+      "params": {
+        "topK": 64,
+        "trainingData": "monology/pile-uncopyrighted"
+      },
+      "credits": [
+        {
+          "name": "OpenAudit"
+        }
+      ],
+      "results": [
+        {
+          "eval": "circuit-tracing-fidelity",
+          "version": "2026-12",
+          "sourceUrl": "https://github.com/decoderesearch/openaudit/tree/main/data/scripts/circuit-tracing",
+          "metrics": {
+            "kl_mlp": 1.699,
+            "top1_mlp": 0.511,
+            "kl_lorsa_mlp": 3.267,
+            "top1_lorsa_mlp": 0.382,
+            "replacement_lorsa": 0.609
+          }
+        }
+      ]
+    },
+    {
+      "key": "openaudit-2026-12/neurons-recon-skip/google/gemma-2-2b",
+      "method": "attribution-graphs",
+      "variant": "neurons-recon-skip",
+      "displayName": "Neurons + Recon + Skip, Gemma 2 2B (OpenAudit)",
+      "subject": "google/gemma-2-2b",
+      "sites": [
+        {
+          "role": "write",
+          "source": "MLP out, layers 0-25"
+        }
+      ],
+      "params": {
+        "topK": 64,
+        "trainingData": "monology/pile-uncopyrighted"
+      },
+      "credits": [
+        {
+          "name": "OpenAudit"
+        }
+      ],
+      "results": [
+        {
+          "eval": "circuit-tracing-fidelity",
+          "version": "2026-12",
+          "sourceUrl": "https://github.com/decoderesearch/openaudit/tree/main/data/scripts/circuit-tracing",
+          "metrics": {
+            "kl_mlp": 1.572,
+            "top1_mlp": 0.527,
+            "kl_lorsa_mlp": 3.473,
+            "top1_lorsa_mlp": 0.36,
+            "replacement_lorsa": 0.577
+          }
+        }
+      ]
+    },
+    {
+      "key": "openaudit-2026-12/linear-map/google/gemma-2-2b",
+      "method": "attribution-graphs",
+      "variant": "linear-map",
+      "displayName": "Linear map, Gemma 2 2B (OpenAudit)",
+      "subject": "google/gemma-2-2b",
+      "sites": [
+        {
+          "role": "write",
+          "source": "MLP out, layers 0-25"
+        }
+      ],
+      "params": {
+        "trainingData": "monology/pile-uncopyrighted"
+      },
+      "credits": [
+        {
+          "name": "OpenAudit"
+        }
+      ],
+      "results": [
+        {
+          "eval": "circuit-tracing-fidelity",
+          "version": "2026-12",
+          "sourceUrl": "https://github.com/decoderesearch/openaudit/tree/main/data/scripts/circuit-tracing",
+          "metrics": {
+            "kl_mlp": 4.528,
+            "top1_mlp": 0.274,
+            "kl_lorsa_mlp": 7.638,
+            "top1_lorsa_mlp": 0.117,
+            "kl_fineweb_mlp": 4.841,
+            "kl_fineweb_lorsa_mlp": 7.81,
+            "fvu": 0.62
+          }
+        }
+      ]
+    },
+    {
+      "key": "openaudit-2026-12/lorsa/google/gemma-2-2b",
+      "method": "attribution-graphs",
+      "variant": "lorsa",
+      "displayName": "Lorsa, Gemma 2 2B (OpenAudit)",
+      "subject": "google/gemma-2-2b",
+      "sites": [
+        {
+          "role": "write",
+          "source": "attention, layers 0-25"
+        }
+      ],
+      "params": {
+        "width": 16384,
+        "topK": 64,
+        "trainingData": "monology/pile-uncopyrighted",
+        "trainingTokens": 500000000
+      },
+      "credits": [
+        {
+          "name": "OpenAudit"
+        }
+      ],
+      "results": [
+        {
+          "eval": "circuit-tracing-fidelity",
+          "version": "2026-12",
+          "sourceUrl": "https://github.com/decoderesearch/openaudit/tree/main/data/scripts/circuit-tracing",
+          "metrics": {
+            "kl_lorsa_mlp": 0.318,
+            "top1_lorsa_mlp": 0.772,
+            "kl_fineweb_lorsa_mlp": 0.402
+          }
+        }
+      ]
+    }
+  ]
+}

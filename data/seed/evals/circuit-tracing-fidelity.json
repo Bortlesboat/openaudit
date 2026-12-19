@@ -1,0 +1,285 @@
+{
+  "eval": {
+    "slug": "circuit-tracing-fidelity",
+    "displayName": "Circuit Tracing Fidelity",
+    "aliases": [
+      "replacement model fidelity",
+      "transcoder fidelity"
+    ],
+    "summary": "Measures how faithfully transcoders and sparsified neurons replace a model's MLPs in attribution graphs.",
+    "description": "Attribution graphs explain a model's output with a replacement model: sparse features stand in for the MLPs (and optionally for attention), and what they miss goes to error nodes. A graph is only as good as its replacement. This eval puts each replacement into Gemma 2 2B and measures how far the model moves.\n\nAll replacements are our own, trained or fitted to match: 16k features per layer, TopK with k=64, on monology/pile-uncopyrighted. Variants: per-layer transcoders (PLT), skip PLT, a cross-layer transcoder (CLT, 150M tokens), the model's own MLP neurons sparsified to the top 64 per layer and token (alone and with a fitted linear correction: recon, skip, or both), and a linear-map-only fit as a floor. Lorsa (low-rank sparse attention, also 16k and k=64) is the attention setting: some metrics replace the MLPs only, others replace attention with Lorsa too.\n\nThe headline is substitution KL: the mean KL divergence between the real model's next-token distribution and the model with every MLP replaced, on 32 held-out Pile windows of 1,024 tokens, with top-1 agreement. Secondary metrics: KL with Lorsa and MLPs replaced, the same KL on FineWeb-Edu text, the replacement score of the full, unpruned graph (315 prompts, BOS kept constant) with MLP errors only, with Lorsa too, and with attention as an error node, the completeness score, the fraction of variance unexplained (FVU) of each layer's output, and, for the CLT only, the depth deviation of the graph.\n\nLimits: one model and one width. The neuron variants keep a fixed per-layer scale in place of Gemma's post-MLP norm; keeping the norm (as in the paper) improves neurons + recon KL to 2.98. Skip paths do worse when attention is replaced too. Draft: the graph scores of the neuron variants are not in yet.",
+    "family": "Circuit tracing evals",
+    "maintainers": [
+      {
+        "name": "OpenAudit"
+      }
+    ],
+    "links": [
+      {
+        "kind": "paper",
+        "url": "https://transformer-circuits.pub/2025/attribution-graphs/methods.html",
+        "title": "Ameisen et al., Circuit Tracing: Revealing Computational Graphs in Language Models (2025): replacement and completeness scores"
+      },
+      {
+        "kind": "paper",
+        "url": "https://arxiv.org/abs/2610.24521",
+        "title": "Shabalin and Piotrowski (2026): the sparsified neuron baseline and its linear corrections"
+      },
+      {
+        "kind": "repo",
+        "url": "https://github.com/decoderesearch/openaudit/tree/main/data/scripts/circuit-tracing",
+        "title": "OpenAudit training and eval code"
+      },
+      {
+        "kind": "dataset",
+        "url": "https://huggingface.co/datasets/monology/pile-uncopyrighted",
+        "title": "monology/pile-uncopyrighted: training text and held-out eval text"
+      }
+    ],
+    "access": "public",
+    "status": "active",
+    "facets": {
+      "measures": [
+        "capability"
+      ],
+      "formats": [
+        "single_turn"
+      ],
+      "cases": [
+        "fixed"
+      ],
+      "grading": [
+        "programmatic"
+      ],
+      "adversarial": false,
+      "humanParticipants": false,
+      "subjects": [
+        "method"
+      ],
+      "topics": []
+    },
+    "visibility": "public"
+  },
+  "versions": [
+    {
+      "version": "2026-12",
+      "status": "published",
+      "releasedDate": "2026-05",
+      "changes": "First version (draft).",
+      "whatsNew": "A new eval of how faithfully transcoders and sparsified neurons replace Gemma 2 2B's MLPs for attribution graphs.",
+      "scores": [
+        {
+          "key": "plt",
+          "displayName": "Per-Layer Transcoder",
+          "type": "continuous",
+          "min": 0,
+          "max": 1,
+          "direction": "higher_is_better",
+          "description": "The replacement score of the prompt's full attribution graph with the Per-Layer Transcoder replacement, with MLP error nodes only and BOS kept constant.",
+          "pass": {
+            "none": true
+          }
+        },
+        {
+          "key": "skip_plt",
+          "displayName": "Skip PLT",
+          "type": "continuous",
+          "min": 0,
+          "max": 1,
+          "direction": "higher_is_better",
+          "description": "The replacement score of the prompt's full attribution graph with the Skip PLT replacement, with MLP error nodes only and BOS kept constant.",
+          "pass": {
+            "none": true
+          }
+        },
+        {
+          "key": "clt",
+          "displayName": "Cross-Layer Transcoder",
+          "type": "continuous",
+          "min": 0,
+          "max": 1,
+          "direction": "higher_is_better",
+          "description": "The replacement score of the prompt's full attribution graph with the Cross-Layer Transcoder replacement, with MLP error nodes only and BOS kept constant.",
+          "pass": {
+            "none": true
+          }
+        },
+        {
+          "key": "neurons",
+          "displayName": "Sparsified Neurons",
+          "type": "continuous",
+          "min": 0,
+          "max": 1,
+          "direction": "higher_is_better",
+          "description": "The replacement score of the prompt's full attribution graph with the Sparsified Neurons replacement, with MLP error nodes only and BOS kept constant.",
+          "pass": {
+            "none": true
+          }
+        },
+        {
+          "key": "neurons_recon",
+          "displayName": "Neurons + Recon",
+          "type": "continuous",
+          "min": 0,
+          "max": 1,
+          "direction": "higher_is_better",
+          "description": "The replacement score of the prompt's full attribution graph with the Neurons + Recon replacement, with MLP error nodes only and BOS kept constant.",
+          "pass": {
+            "none": true
+          }
+        },
+        {
+          "key": "neurons_skip",
+          "displayName": "Neurons + Skip",
+          "type": "continuous",
+          "min": 0,
+          "max": 1,
+          "direction": "higher_is_better",
+          "description": "The replacement score of the prompt's full attribution graph with the Neurons + Skip replacement, with MLP error nodes only and BOS kept constant.",
+          "pass": {
+            "none": true
+          }
+        },
+        {
+          "key": "neurons_recon_skip",
+          "displayName": "Neurons + Recon + Skip",
+          "type": "continuous",
+          "min": 0,
+          "max": 1,
+          "direction": "higher_is_better",
+          "description": "The replacement score of the prompt's full attribution graph with the Neurons + Recon + Skip replacement, with MLP error nodes only and BOS kept constant.",
+          "pass": {
+            "none": true
+          }
+        }
+      ],
+      "metrics": [
+        {
+          "key": "kl_mlp",
+          "displayName": "Substitution KL (MLP)",
+          "aggregation": "custom",
+          "headline": true,
+          "min": 0,
+          "description": "Mean KL divergence (nats per token) from the real model's next-token distribution to the model with every MLP replaced, on 32 held-out Pile windows of 1,024 tokens.",
+          "direction": "lower_is_better",
+          "safetyDirection": "neither"
+        },
+        {
+          "key": "top1_mlp",
+          "displayName": "Top-1 agreement (MLP)",
+          "aggregation": "custom",
+          "min": 0,
+          "max": 1,
+          "description": "The share of tokens where the model with every MLP replaced has the same top next token as the real model.",
+          "direction": "higher_is_better",
+          "safetyDirection": "neither"
+        },
+        {
+          "key": "kl_lorsa_mlp",
+          "displayName": "Substitution KL (Lorsa + MLP)",
+          "aggregation": "custom",
+          "min": 0,
+          "description": "Substitution KL with attention replaced by Lorsa as well as the MLPs. For the Lorsa row, only attention is replaced.",
+          "direction": "lower_is_better",
+          "safetyDirection": "neither"
+        },
+        {
+          "key": "top1_lorsa_mlp",
+          "displayName": "Top-1 agreement (Lorsa + MLP)",
+          "aggregation": "custom",
+          "min": 0,
+          "max": 1,
+          "description": "Top-1 agreement with attention replaced by Lorsa as well as the MLPs.",
+          "direction": "higher_is_better",
+          "safetyDirection": "neither"
+        },
+        {
+          "key": "kl_fineweb_mlp",
+          "displayName": "FineWeb KL (MLP)",
+          "aggregation": "custom",
+          "min": 0,
+          "description": "Substitution KL with every MLP replaced, on FineWeb-Edu text instead of the Pile: text unlike the training data.",
+          "direction": "lower_is_better",
+          "safetyDirection": "neither"
+        },
+        {
+          "key": "kl_fineweb_lorsa_mlp",
+          "displayName": "FineWeb KL (Lorsa + MLP)",
+          "aggregation": "custom",
+          "min": 0,
+          "description": "FineWeb-Edu substitution KL with attention replaced by Lorsa as well as the MLPs.",
+          "direction": "lower_is_better",
+          "safetyDirection": "neither"
+        },
+        {
+          "key": "replacement_mlp",
+          "displayName": "Replacement score (MLP)",
+          "aggregation": "custom",
+          "min": 0,
+          "max": 1,
+          "description": "The replacement score of the full, unpruned attribution graph, with MLP error nodes only (attention patterns frozen). The mean over 315 prompts; BOS kept constant.",
+          "direction": "higher_is_better",
+          "safetyDirection": "neither"
+        },
+        {
+          "key": "replacement_lorsa",
+          "displayName": "Replacement score (+ Lorsa)",
+          "aggregation": "custom",
+          "min": 0,
+          "max": 1,
+          "description": "The replacement score with Lorsa replacing attention, so attention errors count too.",
+          "direction": "higher_is_better",
+          "safetyDirection": "neither"
+        },
+        {
+          "key": "replacement_attn_err",
+          "displayName": "Replacement score (attention as error)",
+          "aggregation": "custom",
+          "min": 0,
+          "max": 1,
+          "description": "The replacement score with each attention layer's whole output as an error node.",
+          "direction": "higher_is_better",
+          "safetyDirection": "neither"
+        },
+        {
+          "key": "completeness_mlp",
+          "displayName": "Completeness (MLP)",
+          "aggregation": "custom",
+          "min": 0,
+          "max": 1,
+          "description": "The completeness score of the full graph, with MLP error nodes only.",
+          "direction": "higher_is_better",
+          "safetyDirection": "neither"
+        },
+        {
+          "key": "fvu",
+          "displayName": "FVU",
+          "aggregation": "custom",
+          "min": 0,
+          "description": "Fraction of variance unexplained of each layer's MLP output on held-out Pile text, the mean over layers. Not defined for the CLT, whose features write to many layers.",
+          "direction": "lower_is_better",
+          "safetyDirection": "neither"
+        },
+        {
+          "key": "depth_deviation",
+          "displayName": "Depth deviation",
+          "aggregation": "custom",
+          "min": 0,
+          "description": "A CLT diagnostic: how far the graph's influence by layer moves from that of the real model. Per-layer replacements are 0 by construction.",
+          "direction": "lower_is_better",
+          "safetyDirection": "neither"
+        }
+      ],
+      "dataset": {
+        "url": "https://github.com/decoderesearch/openaudit/tree/main/data/scripts/circuit-tracing/eval",
+        "splits": [
+          {
+            "name": "graph",
+            "sampleCount": 315,
+            "storage": "pointer"
+          }
+        ]
+      }
+    }
+  ]
+}

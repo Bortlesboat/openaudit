@@ -210,8 +210,9 @@ function Columns({
             <th
               className={cn(
                 STICKY_MEDIAN,
-                'w-20 bg-slate-50 px-3 py-2 text-right align-bottom font-medium',
-                summary && 'whitespace-nowrap',
+                'bg-slate-50 px-3 py-2 text-right align-bottom font-medium',
+                // A metric name wraps at the width of a value column, not one line that widens it.
+                summary ? 'w-24 min-w-24 max-w-24 leading-tight' : 'w-20',
               )}
             >
               {summary?.label ?? (core ? 'Core Median' : 'Median')}
@@ -233,9 +234,9 @@ function Columns({
                   {core?.includes(r.subject) && (
                     <span className="block text-[9px] font-semibold tracking-wide text-sky-700 uppercase">Core</span>
                   )}
-                  {/* No width of its own, so a long name does not widen its column; it fills the
-                      column and ends with "…". */}
-                  <span title={s.label} className="block w-0 min-w-full truncate">
+                  {/* No width of its own, so a long name does not widen its column: it fills the
+                      column. A model name ends with "…"; a metric name (with a summary) wraps. */}
+                  <span title={s.label} className={cn('block w-0 min-w-full', summary ? 'leading-tight' : 'truncate')}>
                     {s.href ? (
                       <RunLink
                         href={s.href}

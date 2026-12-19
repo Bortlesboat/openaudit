@@ -1,0 +1,25 @@
+{
+  "note": "Placeholder prompt set for testing the pipeline. The real prompt set is not chosen yet.",
+  "prompts": [
+    "The capital of the state containing Dallas is",
+    "Fact: Michael Jordan plays the sport of",
+    "The opposite of \"small\" is \"",
+    "1 + 1 = 2. 2 + 2 = 4. 3 + 3 =",
+    "In French, the word for cat is \"",
+    "The Eiffel Tower is located in the city of",
+    "She opened the umbrella because it was",
+    "def add(a, b):\n    return a",
+    "The chemical symbol for gold is",
+    "Monday, Tuesday, Wednesday,",
+    "The author of Romeo and Juliet is William",
+    "Water freezes at a temperature of 0 degrees",
+    "A B C D E F",
+    "The largest planet in the solar system is",
+    "He was hungry, so he went to the kitchen to make a",
+    "The Great Wall is in the country of",
+    "If it rains tomorrow, we will stay",
+    "The color of the sky on a clear day is",
+    "Apples, bananas and oranges are all kinds of",
+    "The first president of the United States was George"
+  ]
+}

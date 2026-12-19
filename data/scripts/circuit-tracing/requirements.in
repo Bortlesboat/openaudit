@@ -1,0 +1,35 @@
+# Dependencies of train.py and the vendored llamascopium (vendor/llamascopium). setup.sh installs
+# requirements.txt. To lock again:
+#   uv pip compile requirements.in -p 3.12 --index-url https://pypi.org/simple \
+#     --extra-index-url https://download.pytorch.org/whl/cu128 --index-strategy unsafe-best-match \
+#     --no-header > requirements.txt
+# The main versions match uv.lock of llamascopium at the vendored commit.
+# cu128 wheels run on H100 and on RTX 50 series GPUs.
+torch==2.11.0
+transformer-lens==2.17.0
+transformers==4.57.6
+datasets==4.6.1
+einops>=0.8.0
+jaxtyping>=0.2.34
+safetensors>=0.4.5
+# transformer-lens 2.17 needs numpy<2; pyarrow 24 and up need numpy 2 (23.0.1 is in llamascopium's lock).
+numpy<2
+pyarrow==23.0.1
+pandas>=2.2.3
+pydantic>=2.10.6
+pydantic-settings>=2.7.1
+pyyaml>=6.0.2
+tomlkit>=0.13.2
+typer>=0.15.0
+rich>=13.0.0
+typing-extensions>=4.13.2
+more-itertools>=10.7.0
+cattrs>=26.1.0
+# llamascopium imports these at module level (run logging and its feature database). Our runs use
+# neither: train.py never sets a wandb or MongoDB config.
+wandb>=0.18.5
+pymongo>=4.10.1
+# Reads the .jsonl.zst files of monology/pile-uncopyrighted.
+zstandard
+# Tests in eval/tests.
+pytest
