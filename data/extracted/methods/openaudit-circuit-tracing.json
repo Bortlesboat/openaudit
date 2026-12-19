@@ -57,6 +57,70 @@
       "fixed/s/lorsa-neurons/s5/summary.json": "c8f3b26ebc36d56f709068b84631347fc485f1d98beb18b69d7d36e5ee5249a5",
       "fixed/s/lorsa-neurons/s6/summary.json": "0571c3f5ddd36eb34710229e6a617b7743287ce67bdc5d07cca5673a43b1dc40",
       "fixed/s/lorsa-neurons/s7/summary.json": "0c69fba137a8362a128c7660a3be7e2529a11c28596db7d48d3c625765a89669",
+      "fixed/s/neurons-attnerr/s0/summary.json": "32e92cca92c9b4355fa87d4a7f00fe19cdb8a458dfda6d849cd59e829f763517",
+      "fixed/s/neurons-attnerr/s1/summary.json": "70804db249e0859f97725444a9834fb1c2d7ce921ababa5808581dcb62980794",
+      "fixed/s/neurons-attnerr/s2/summary.json": "3ec9cdd0d9fc73686762fce98b6926151b7d6a5b00d1166bd03c951a4be66e4a",
+      "fixed/s/neurons-attnerr/s3/summary.json": "fda6a8454ac4a986dffa3cd7d2c7d033db6ed56b7dbe473aa9c18cc7d24df94e",
+      "fixed/s/neurons-attnerr/s4/summary.json": "9e42d7d3bccc0e25f16067ff24a21c06908503d7989901ca7917bcea8e03828a",
+      "fixed/s/neurons-attnerr/s5/summary.json": "f24b73945c7a1c06b684e9f846f8b8c5376d5883cc0948680cd1676579f87c7e",
+      "fixed/s/neurons-attnerr/s6/summary.json": "3d5b55e43a047e332506b361965e6115dd78601d1b4793678d5dc5ffb9233879",
+      "fixed/s/neurons-attnerr/s7/summary.json": "385d1274c51958d107775e2569b682e89c652f09a563c5c7150f4856f110fbc2",
+      "fixed/s/neurons-recon-attnerr/s0/summary.json": "c0fcba978f83696e7b32576dc202e260b1ed372b68e1f3f2cae16db157f93ae2",
+      "fixed/s/neurons-recon-attnerr/s1/summary.json": "d20f10a7c929c8b9623aa53664a16450cb1959d1c132e733736fdc2cab9191b4",
+      "fixed/s/neurons-recon-attnerr/s2/summary.json": "cb12892885239ad29a57b6897c077d5e13ddd532c292d1187dcc446409f87d9b",
+      "fixed/s/neurons-recon-attnerr/s3/summary.json": "10bd2a8daad74dec0ab5b154a7fde89b8f52d06af0531d96a8b615e4494c2765",
+      "fixed/s/neurons-recon-attnerr/s4/summary.json": "5bcb17809e305505a3188892fae51b4fe86a2b685e926930491e9b43a36f7c09",
+      "fixed/s/neurons-recon-attnerr/s5/summary.json": "2352eb38ca32d7f3b1c12855cfab543edc567d0007571e39dc3ed937f0e06b6b",
+      "fixed/s/neurons-recon-attnerr/s6/summary.json": "c6bc34129ef6b4ccbe961d2c2bb0f7e969181f4a3fa0c75452ea3242e8db3c70",
+      "fixed/s/neurons-recon-attnerr/s7/summary.json": "855ff3e33e6544d54d091fec625826be230d6a9d821b2c3b27e47958c7a1b015",
+      "fixed/s/neurons-recon-skip-attnerr/s0/summary.json": "6e1eecf8de285e68678a330ffab7c64f9dc034cf37fb640ae3669b46647dd293",
+      "fixed/s/neurons-recon-skip-attnerr/s1/summary.json": "3c4e93112a6a155dd80dae96620773ed2c7b9836c272b167105b3abe54617da1",
+      "fixed/s/neurons-recon-skip-attnerr/s2/summary.json": "35b8158c56b8cf1b12e88cd0be4e4c401a18b75a9255481c7f8d0af0bb9c9384",
+      "fixed/s/neurons-recon-skip-attnerr/s3/summary.json": "93a5624af8905407395d118aad425e4a8811a73dfecf33187b200fb040a09bd5",
+      "fixed/s/neurons-recon-skip-attnerr/s4/summary.json": "b1e5c7a63e8f2f85d8e990cb26270daf1d0202853bb1d0149d3b00f5a10e58b3",
+      "fixed/s/neurons-recon-skip-attnerr/s5/summary.json": "c0e0b3d3ecbbdf015b8f1514032d86e3eced8c3705f2c94d12a3abced7ac9cb2",
+      "fixed/s/neurons-recon-skip-attnerr/s6/summary.json": "1028948c9248877114a6a76d0970d7eb164f363d119f298e002a381fd5d6a4d2",
+      "fixed/s/neurons-recon-skip-attnerr/s7/summary.json": "898c2a4b3281dee2275c9f707c2cb4cb9688345f5b040917f88acda7f8a0a7a1",
+      "fixed/s/neurons-recon-skip/s0/summary.json": "b59a22d6bac696a968e22a687f5f80415b9e6287d9dd79d7cf8df0301a1218f9",
+      "fixed/s/neurons-recon-skip/s1/summary.json": "552594211113b0a2b710aa58ba94cb4648c7ccc3a455ffbc1b509a6859768e40",
+      "fixed/s/neurons-recon-skip/s2/summary.json": "e6aafc47e7c0ad235107da8e0316b8ce98c30d975626f0c61bec5f429239850d",
+      "fixed/s/neurons-recon-skip/s3/summary.json": "d936f2610429290fec83d87c2aa9a7debe05c190517f3bf6541cfefd023a1bc8",
+      "fixed/s/neurons-recon-skip/s4/summary.json": "1c22c94ea4ddd7b25722692fb0309631a68652b0a329206e4989c69316862342",
+      "fixed/s/neurons-recon-skip/s5/summary.json": "c768afc49ab48865704b2c7ffbcd9845c4cea7b03833541e10a222f3616247e9",
+      "fixed/s/neurons-recon-skip/s6/summary.json": "b83fe2c2dd51d9912345b7b28f3f198e7f74a9d0b6de5ff7aa74230db5c3ceb5",
+      "fixed/s/neurons-recon-skip/s7/summary.json": "c5481763ed80e5a646e6cf63c3262c18a601c16d387eb98ff42995b3a77ce4a6",
+      "fixed/s/neurons-recon/s0/summary.json": "0165dc5980de4f6326dc64841597b508aa015e878ae838442ad5fcf115641dfd",
+      "fixed/s/neurons-recon/s1/summary.json": "a5330b76dceaad6b2d337a177a30db3222807315f3228315ecb53a5a2ad9bd61",
+      "fixed/s/neurons-recon/s2/summary.json": "505ca3e46f0c2d2672c28c977c6e5273b3782cf8d217161f42cf836ec810a567",
+      "fixed/s/neurons-recon/s3/summary.json": "f79186860ad099da6e9458524a78291006152b73e6106bfe669012509f10dda8",
+      "fixed/s/neurons-recon/s4/summary.json": "b1b87d15c380b5ce19268706d3b7353f4f23b3754b2d5fcc17bbd40770fa6e83",
+      "fixed/s/neurons-recon/s5/summary.json": "689d80f20dff41de94e954289eb73705e2805bf4df6455afc462831e713933e5",
+      "fixed/s/neurons-recon/s6/summary.json": "b67e71c42e1eb05ac6fedff8310d57f5dcfc33355ce92f81ea6d3a66b484a112",
+      "fixed/s/neurons-recon/s7/summary.json": "4f7f73da3a2205a01d335b98672006c611a97b9265dc6a8595a38874fe2fcba4",
+      "fixed/s/neurons-skip-attnerr/s0/summary.json": "0a7e0c0a321a8859d657f3b8267aca59a7daeee3297c823e0b729708b256a600",
+      "fixed/s/neurons-skip-attnerr/s1/summary.json": "20a4fa07b3fcb2d0f8e296924a41be2d2b8351b70b7590e8bb624c52684a2bbf",
+      "fixed/s/neurons-skip-attnerr/s2/summary.json": "99f08ee9a4750887d6d2fcd5ad9e01eb91fba9483d2284358f67047678176db1",
+      "fixed/s/neurons-skip-attnerr/s3/summary.json": "06cc2d345435b44236e36fb5423da438cbcb72b7179a4ee3d722ab935cff7be4",
+      "fixed/s/neurons-skip-attnerr/s4/summary.json": "6df3096e5948095727b31628707cf7cfde51a70e3b291a1eb1f90f3076e6e8ee",
+      "fixed/s/neurons-skip-attnerr/s5/summary.json": "ed51d5a581645156cb8aa59e3033cd0c4e0ae5afcb7812bbd7d71b6473362eb4",
+      "fixed/s/neurons-skip-attnerr/s6/summary.json": "33f36990881850f5501df8d68a76efc07c6974a0baf433ae7e5d475cfd9717d4",
+      "fixed/s/neurons-skip-attnerr/s7/summary.json": "a92343f92ae144582d70f671bd7aa7003ce72017015a20e2ccaf7e99d9b7e821",
+      "fixed/s/neurons-skip/s0/summary.json": "13ebb70a4f9062e45c70522171930b104c5389e1b192605af71c7765e58dedec",
+      "fixed/s/neurons-skip/s1/summary.json": "6d00ca44902f9c5466720cbbb2c8cbf3179583fabdf19b6d9a13134947f1a38c",
+      "fixed/s/neurons-skip/s2/summary.json": "bc1083238a2f193d2ae362eda89d255bbca7a523544f04ad1b70f10dd0ddbbf3",
+      "fixed/s/neurons-skip/s3/summary.json": "96d012f16fb890123d959078cec2133b33b8a58fe840dfd9abf4ca2ca24756bd",
+      "fixed/s/neurons-skip/s4/summary.json": "011377da9771100362f2d39b34f14aa2e367b68ca9b59c86d22a8582a2dde64b",
+      "fixed/s/neurons-skip/s5/summary.json": "d44d9f67e496f6528f206c8abf6016e0fe71a6e61e3ce6690a75779cbcfb7da9",
+      "fixed/s/neurons-skip/s6/summary.json": "4fdd8265888a71ae0225717c780809c62ede122511cafda2e6c370ee04997073",
+      "fixed/s/neurons-skip/s7/summary.json": "294bfada0c4c8042b65b54d05828a917e172cde15d2f2df0c2e183f52a58de2d",
+      "fixed/s/neurons/s0/summary.json": "dec1265b44016ada862630c7880809f690791d09f4fc32bd9abcb3ffd1ad3da2",
+      "fixed/s/neurons/s1/summary.json": "e8f34266dbe6b0396467efecb7a145a5c3a839942fa1e5a7ba90960579be1fdd",
+      "fixed/s/neurons/s2/summary.json": "7e04232c5bfa4c250182db7784809d9b7862f9d809c37d16c5bb70bb75fc5ed1",
+      "fixed/s/neurons/s3/summary.json": "37ff9f2601a1b28df2380c11d64c10003ac5cdc6608bc358ea8c13a50362c772",
+      "fixed/s/neurons/s4/summary.json": "b8839e6553948f2b0d33a2cf043ce088fb6bf0d274b31a3421da38a0114579eb",
+      "fixed/s/neurons/s5/summary.json": "1483404a5d7cb34a54533ac5ed449bcd3500227bb8ecd7f1ab57547c8973f12b",
+      "fixed/s/neurons/s6/summary.json": "b552a8c59a51bc15af4c9fb3e2222311cb97b9b23e831459cb19b5121c4e410f",
+      "fixed/s/neurons/s7/summary.json": "106c019c1081a4dd716faa7d3c4921bab7f2fbbfdb440b9c1a189973f8c84a6c",
       "kl-eb/fineweb/clt/summary.json": "d611e22ee9ad777812ef4a51c872a773d77e9b682fdfc0b8df00ae6b830ad1f3",
       "kl-eb/fineweb/linear/summary.json": "4e6a6ae780f1f2a3e0eddda74bf8ce6dc9c8a2db8b10bbd6ba8147a85bbc1e50",
       "kl-eb/fineweb/lorsa-clt/summary.json": "115cce41dd7ae1c19d9e5bc59224e496d8551862b8949f71bbcf09c5308ab5ab",
@@ -260,7 +324,10 @@
             "top1_mlp": 0.061,
             "kl_lorsa_mlp": 6.408,
             "top1_lorsa_mlp": 0.116,
-            "replacement_lorsa": 0.593
+            "replacement_mlp": 0.588,
+            "completeness_mlp": 0.894,
+            "replacement_lorsa": 0.593,
+            "replacement_attn_err": 0.214
           }
         }
       ]
@@ -296,7 +363,10 @@
             "top1_mlp": 0.187,
             "kl_lorsa_mlp": 3.85,
             "top1_lorsa_mlp": 0.275,
-            "replacement_lorsa": 0.658
+            "replacement_mlp": 0.662,
+            "completeness_mlp": 0.916,
+            "replacement_lorsa": 0.658,
+            "replacement_attn_err": 0.242
           }
         }
       ]
@@ -332,7 +402,10 @@
             "top1_mlp": 0.511,
             "kl_lorsa_mlp": 3.267,
             "top1_lorsa_mlp": 0.382,
-            "replacement_lorsa": 0.609
+            "replacement_mlp": 0.639,
+            "completeness_mlp": 0.922,
+            "replacement_lorsa": 0.609,
+            "replacement_attn_err": 0.171
           }
         }
       ]
@@ -368,7 +441,10 @@
             "top1_mlp": 0.527,
             "kl_lorsa_mlp": 3.473,
             "top1_lorsa_mlp": 0.36,
-            "replacement_lorsa": 0.577
+            "replacement_mlp": 0.619,
+            "completeness_mlp": 0.915,
+            "replacement_lorsa": 0.577,
+            "replacement_attn_err": 0.151
           }
         }
       ]
