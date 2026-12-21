@@ -1,5 +1,5 @@
-"""Writes the Inspect log of our Circuit Tracing Fidelity graph runs on Gemma 2 2B, so that the
-runner can import it as a run: data/cache/circuit-tracing-fidelity/logs/google-gemma-2-2b.eval.
+"""Writes the Inspect log of our Replacement Model Fidelity graph runs on Gemma 2 2B, so that the
+runner can import it as a run: data/cache/replacement-model-fidelity/logs/google-gemma-2-2b.eval.
 
 Reads the per-prompt scores (`scores.jsonl`) that data/scripts/circuit-tracing/eval/run_eval.py
 writes under data/scripts/circuit-tracing/runs (git ignores them; the log's metadata has their
@@ -10,9 +10,9 @@ with Lorsa replacing attention, with attention as an error node, and the complet
 with BOS kept constant. The sample metadata (`circuitGraphs`) has each replacement's scores and the
 share of the graph's input that each layer's error nodes carry, in each setting.
 A run that is not in yet (all its shards) is left out. Uses the runner's Inspect version:
-  cd apps/runner && uv run python ../../data/scripts/circuit-tracing-fidelity-logs.py
+  cd apps/runner && uv run python ../../data/scripts/replacement-model-fidelity-logs.py
 Then import the log:
-  uv run openaudit-runner import <log> --model google/gemma-2-2b --eval circuit-tracing-fidelity
+  uv run openaudit-runner import <log> --model google/gemma-2-2b --eval replacement-model-fidelity
 """
 
 import hashlib
@@ -36,7 +36,7 @@ from inspect_ai.scorer import Score
 
 ROOT = Path(__file__).resolve().parents[2]
 RUNS = ROOT / "data" / "scripts" / "circuit-tracing" / "runs"
-OUT = ROOT / "data" / "cache" / "circuit-tracing-fidelity" / "logs" / "google-gemma-2-2b.eval"
+OUT = ROOT / "data" / "cache" / "replacement-model-fidelity" / "logs" / "google-gemma-2-2b.eval"
 TASK = "openaudit_runner/circuit_tracing_fidelity"
 SUBJECT = "google/gemma-2-2b"
 CODE = "https://github.com/decoderesearch/openaudit/tree/main/data/scripts/circuit-tracing"

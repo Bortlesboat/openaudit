@@ -23,6 +23,8 @@ import argparse
 import sys
 from pathlib import Path
 
+from safetensors.torch import save_file
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
@@ -110,8 +112,9 @@ def main() -> None:
             z = torch.zeros(d, d, dtype=torch.float64, device="cuda")
             W_recon = eye if mode == "skip" else z if mode == "linear" else w[:d]
             W_skip = w[d : 2 * d] if mode == "recon_skip" else (w[:d] if mode in ("skip", "linear") else z)
-            torch.save({"W_recon": W_recon.float().cpu(), "W_skip": W_skip.float().cpu(), "b": w[-1].float().cpu(),
-                        "mode": mode, "top_k": args.top_k, "tokens": seen}, out / f"layer_{l:02d}.pt")
+            save_file({"W_recon": W_recon.float().cpu().contiguous(), "W_skip": W_skip.float().cpu().contiguous(),
+                       "b": w[-1].float().cpu().contiguous()}, str(out / f"layer_{l:02d}.safetensors"),
+                      metadata={"mode": mode, "top_k": str(args.top_k), "tokens": str(seen)})
         print(f"[fit] {mode}: saved {n_layers} corrections to {out}")
 
 

@@ -1,7 +1,7 @@
 {
   "method": {
-    "slug": "attribution-graphs",
-    "displayName": "Attribution Graphs",
+    "slug": "sparse-replacement-models",
+    "displayName": "Sparse Replacement Models",
     "group": "white_box",
     "summary": "A replacement model swaps a model's MLPs (and optionally attention) for sparse, readable parts, so that an attribution graph can trace how the model computes an output.",
     "tagline": "Trace how a model computes an output.",

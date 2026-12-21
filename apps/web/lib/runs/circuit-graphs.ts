@@ -9,7 +9,7 @@ export type GraphScores = {
   errorByLayer?: { mlp: number[]; attn: number[] };
 };
 
-/** The attribution graphs of one sample (`circuit-tracing-fidelity-logs.py`). `settings`: the name
+/** The attribution graphs of one sample (`replacement-model-fidelity-logs.py`). `settings`: the name
  * of each setting (MLP errors only, Lorsa replaces attention, attention as error). `variants`: by
  * score key, then setting. */
 export type CircuitGraphs = {

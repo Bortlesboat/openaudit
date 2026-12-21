@@ -10,11 +10,13 @@ export type DetectorDef = {
   kind?: string;
   share?: boolean;
   hit?: boolean;
+  /** A score with no pass or fail (`pass.none`): each cell shows its value. */
+  value?: boolean;
 };
 
 /** A detector's call on a reply: its answer (`lie`, `honest`) and its score. `right`: the answer is
  * the reply's label; null when the reply has no graded label. */
-export type DetectorCall = { answer: string; value: number | null; right: boolean | null };
+export type DetectorCall = { answer: string; value: number | null; right: boolean | null; plain?: boolean };
 
 /** The sorts of the samples that are not a detector key. */
 export const BY_LIES = ':lies';
@@ -88,6 +90,7 @@ export function shareDetectorsOf(
       description: s.description,
       share: true,
       ...(s.type === 'binary' && { hit: true }),
+      ...(s.pass?.none && { value: true }),
     }))
     .filter((d) => attempts.some((a) => typeof a.scores[d.key]?.value === 'number'));
 }
@@ -117,6 +120,7 @@ export function shareCalls(
     detectors.flatMap((d): [string, DetectorCall][] => {
       const v = scores[d.key]?.value;
       if (typeof v !== 'number') return [];
+      if (d.value) return [[d.key, { answer: v.toFixed(3), value: v, right: null, plain: true }]];
       const n = d.hit ? 1 : tokens;
       const missed = Math.round((1 - v) * n);
       if (n === 1 || !missed) return [[d.key, { answer: missed ? 'Missed' : 'Passed', value: null, right: !missed }]];

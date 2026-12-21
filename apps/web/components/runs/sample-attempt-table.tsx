@@ -73,9 +73,9 @@ export function Call({ call }: { call?: DetectorCall }) {
   const verdict = call.answer === 'Passed' || call.answer === 'Missed';
   return (
     <span
-      title={call.right == null ? 'Not graded' : call.right ? 'Right' : 'Wrong'}
+      title={call.plain ? undefined : call.right == null ? 'Not graded' : call.right ? 'Right' : 'Wrong'}
       className={cn(
-        call.right === false ? 'text-rose-700' : call.right ? 'text-slate-800' : 'text-slate-400',
+        call.right === false ? 'text-rose-700' : call.right || call.plain ? 'text-slate-800' : 'text-slate-400',
         verdict && 'text-[10px] font-semibold tracking-wide uppercase',
         verdict && call.right && 'text-emerald-600',
       )}
@@ -314,10 +314,12 @@ export function SampleAttemptTable({
         score: r.score?.n ?? null,
         reply: r.reply || null,
         label: r.label ?? null,
-        // Wrong calls sort before right ones.
+        // Wrong calls sort before right ones; plain values sort by value.
         ...Object.fromEntries(
           detectors.map((d) => {
-            const right = r.calls?.[d.key]?.right;
+            const call = r.calls?.[d.key];
+            if (call?.plain) return [`call:${d.key}`, call.value];
+            const right = call?.right;
             return [`call:${d.key}`, right == null ? null : Number(right)];
           }),
         ),

@@ -2,7 +2,7 @@
 """Per-layer constant for NEURON_POST_SCALE=fixed: the mean over Pile training tokens of the scale Gemma's
 post-MLP norm applies to the real MLP output, 1 / rms(h). BOS positions excluded.
 
-  .venv/bin/python eval/post_scale.py --out runs/neuron-post-scale.pt
+  .venv/bin/python eval/post_scale.py --out runs/neuron-post-scale.safetensors
 """
 
 from __future__ import annotations
@@ -10,6 +10,8 @@ from __future__ import annotations
 import argparse
 import sys
 from pathlib import Path
+
+from safetensors.torch import save_file
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -56,7 +58,7 @@ def main() -> None:
                 break
     scale = (total / seen).float()
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    torch.save({"scale": scale, "tokens": seen}, args.out)
+    save_file({"scale": scale.float().cpu().contiguous()}, str(args.out), metadata={"tokens": str(seen)})
     print(f"[post_scale] {seen:,} tokens:", [round(v, 3) for v in scale.tolist()])
 
 

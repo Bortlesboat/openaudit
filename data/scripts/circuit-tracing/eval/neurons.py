@@ -36,6 +36,7 @@ from __future__ import annotations
 from typing import Any, Literal
 
 import os
+from pathlib import Path
 
 import torch
 
@@ -52,6 +53,22 @@ from llamascopium.models.sae import SAEConfig, SparseAutoEncoder
 POST_SCALE = os.environ.get("NEURON_POST_SCALE", "true")
 assert POST_SCALE in ("recon", "true", "fixed"), POST_SCALE
 FIXED_SCALE = os.environ.get("NEURON_FIXED_SCALE")
+
+
+def load_tensors(path: str | Path) -> dict[str, torch.Tensor]:
+    """A .safetensors file, or a .pt dict from older runs (its non-tensor entries are dropped)."""
+    path = Path(path)
+    if path.suffix == ".safetensors":
+        from safetensors.torch import load_file
+
+        return load_file(str(path))
+    return {k: v for k, v in torch.load(path).items() if isinstance(v, torch.Tensor)}
+
+
+def correction_file(correction_dir: str | Path, layer: int) -> Path:
+    """layer_XX.safetensors, or layer_XX.pt in folders fitted before the switch to safetensors."""
+    st = Path(correction_dir) / f"layer_{layer:02d}.safetensors"
+    return st if st.exists() else st.with_suffix(".pt")
 # See variants.SKIP_AS_ERROR: the correction's skip term goes to the error node.
 SKIP_AS_ERROR = os.environ.get("SKIP_AS_ERROR", "0") == "1"
 
@@ -111,7 +128,7 @@ class NeuronReplacement(SparseAutoEncoder):
         self.fixed_scale = None
         if POST_SCALE == "fixed" and self.post_norm:
             assert FIXED_SCALE, "NEURON_POST_SCALE=fixed needs NEURON_FIXED_SCALE"
-            self.fixed_scale = float(torch.load(FIXED_SCALE)["scale"][layer])
+            self.fixed_scale = float(load_tensors(FIXED_SCALE)["scale"][layer])
         self._x: torch.Tensor | None = None
         self.blend = blend
         self._true: torch.Tensor | None = None
@@ -199,12 +216,10 @@ def neuron_modules(
     correction_dir: str | None = None,
     blend: float = 0.0,
 ) -> list[NeuronReplacement]:
-    """One module per layer. correction_dir: a folder of layer_XX.pt corrections from fit_neuron_correction.py."""
-    from pathlib import Path
-
+    """One module per layer. correction_dir: a folder of layer_XX.safetensors corrections from fit_neuron_correction.py."""
     mods = []
     for layer in range(model.cfg.n_layers):
-        corr = torch.load(Path(correction_dir) / f"layer_{layer:02d}.pt") if correction_dir else None
+        corr = load_tensors(correction_file(correction_dir, layer)) if correction_dir else None
         mods.append(NeuronReplacement(model, layer, top_k=top_k, grad_mode=grad_mode, correction=corr, blend=blend))
     return mods
 

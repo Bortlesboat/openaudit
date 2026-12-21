@@ -53,4 +53,11 @@ describe('share detectors', () => {
     expect(calls.a).toEqual({ answer: 'Missed', value: null, right: false });
     expect(shareCalls({ a: { value: 1 } }, detectors, 'x').a).toEqual({ answer: 'Passed', value: null, right: true });
   });
+
+  it('shows the value of a score with no pass or fail', () => {
+    const detectors = shareDetectorsOf([share('a', { pass: { none: true } })], [{ scores: { a: { value: 0.7 } } }]);
+    expect(detectors[0]?.value).toBe(true);
+    const calls = shareCalls({ a: { value: 0.6875 } }, detectors, 'x');
+    expect(calls.a).toEqual({ answer: '0.688', value: 0.6875, right: null, plain: true });
+  });
 });

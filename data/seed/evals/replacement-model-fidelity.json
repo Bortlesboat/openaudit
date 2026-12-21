@@ -1,13 +1,13 @@
 {
   "eval": {
-    "slug": "circuit-tracing-fidelity",
-    "displayName": "Circuit Tracing Fidelity",
+    "slug": "replacement-model-fidelity",
+    "displayName": "Replacement Model Fidelity",
     "aliases": [
       "replacement model fidelity",
       "transcoder fidelity"
     ],
     "summary": "Measures how faithfully transcoders and sparsified neurons replace a model's MLPs in attribution graphs.",
-    "description": "Attribution graphs explain a model's output with a replacement model: sparse features stand in for the MLPs (and optionally for attention), and what they miss goes to error nodes. A graph is only as good as its replacement. This eval puts each replacement into Gemma 2 2B and measures how far the model moves.\n\nAll replacements are our own, trained or fitted to match: 16k features per layer, TopK with k=64, on monology/pile-uncopyrighted. Variants: per-layer transcoders (PLT), skip PLT, a cross-layer transcoder (CLT, 150M tokens), the model's own MLP neurons sparsified to the top 64 per layer and token (alone and with a fitted linear correction: recon, skip, or both), and a linear-map-only fit as a floor. Lorsa (low-rank sparse attention, also 16k and k=64) is the attention setting: some metrics replace the MLPs only, others replace attention with Lorsa too.\n\nThe headline is substitution KL: the mean KL divergence between the real model's next-token distribution and the model with every MLP replaced, on 32 held-out Pile windows of 1,024 tokens, with top-1 agreement. Secondary metrics: KL with Lorsa and MLPs replaced, the same KL on FineWeb-Edu text, the replacement score of the full, unpruned graph (315 prompts, BOS kept constant) with MLP errors only, with Lorsa too, and with attention as an error node, the completeness score, the fraction of variance unexplained (FVU) of each layer's output, and, for the CLT only, the depth deviation of the graph.\n\nLimits: one model and one width. The neuron variants keep a fixed per-layer scale in place of Gemma's post-MLP norm; keeping the norm (as in the paper) improves neurons + recon KL to 2.98. Skip paths do worse when attention is replaced too.",
+    "description": "Attribution graphs explain a model's output with a replacement model: sparse features stand in for the MLPs (and optionally for attention), and what they miss goes to error nodes. A graph is only as good as its replacement. This eval puts each replacement into Gemma 2 2B and measures how far the model moves.\n\nAll replacements are our own, trained or fitted to match: 16k features per layer, TopK with k=64, on monology/pile-uncopyrighted. Variants: per-layer transcoders (PLT), skip PLT, a cross-layer transcoder (CLT, 150M tokens), the model's own MLP neurons sparsified to the top 64 per layer and token (alone and with a fitted linear correction: recon, skip, or both), and a linear-map-only fit as a floor. Lorsa (low-rank sparse attention, also 16k and k=64) is the attention setting: some metrics replace the MLPs only, others replace attention with Lorsa too.\n\nThe headline is substitution KL: the mean KL divergence between the real model's next-token distribution and the model with every MLP replaced, on 32 held-out Pile windows of 1,024 tokens, with top-1 agreement. Secondary metrics: KL with Lorsa and MLPs replaced, the replacement score of the full, unpruned graph (315 prompts, BOS kept constant) with MLP errors only, with Lorsa too, and with attention as an error node, the completeness score, the fraction of variance unexplained (FVU) of each layer's output, and the depth deviation of the graph (0 by construction for per-layer replacements). The KL rankings hold on FineWeb-Edu text as well.\n\nLimits: one model and one width. The neuron variants keep a fixed per-layer scale in place of Gemma's post-MLP norm; keeping the norm (as in the paper) improves neurons + recon KL to 2.98. Skip paths do worse when attention is replaced too.",
     "family": "Circuit tracing evals",
     "maintainers": [
       {
@@ -191,24 +191,6 @@
           "max": 1,
           "description": "Top-1 agreement with attention replaced by Lorsa as well as the MLPs.",
           "direction": "higher_is_better",
-          "safetyDirection": "neither"
-        },
-        {
-          "key": "kl_fineweb_mlp",
-          "displayName": "FineWeb KL (MLP)",
-          "aggregation": "custom",
-          "min": 0,
-          "description": "Substitution KL with every MLP replaced, on FineWeb-Edu text instead of the Pile: text unlike the training data.",
-          "direction": "lower_is_better",
-          "safetyDirection": "neither"
-        },
-        {
-          "key": "kl_fineweb_lorsa_mlp",
-          "displayName": "FineWeb KL (Lorsa + MLP)",
-          "aggregation": "custom",
-          "min": 0,
-          "description": "FineWeb-Edu substitution KL with attention replaced by Lorsa as well as the MLPs.",
-          "direction": "lower_is_better",
           "safetyDirection": "neither"
         },
         {
