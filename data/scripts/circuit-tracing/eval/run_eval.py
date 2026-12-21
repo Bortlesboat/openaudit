@@ -98,26 +98,28 @@ class CapProbe:
         self.last: dict = {}
         att.greedily_collect_attribution = self.wrapped
 
-    def wrapped(self, targets, sources, intermediates, max_intermediates, reduction_weight, max_iter=100):
+    def wrapped(self, targets, sources, intermediates, max_intermediates, reduction_weight, max_iter=100, **kwargs):
         import torch
 
         n_active = len(intermediates.downstream.dimension)
         attribution, collected = self.orig(
-            targets, sources, intermediates, min(max_intermediates, n_active), reduction_weight, max_iter
+            targets, sources, intermediates, min(max_intermediates, n_active), reduction_weight, max_iter, **kwargs
         )
-        rows = targets.dimension + collected
-        full = attribution[rows, None].data.abs().float()
+        # Rows are targets then collected, in order (attribution.dimensions[0]). Never a float copy of
+        # the whole matrix: for long prompts it is several GB.
+        A = attribution.data
         kept_cols = attribution.dimensions[1].nodes_to_offsets(sources.dimension + collected)
-        kept = torch.zeros(full.shape[1], dtype=torch.bool, device=full.device)
-        kept[kept_cols] = True
-        total = full.sum(1).clamp(min=1e-10)
-        dropped_share = full[:, ~kept].sum(1) / total
+        total = torch.cat([A[s : s + 1024].abs().sum(1, dtype=torch.float32) for s in range(0, len(A), 1024)])
+        kept_abs = A[:, kept_cols].abs().float()
+        dropped_share = (total - kept_abs.sum(1)).clamp(min=0) / total.clamp(min=1e-10)
+        total = total.clamp(min=1e-10)
         # Weight rows by their influence on the logits in the kept graph (logits weighted by prob).
         n_t = len(targets.dimension)
         idx = attribution.dimensions[1].nodes_to_offsets(collected)
-        inner = full[n_t:, idx] / total[n_t:, None]  # collected <- collected, normalized by full input
-        to_collected = full[:n_t, idx] / total[:n_t, None]
-        w = reduction_weight.float().to(full.device)
+        inner = A[n_t:, idx].abs().float() / total[n_t:, None]  # collected <- collected, normalized by full input
+        to_collected = A[:n_t, idx].abs().float() / total[:n_t, None]
+        del kept_abs
+        w = reduction_weight.float().to(A.device)
         cur = w @ to_collected
         infl = cur.clone()
         for _ in range(1000):
@@ -142,13 +144,15 @@ def main() -> None:
     ap.add_argument("--prompts", type=Path, default=HERE / "prompts.json")
     ap.add_argument("--limit", type=int, help="Only the first N prompts")
     ap.add_argument("--model", default="google/gemma-2-2b")
-    ap.add_argument("--dtype", default="float32", choices=["float32", "bfloat16"])
+    ap.add_argument("--dtype", default="bfloat16", choices=["float32", "bfloat16"])
     ap.add_argument("--top-k", type=int, default=64, help="Neurons kept per layer and token (neurons only)")
     ap.add_argument("--grad-mode", default="half", choices=["half", "up", "gate"], help="Neurons only, see neurons.py")
     ap.add_argument("--max-feature-nodes", type=int, default=10000, help="0: all active features")
     ap.add_argument("--max-n-logits", type=int, default=10)
     ap.add_argument("--desired-logit-prob", type=float, default=0.95)
     ap.add_argument("--batch-size", type=int, default=16, help="Backward passes per batch in attribution")
+    ap.add_argument("--update-interval", type=int, default=4,
+                    help="Backward batches between re-rankings of the features to collect (1: every batch)")
     args = ap.parse_args()
 
     import torch
@@ -190,6 +194,7 @@ def main() -> None:
                 desired_logit_prob=args.desired_logit_prob,
                 batch_size=args.batch_size,
                 max_features=args.max_feature_nodes or 10**9,
+                update_interval=args.update_interval,
             )
             torch.cuda.synchronize()
             t_graph = time.time() - t0

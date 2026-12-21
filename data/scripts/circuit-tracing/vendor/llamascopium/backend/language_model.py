@@ -539,6 +539,7 @@ class TransformerLensLanguageModel(HookedTransformer, LanguageModel):
         enable_qk_tracing: bool = False,
         qk_top_fraction: float = 0.6,
         qk_topk: int = 10,
+        update_interval: int = 4,  # local change, see circuits/attribution.py
     ):
         from llamascopium.circuits.attribution import attribute
 
@@ -553,6 +554,7 @@ class TransformerLensLanguageModel(HookedTransformer, LanguageModel):
             enable_qk_tracing,
             qk_top_fraction,
             qk_topk,
+            update_interval,
         )
 
     def qk_trace(

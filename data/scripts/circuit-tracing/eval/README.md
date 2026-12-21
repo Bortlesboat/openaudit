@@ -25,7 +25,9 @@ Graphs come from the vendored llamascopium's attribution, the same path as Neuro
 server, with the same settings for every replacement: at most 10,000 feature nodes (the cap is
 clamped to the number of active features), target logits = the top logits covering 95% of
 probability (at most 10). Features beyond the cap are left out of the graph, not added to the error
-nodes; each row records the share of input they carried (`dropped_input_share`). Attention has no
+nodes; each row records the share of input they carried (`dropped_input_share`). The features are
+ranked for collection every `--update-interval` backward batches (default 4; 1 re-ranks after every
+batch, as upstream llamascopium does). Graphs are built in bfloat16 unless `--dtype float32`. Attention has no
 error node unless a Lorsa replaces it: frozen attention patterns make it an exact linear map.
 
 `--replacement` takes `neurons`, `neurons:<correction dir>`, `transcoders:<run dir>` (per-layer
@@ -34,7 +36,7 @@ per-prompt `scores.jsonl` and `summary.json` with means per part, category and l
 
 ```bash
 .venv/bin/python eval/make_prompts.py --mix hybrid --out runs/prompts-hybrid.json
-.venv/bin/python eval/run_eval.py --replacement neurons --dtype bfloat16 --prompts runs/prompts-hybrid.json --out runs/eval/neurons
+.venv/bin/python eval/run_eval.py --replacement neurons --prompts runs/prompts-hybrid.json --out runs/eval/neurons
 .venv/bin/python eval/run_eval.py --replacement transcoders:runs/plt+transcoders:runs/lorsa --out runs/eval/plt-lorsa
 .venv/bin/python eval/recon_ev.py --replacement neurons --replacement transcoders:runs/plt
 .venv/bin/python -m pytest eval/tests/test_neurons.py           # needs a GPU

@@ -21,5 +21,12 @@ with it, and build attribution graphs with `llamascopium.circuits`.
 - Added `pyproject.toml` here so that `../setup.sh` can install the package into the venv: the code
   reads its own version from the installed package metadata.
 
+- `circuits/attribution.py`, `greedily_collect_attribution`: faster feature collection. Upstream
+  re-ranks the features after every backward batch, re-normalizing the whole attribution matrix and
+  appending rows with `torch.cat`. Here rows go into a preallocated buffer and are normalized once,
+  the ranking runs every `update_interval` batches (default 4, as circuit-tracer does; 1 ranks like
+  upstream), and not at all when every active feature is collected. `attribute()` and
+  `LanguageModel.attribute()` take `update_interval`. Tensor parallelism is not supported there.
+
 Nothing else is changed. `database.py` (pymongo) and the `wandb` imports stay because the trainer and
 runners import them at module level; `../train.py` uses neither MongoDB nor wandb.
