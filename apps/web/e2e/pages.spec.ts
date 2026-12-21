@@ -1,3 +1,4 @@
+import { NOTICE_ENABLED } from '../lib/first-visit';
 import { expect, expectPageOk, test } from './helpers';
 
 test.describe('public pages', () => {
@@ -24,6 +25,7 @@ test.describe('public pages', () => {
 });
 
 test.describe('first-visit notice', () => {
+  test.skip(!NOTICE_ENABLED, 'The notice is off.');
   test.use({ noticeSeen: false });
 
   test('shows once, until "I Understand"', async ({ page, consoleErrors: _ }) => {

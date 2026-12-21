@@ -6,7 +6,7 @@ import { NewDot } from '@/components/tutorial-seen';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { PICKER_TITLE, TutorialPicker } from '@/components/why-tour';
 import { SITE_NAME } from '@/lib/env';
-import { NOTICE_EVENT, NOTICE_KEY } from '@/lib/first-visit';
+import { NOTICE_ENABLED, NOTICE_EVENT, NOTICE_KEY } from '@/lib/first-visit';
 import { cn } from '@/lib/utils';
 import { Play, UserGroup, type LucideIcon } from 'lucide-react';
 import Image from 'next/image';
@@ -52,7 +52,7 @@ function useTutorialLink() {
     const url = new URL(window.location.href);
     if (pathname !== '/' || !url.searchParams.has(TUTORIAL_PARAM)) return;
     const open = () => {
-      if (localStorage.getItem(NOTICE_KEY) === null) return;
+      if (NOTICE_ENABLED && localStorage.getItem(NOTICE_KEY) === null) return;
       window.removeEventListener(NOTICE_EVENT, open);
       url.searchParams.delete(TUTORIAL_PARAM);
       window.history.replaceState(window.history.state, '', url);

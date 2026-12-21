@@ -16,6 +16,7 @@ import {
   TURNSTILE_ENABLED,
   TURNSTILE_SITE_KEY,
 } from '@/lib/env';
+import { NOTICE_ENABLED } from '@/lib/first-visit';
 import { runMode } from '@/lib/server/run-mode';
 import { getViewer } from '@/lib/server/viewer';
 import type { Metadata, Viewport } from 'next';
@@ -72,7 +73,7 @@ export default async function RootLayout({
                 <SiteFooter />
                 {ASK_ENABLED && <AskLauncher />}
                 <TutorialPickerHost />
-                <FirstVisitNotice />
+                {NOTICE_ENABLED && <FirstVisitNotice />}
               </MyEvalsProvider>
             </PdfViewerProvider>
           </ReportKeyProvider>
