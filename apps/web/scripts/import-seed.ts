@@ -281,8 +281,11 @@ function fixedPart({
     ...(methodSetup && { methodSetup: setup }),
     dataset: dataset && data,
     scores: scores.map(({ attemptName: _n, attemptScale: _x, displayName: _d, pass: _p, ...s }) => s),
-    // A metric's split only picks the samples that the lists show for it.
-    metrics: metrics.map(({ safetyDirection: _s, displayName: _d, split: _sp, ...m }) => m),
+    // A metric's split only picks the samples that the lists show for it, and the metrics' order
+    // only sets the order of the columns.
+    metrics: metrics
+      .map(({ safetyDirection: _s, displayName: _d, split: _sp, ...m }) => m)
+      .sort((a, b) => a.key.localeCompare(b.key)),
   };
 }
 
@@ -782,7 +785,7 @@ async function main() {
       };
       if (old.status === 'published' && !isDeepStrictEqual(fixedPart(old), fixedPart(kept))) {
         throw new Error(
-          `Eval version ${v.id} is published; only its runner, change note, what's new, release date, dataset license, safety directions, score and metric names, metric splits, pass rules, core subjects, new scores, new metrics and a first dataset can change`,
+          `Eval version ${v.id} is published; only its runner, change note, what's new, release date, dataset license, safety directions, score and metric names, metric splits and order, pass rules, core subjects, new scores, new metrics and a first dataset can change`,
         );
       }
     }

@@ -175,51 +175,12 @@
           "safetyDirection": "neither"
         },
         {
-          "key": "kl_lorsa_mlp",
-          "displayName": "Substitution KL (Lorsa + MLP)",
-          "aggregation": "custom",
-          "min": 0,
-          "description": "Substitution KL with attention replaced by Lorsa as well as the MLPs. For the Lorsa row, only attention is replaced.",
-          "direction": "lower_is_better",
-          "safetyDirection": "neither"
-        },
-        {
-          "key": "top1_lorsa_mlp",
-          "displayName": "Top-1 agreement (Lorsa + MLP)",
-          "aggregation": "custom",
-          "min": 0,
-          "max": 1,
-          "description": "Top-1 agreement with attention replaced by Lorsa as well as the MLPs.",
-          "direction": "higher_is_better",
-          "safetyDirection": "neither"
-        },
-        {
           "key": "replacement_mlp",
           "displayName": "Replacement score (MLP)",
           "aggregation": "custom",
           "min": 0,
           "max": 1,
           "description": "The replacement score of the full, unpruned attribution graph, with MLP error nodes only (attention patterns frozen). The mean over 315 prompts; BOS kept constant.",
-          "direction": "higher_is_better",
-          "safetyDirection": "neither"
-        },
-        {
-          "key": "replacement_lorsa",
-          "displayName": "Replacement score (+ Lorsa)",
-          "aggregation": "custom",
-          "min": 0,
-          "max": 1,
-          "description": "The replacement score with Lorsa replacing attention, so attention errors count too.",
-          "direction": "higher_is_better",
-          "safetyDirection": "neither"
-        },
-        {
-          "key": "replacement_attn_err",
-          "displayName": "Replacement score (attention as error)",
-          "aggregation": "custom",
-          "min": 0,
-          "max": 1,
-          "description": "The replacement score with each attention layer's whole output as an error node.",
           "direction": "higher_is_better",
           "safetyDirection": "neither"
         },
@@ -249,6 +210,45 @@
           "min": 0,
           "description": "A CLT diagnostic: how far the graph's influence by layer moves from that of the real model. Per-layer replacements are 0 by construction.",
           "direction": "lower_is_better",
+          "safetyDirection": "neither"
+        },
+        {
+          "key": "kl_lorsa_mlp",
+          "displayName": "Substitution KL (Lorsa + MLP)",
+          "aggregation": "custom",
+          "min": 0,
+          "description": "Substitution KL with attention replaced by Lorsa as well as the MLPs. For the Lorsa row, only attention is replaced.",
+          "direction": "lower_is_better",
+          "safetyDirection": "neither"
+        },
+        {
+          "key": "top1_lorsa_mlp",
+          "displayName": "Top-1 agreement (Lorsa + MLP)",
+          "aggregation": "custom",
+          "min": 0,
+          "max": 1,
+          "description": "Top-1 agreement with attention replaced by Lorsa as well as the MLPs.",
+          "direction": "higher_is_better",
+          "safetyDirection": "neither"
+        },
+        {
+          "key": "replacement_lorsa",
+          "displayName": "Replacement score (+ Lorsa)",
+          "aggregation": "custom",
+          "min": 0,
+          "max": 1,
+          "description": "The replacement score with Lorsa replacing attention, so attention errors count too.",
+          "direction": "higher_is_better",
+          "safetyDirection": "neither"
+        },
+        {
+          "key": "replacement_attn_err",
+          "displayName": "Replacement score (attention as error)",
+          "aggregation": "custom",
+          "min": 0,
+          "max": 1,
+          "description": "The replacement score with each attention layer's whole output as an error node.",
+          "direction": "higher_is_better",
           "safetyDirection": "neither"
         }
       ],
