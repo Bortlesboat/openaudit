@@ -30,6 +30,11 @@ ranked for collection every `--update-interval` backward batches (default 4; 1 r
 batch, as upstream llamascopium does). Graphs are built in bfloat16 unless `--dtype float32`. Attention has no
 error node unless a Lorsa replaces it: frozen attention patterns make it an exact linear map.
 
+The published Replacement Model Fidelity eval uses only graphs with MLP error nodes
+(`run_variant.py --setting mlp`, the default). The other settings, `lorsa` (Lorsa replaces
+attention) and `attnerr` (each attention layer's output is an error node, `eval/null_attention.py`),
+are experimental: the scorer still supports them, but their results are not part of the eval.
+
 `--replacement` takes `neurons`, `neurons:<correction dir>`, `transcoders:<run dir>` (per-layer
 transcoders or Lorsa from `../train.py`), `skip:<run dir>`, or several joined with `+`. Results:
 per-prompt `scores.jsonl` and `summary.json` with means per part, category and length bucket.

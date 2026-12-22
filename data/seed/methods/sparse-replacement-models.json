@@ -3,7 +3,7 @@
     "slug": "sparse-replacement-models",
     "displayName": "Sparse Replacement Models",
     "group": "white_box",
-    "summary": "A replacement model swaps a model's MLPs (and optionally attention) for sparse, readable parts, so that an attribution graph can trace how the model computes an output.",
+    "summary": "A replacement model swaps a model's MLPs for sparse, readable parts, so that an attribution graph can trace how the model computes an output.",
     "tagline": "Trace how a model computes an output.",
     "expertSummary": "Draft: expert views are not added yet.",
     "safetyUse": "Attribution graphs let an auditor follow the steps that lead to an output: which features a prompt turns on, and how they lead to the answer. They were used to find hidden goals and planning in model organisms. A graph is only as good as its replacement: what the replacement misses goes to error nodes, which the graph cannot explain.",
@@ -243,31 +243,6 @@
       "baseline": true,
       "params": [],
       "links": []
-    },
-    {
-      "slug": "lorsa",
-      "credits": [
-        {
-          "name": "He et al.",
-          "url": "https://arxiv.org/abs/2504.20938"
-        }
-      ],
-      "displayName": "Lorsa (attention only)",
-      "aliases": [
-        "Lorsa",
-        "low-rank sparse attention"
-      ],
-      "access": "white_box",
-      "summary": "Low-rank sparse attention: replaces attention, not the MLPs. Its row shows attention replaced alone, with the real MLPs.",
-      "baseline": true,
-      "params": [],
-      "links": [
-        {
-          "kind": "paper",
-          "url": "https://arxiv.org/abs/2504.20938",
-          "title": "He et al., Towards Understanding the Nature of Attention with Low-Rank Sparse Decomposition (ICLR 2026)"
-        }
-      ]
     }
   ],
   "views": []

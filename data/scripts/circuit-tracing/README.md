@@ -11,7 +11,8 @@ llamascopium (`vendor/`, see `vendor/README.md`). Each variant has a config in `
   layers, reading `blocks.L.ln1.hook_normalized` and writing `blocks.L.hook_attn_out`. It trains on
   whole context windows instead of shuffled tokens, since attention needs them. Query/key heads
   start as copies of the model's (64 per layer, 8 per model head). See `variants.lorsa_config` for
-  how Gemma 2's attention maps onto Lorsa.
+  how Gemma 2's attention maps onto Lorsa. Experimental: Lorsa is not part of the published
+  Replacement Model Fidelity eval.
 
 The neuron baseline (`eval/neurons.py`) needs no training; its optional linear correction is fit by
 `eval/fit_neuron_correction.py`.

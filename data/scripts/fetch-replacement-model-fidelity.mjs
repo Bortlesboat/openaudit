@@ -39,38 +39,28 @@ const r3 = (x) => (x == null || Number.isNaN(x) ? undefined : Math.round(x * 100
 const KL = {
   plt: {
     pile: 'kl-eb/pile/plt',
-    lorsa: 'kl-eb/pile/lorsa-plt',
   },
   'skip-plt': {
     pile: 'kl-eb/pile/skiptc',
-    lorsa: 'kl-eb/pile/lorsa-skiptc',
   },
   clt: {
     pile: 'kl-eb/pile/clt',
-    lorsa: 'kl-eb/pile/lorsa-clt',
   },
   neurons: {
     pile: 'kl-fixed/neurons',
-    lorsa: 'kl-fixed/lorsa-neurons',
   },
   'neurons-recon': {
     pile: 'kl-fixed/neurons-recon',
-    lorsa: 'kl-fixed/lorsa-neurons-recon',
   },
   'neurons-skip': {
     pile: 'kl-fixed/neurons-skip',
-    lorsa: 'kl-fixed/lorsa-neurons-skip',
   },
   'neurons-recon-skip': {
     pile: 'kl-fixed/neurons-recon-skip',
-    lorsa: 'kl-fixed/lorsa-neurons-recon-skip',
   },
   'linear-map': {
     pile: 'kl-eb/pile/linear',
-    lorsa: 'kl-eb/pile/lorsa-linear',
   },
-  // Lorsa alone, real MLPs: shown in the Lorsa + MLP columns.
-  lorsa: { lorsa: 'kl-eb/pile/lorsa' },
 };
 
 // Graph scores of the full graph, BOS kept constant (the *_bos_zeroed means), over 315 prompts. A run
@@ -123,56 +113,39 @@ function graphRows(rels) {
   };
 }
 
-// Run dirs: mlp (MLP errors only), lorsa (Lorsa replaces attention), attn (attention as error).
+// Run dirs: MLP errors only. The Lorsa and attention-as-error runs (run_variant.py --setting lorsa,
+// attnerr) are experimental and not part of the eval.
 // Neuron variants: runs/fixed (fixed-scale fits, neuron-fits-k64-fixed).
 const GRAPH_RUNS = {
   plt: {
     mlp: 'bos/plt',
-    lorsa: 'pod2/merged/lorsa-plt',
-    attn: 'bos/plt-attnerr',
   },
   'skip-plt': {
     mlp: 'bos/skip',
-    lorsa: 'lorsa4/s/lorsa-skiptc',
-    attn: 'bos/skip-attnerr',
   },
   clt: {
     mlp: ['pod2/clt-score', 'fix/clt-score-0', 'fix/clt-score-1', 'fix/clt-score-2'],
-    lorsa: 'fill/s/lorsa-clt',
-    attn: 'fill/s/clt-attnerr',
   },
   neurons: {
     mlp: 'fixed/s/neurons',
-    lorsa: 'fixed/s/lorsa-neurons',
-    attn: 'fixed/s/neurons-attnerr',
   },
   'neurons-recon': {
     mlp: 'fixed/s/neurons-recon',
-    lorsa: 'fixed/s/lorsa-neurons-recon',
-    attn: 'fixed/s/neurons-recon-attnerr',
   },
   'neurons-skip': {
     mlp: 'fixed/s/neurons-skip',
-    lorsa: 'fixed/s/lorsa-neurons-skip',
-    attn: 'fixed/s/neurons-skip-attnerr',
   },
   'neurons-recon-skip': {
     mlp: 'fixed/s/neurons-recon-skip',
-    lorsa: 'fixed/s/lorsa-neurons-recon-skip',
-    attn: 'fixed/s/neurons-recon-skip-attnerr',
   },
 };
 
 function graphMetrics(variant) {
   const g = GRAPH_RUNS[variant] ?? {};
   const mlp = Array.isArray(g.mlp) ? graphRows(g.mlp) : g.mlp && graph(g.mlp);
-  const lorsa = g.lorsa && graph(g.lorsa);
-  const attn = g.attn && graph(g.attn);
   return {
     replacement_mlp: r3(mlp?.replacement),
     completeness_mlp: r3(mlp?.completeness),
-    replacement_lorsa: r3(lorsa?.replacement),
-    replacement_attn_err: r3(attn?.replacement),
   };
 }
 
@@ -219,18 +192,14 @@ const VARIANTS = {
   'neurons-skip': { name: 'Neurons + Skip', params: {} },
   'neurons-recon-skip': { name: 'Neurons + Recon + Skip', params: {} },
   'linear-map': { name: 'Linear map', params: {} },
-  lorsa: { name: 'Lorsa', params: { trainingTokens: 500e6 } },
 };
 
 const artifacts = Object.entries(VARIANTS).map(([variant, v]) => {
   const k = KL[variant];
   const pile = k.pile && summary(k.pile);
-  const lorsa = k.lorsa && summary(k.lorsa);
   const metrics = {
     kl_mlp: r3(pile?.kl),
     top1_mlp: r3(pile?.top1),
-    kl_lorsa_mlp: r3(lorsa?.kl),
-    top1_lorsa_mlp: r3(lorsa?.top1),
     ...graphMetrics(variant),
     fvu: r3(fvu(FVU[variant])),
     depth_deviation: r3(depth(DEPTH[variant])),
@@ -243,12 +212,7 @@ const artifacts = Object.entries(VARIANTS).map(([variant, v]) => {
     variant,
     displayName: `${v.name}, Gemma 2 2B (OpenAudit)`,
     subject: SUBJECT,
-    sites: [
-      {
-        role: 'write',
-        source: variant === 'lorsa' ? 'attention, layers 0-25' : 'MLP out, layers 0-25',
-      },
-    ],
+    sites: [{ role: 'write', source: 'MLP out, layers 0-25' }],
     params: {
       ...width,
       ...(variant === 'linear-map' ? {} : { topK: 64 }),

@@ -5,16 +5,19 @@ Reads the per-prompt scores (`scores.jsonl`) that data/scripts/circuit-tracing/e
 writes under data/scripts/circuit-tracing/runs (git ignores them; the log's metadata has their
 sha256). Each of the 315 graph prompts (runs/prompts-hybrid.json) is one sample: the prompt, and the
 model's own top next token as the target and the reply. Each replacement has one score, its
-replacement score with MLP error nodes only, and `<variant>/<metric>` scores: the replacement score
-with Lorsa replacing attention, with attention as an error node, and the completeness score. All
-with BOS kept constant. The sample metadata (`circuitGraphs`) has each replacement's scores and the
-share of the graph's input that each layer's error nodes carry, in each setting.
+replacement score with MLP error nodes only, and `<variant>/replacement_mlp` (the same) and
+`<variant>/completeness_mlp` scores, all with BOS kept constant. The sample metadata
+(`circuitGraphs`) has each replacement's scores, the share of the graph's input that each layer's
+error nodes carry, and the link to its pruned graph on Neuronpedia (`graphUrl`), for each graph in
+the manifest that `--graphs` names (a JSON line per graph: variant, prompt_id, graph_url).
 A run that is not in yet (all its shards) is left out. Uses the runner's Inspect version:
-  cd apps/runner && uv run python ../../data/scripts/replacement-model-fidelity-logs.py
+  cd apps/runner && uv run python ../../data/scripts/replacement-model-fidelity-logs.py \
+      [--graphs <manifest>]
 Then import the log:
   uv run openaudit-runner import <log> --model google/gemma-2-2b --eval replacement-model-fidelity
 """
 
+import argparse
 import hashlib
 import json
 import re
@@ -43,34 +46,22 @@ CODE = "https://github.com/decoderesearch/openaudit/tree/main/data/scripts/circu
 N_PROMPTS = 315
 LAYERS = 26
 
-# The run dirs of each replacement (score key: its variant's slug, with `_` for `-`) in each
-# setting: `mlp` (MLP error nodes only), `lorsa` (Lorsa replaces attention), `attn` (each attention
-# layer's output is an error node). A list: runs whose rows are merged, the first row of a prompt
-# kept (the CLT ran its first 120 prompts on one pod, the rest in shards). Neurons: the fixed-scale
-# fits (runs/fixed).
+# The run dirs of each replacement (score key: its variant's slug, with `_` for `-`), with MLP error
+# nodes only (`mlp`). The Lorsa and attention-as-error runs (run_variant.py --setting lorsa,
+# attnerr) are experimental and not part of the eval. A list: runs whose rows are merged, the first
+# row of a prompt kept (the CLT ran its first 120 prompts on one pod, the rest in shards). Neurons:
+# the fixed-scale fits (runs/fixed).
 RUN_DIRS = {
-    "plt": {"mlp": "bos/plt", "lorsa": "pod2/merged/lorsa-plt", "attn": "bos/plt-attnerr"},
-    "skip_plt": {"mlp": "bos/skip", "lorsa": "lorsa4/s/lorsa-skiptc", "attn": "bos/skip-attnerr"},
-    "clt": {
-        "mlp": ["pod2/clt-score", "fix/clt-score-0", "fix/clt-score-1", "fix/clt-score-2"],
-        "lorsa": "fill/s/lorsa-clt",
-        "attn": "fill/s/clt-attnerr",
-    },
+    "plt": {"mlp": "bos/plt"},
+    "skip_plt": {"mlp": "bos/skip"},
+    "clt": {"mlp": ["pod2/clt-score", "fix/clt-score-0", "fix/clt-score-1", "fix/clt-score-2"]},
     **{
-        v.replace("-", "_"): {
-            "mlp": f"fixed/s/{v}",
-            "lorsa": f"fixed/s/lorsa-{v}",
-            "attn": f"fixed/s/{v}-attnerr",
-        }
+        v.replace("-", "_"): {"mlp": f"fixed/s/{v}"}
         for v in ["neurons", "neurons-recon", "neurons-skip", "neurons-recon-skip"]
     },
 }
-SETTINGS = {
-    "mlp": "MLP errors only",
-    "lorsa": "Lorsa replaces attention",
-    "attn": "Attention as error",
-}
-METRIC = {"mlp": "replacement_mlp", "lorsa": "replacement_lorsa", "attn": "replacement_attn_err"}
+SETTINGS = {"mlp": "MLP errors only"}
+METRIC = {"mlp": "replacement_mlp"}
 NODE = re.compile(r"blocks\.(\d+)\.hook_(mlp|attn)_out\.error")
 
 inputs: dict[str, str] = {}
@@ -115,7 +106,18 @@ def by_layer(row: dict) -> dict[str, list[float]] | None:
     return out
 
 
+def graph_urls(path: Path | None) -> dict[tuple[str, str], str]:
+    """The Neuronpedia URL of each pruned MLP-only graph, by score key and prompt id."""
+    if not path:
+        return {}
+    rows = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+    return {(r["variant"].replace("-", "_"), r["prompt_id"]): r["graph_url"] for r in rows}
+
+
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--graphs", type=Path, help="The manifest of the graphs on Neuronpedia.")
+    urls = graph_urls(ap.parse_args().graphs)
     prompts = json.loads((RUNS / "prompts-hybrid.json").read_text())["prompts"]
     runs = {
         key: {s: rows_of(spec) for s, spec in dirs.items()} for key, dirs in RUN_DIRS.items()
@@ -139,6 +141,8 @@ def main():
                     "completeness": round(r["completeness_score_bos_zeroed"], 4),
                     **({"errorByLayer": e} if (e := by_layer(r)) else {}),
                 }
+                if setting == "mlp" and (url := urls.get((key, p["id"]))):
+                    g[setting]["graphUrl"] = url
                 scores[f"{key}/{METRIC[setting]}"] = Score(value=g[setting]["replacement"])
                 if setting == "mlp":
                     scores[key] = Score(

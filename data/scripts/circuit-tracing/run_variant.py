@@ -10,8 +10,8 @@ the shards (OUT/s0 ... OUT/sN) as one run.
   python run_variant.py --variant plt --graphs
   python run_variant.py --list
 
-Settings: mlp (MLP errors only), lorsa (Lorsa replaces attention), attnerr (each attention layer's
-output as an error node). --graphs also saves each prompt's pruned graph in Neuronpedia's format
+Settings: mlp (MLP errors only, the published eval), and the experimental lorsa (Lorsa replaces
+attention) and attnerr (each attention layer's output as an error node), not part of the eval. --graphs also saves each prompt's pruned graph in Neuronpedia's format
 (OUT/sN/graphs/<id>.json.gz). Arguments after `--` go to run_eval.py. Needs a Hugging Face token with
 read access to the repo (`hf auth login`, or HF_TOKEN).
 """
