@@ -35,6 +35,11 @@ The published Replacement Model Fidelity eval uses only graphs with MLP error no
 attention) and `attnerr` (each attention layer's output is an error node, `eval/null_attention.py`),
 are experimental: the scorer still supports them, but their results are not part of the eval.
 
+`eval/kl_prompts.py` (experimental, not part of the eval) measures substitution KL and top-1
+agreement on a prompt set, such as the graph prompts, with every MLP replaced: per prompt, the mean
+over the positions after BOS and the final position alone. The eval's KL is on Pile windows
+(`eval/error_stats.py`).
+
 `--replacement` takes `neurons`, `neurons:<correction dir>`, `transcoders:<run dir>` (per-layer
 transcoders or Lorsa from `../train.py`), `skip:<run dir>`, or several joined with `+`. Results:
 per-prompt `scores.jsonl` and `summary.json` with means per part, category and length bucket.

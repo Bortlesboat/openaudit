@@ -53,7 +53,7 @@
       "fvu-lorsa/linear.json": "993c74324e980afbfa946309e0544d94ace8d2dff224dbcaf9ee479dd98a4bd5",
       "fvu-lorsa/plt.json": "5a2c985a099673a0f3160d3307987965588aa481f64b4d7bdd24dec3d6154eb6",
       "fvu-lorsa/skiptc.json": "89cbf48aadd0d460c0a6feb9fecafefef73857e2fa7c5011069c50ec63d83c1b",
-      "kl-eb/pile/clt/summary.json": "9ddda92295201a36b8827a8ea6d679829987c6106f26cd42def66b89fd544cd8",
+      "kl-a100/pile/clt/summary.json": "23497c61f71d631e3d6ed32465c0d71e4ebbe60c5101bc296c4c6a22e33cacd8",
       "kl-eb/pile/linear/summary.json": "179766d579057253919df43b0f1d816b713d06cbaccf398f43fc93182cc575d4",
       "kl-eb/pile/plt/summary.json": "15919e0ffaa8673d83c0cec1e14e1da2b3a5af009ee2df9517f1a1cbc129a60a",
       "kl-eb/pile/skiptc/summary.json": "185ae7999d846ecd0120fefe93c9a0f8c68ba9a35f8fef7554cf6b561cca7d96",
@@ -172,8 +172,8 @@
           "version": "2026-12",
           "sourceUrl": "https://github.com/decoderesearch/openaudit/tree/main/data/scripts/circuit-tracing",
           "metrics": {
-            "kl_mlp": 3.124,
-            "top1_mlp": 0.374,
+            "kl_mlp": 3.188,
+            "top1_mlp": 0.365,
             "replacement_mlp": 0.709,
             "completeness_mlp": 0.924,
             "depth_deviation": 0.815

@@ -1197,10 +1197,18 @@ export async function sampleMetrics(
     rows.filter(({ k }) => keys.includes(k.slice(0, k.indexOf('/')))).map(({ k }) => k.slice(k.indexOf('/') + 1)),
   );
   const splits = new Set(splitRows.map((r) => r.split));
-  if (kind === 'value')
-    return version.metrics
-      .filter((m) => found.has(m.key))
-      .map((m) => ({ key: m.key, name: m.displayName, about: m.description, data: true }));
+  if (kind === 'value') {
+    // The ranked metrics with no sample scores follow, so the list can say that they have none.
+    const scored = version.metrics.filter((m) => found.has(m.key));
+    if (!scored.length) return [];
+    const rest = version.metrics.filter((m) => !found.has(m.key) && m.direction !== 'neither');
+    return [...scored, ...rest].map((m) => ({
+      key: m.key,
+      name: m.displayName,
+      about: m.description,
+      data: found.has(m.key),
+    }));
+  }
   return [headline, ...version.metrics.filter((m) => m !== headline && m.direction !== 'neither')].map((m) => {
     const data = m === headline || found.has(m.key);
     return {

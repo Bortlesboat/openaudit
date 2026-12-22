@@ -2,7 +2,7 @@ import { fewestOf } from '@/lib/runs/detectors';
 import type { DetectorSampleItem } from '@/lib/server/runs';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DetectorSamples, passText, sortsFromParam, sortsToParam } from './detector-samples';
+import { DetectorSamples, LOAD_TIMEOUT, passText, sortsFromParam, sortsToParam } from './detector-samples';
 
 // The page's query string. `replaceUrlParam` changes it, and the components read it again, as on
 // the site, where Next.js follows `history.replaceState`.
@@ -74,6 +74,42 @@ describe('DetectorSamples', () => {
     await waitFor(() => expect(load).toHaveBeenCalled());
     expect(load.mock.calls[0]?.slice(5)).toEqual([undefined, undefined, undefined]);
     expect(screen.getByText(/Other has no score on each sample/)).toBeInTheDocument();
+  });
+
+  it('says which metric a value list shows when the picked one has no sample scores', async () => {
+    query.value = 'metric=fvu';
+    const value = [
+      { key: 'replacement', name: 'Replacement score', data: true },
+      { key: 'fvu', name: 'FVU', data: false },
+    ];
+    render(
+      <DetectorSamples slug="rmf" kind="value" detectors={[{ key: 'a', label: 'A' }]} metrics={value} canary="x" />,
+    );
+    await waitFor(() => expect(load).toHaveBeenCalled());
+    expect(load.mock.calls[0]?.slice(5)).toEqual([undefined, undefined, undefined]);
+    expect(
+      screen.getByText('FVU has no score on each sample. The list shows Replacement score instead.'),
+    ).toBeInTheDocument();
+  });
+
+  it('ends a request that never answers with a retry, and the retry loads', async () => {
+    vi.useFakeTimers();
+    try {
+      load.mockImplementationOnce(() => new Promise(() => {}));
+      view();
+      await act(async () => {});
+      expect(screen.getByText('Loading the samples.')).toBeInTheDocument();
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(LOAD_TIMEOUT);
+      });
+      expect(screen.queryByText('Loading the samples.')).toBeNull();
+      fireEvent.click(screen.getByRole('button', { name: 'The samples did not load. Try again.' }));
+      await act(async () => {});
+      expect(load).toHaveBeenCalledTimes(2);
+      expect(screen.queryByText('The samples did not load. Try again.')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('shows Missed or Passed for one scored model, else the misses of all', async () => {

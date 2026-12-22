@@ -44,7 +44,9 @@ const KL = {
     pile: 'kl-eb/pile/skiptc',
   },
   clt: {
-    pile: 'kl-eb/pile/clt',
+    // Float32 decoders, as the graphs use (eval/clt_llamascopium.py). The earlier dense bfloat16
+    // run, kl-eb/pile/clt, gave 3.124.
+    pile: 'kl-a100/pile/clt',
   },
   neurons: {
     pile: 'kl-fixed/neurons',

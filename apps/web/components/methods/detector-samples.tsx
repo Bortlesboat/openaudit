@@ -98,6 +98,26 @@ function useSorts(keys: string[], scope?: string): [string[], (sorts: string[]) 
 }
 
 const NUM = 'px-3 py-2.5 text-center text-xs whitespace-nowrap tabular-nums';
+/** A samples request that takes longer fails, so the list offers to try again. */
+export const LOAD_TIMEOUT = 30_000;
+
+/** `promise`, or a rejection after `ms`. */
+export function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('timed out')), ms);
+    promise.then(
+      (v) => {
+        clearTimeout(timer);
+        resolve(v);
+      },
+      (e) => {
+        clearTimeout(timer);
+        reject(e);
+      },
+    );
+  });
+}
+
 /** The most samples that load to find the sample of the page's URL. */
 const MAX_SEEK = 1000;
 
@@ -294,7 +314,10 @@ export function DetectorSamples({
     if (current.current !== list) return;
     setState('loading');
     try {
-      const page = await detectorSamples(slug, samples.length, sorts, model ?? undefined, only, metric, split, target);
+      const page = await withTimeout(
+        detectorSamples(slug, samples.length, sorts, model ?? undefined, only, metric, split, target),
+        LOAD_TIMEOUT,
+      );
       if (current.current !== list) return;
       setSamples((old) => {
         const seen = new Set(old.map((s) => s.id));
@@ -489,7 +512,8 @@ export function DetectorSamples({
               {chosen && !chosen.data && !chosen.split && headline && (
                 <tr>
                   <td colSpan={cols} className="bg-amber-50 px-4 py-2 text-[11px] text-amber-900">
-                    {chosen.name} has no score on each sample. The list shows the misses on {headline.name}.
+                    {chosen.name} has no score on each sample. The list shows{' '}
+                    {kind === 'value' ? headline.name : `the misses on ${headline.name}`} instead.
                   </td>
                 </tr>
               )}
