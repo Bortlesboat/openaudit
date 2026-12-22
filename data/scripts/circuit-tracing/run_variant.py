@@ -7,10 +7,12 @@ the shards (OUT/s0 ... OUT/sN) as one run.
 
   python run_variant.py --variant neurons-recon --setting mlp
   python run_variant.py --variant plt --setting lorsa --gpus 0,1 -- --update-interval 4
+  python run_variant.py --variant plt --graphs
   python run_variant.py --list
 
 Settings: mlp (MLP errors only), lorsa (Lorsa replaces attention), attnerr (each attention layer's
-output as an error node). Arguments after `--` go to run_eval.py. Needs a Hugging Face token with
+output as an error node). --graphs also saves each prompt's pruned graph in Neuronpedia's format
+(OUT/sN/graphs/<id>.json.gz). Arguments after `--` go to run_eval.py. Needs a Hugging Face token with
 read access to the repo (`hf auth login`, or HF_TOKEN).
 """
 
@@ -30,6 +32,8 @@ MODEL_DIR = "gemma-2-2b"
 # Each variant: the repo folders it needs, and its replacement spec ({w} is the local weights dir).
 # Neuron variants use the corrections fitted with the fixed per-layer post-MLP norm scale.
 FIXED = f"{MODEL_DIR}/mlp-neurons-k64-corrections-fixed-scale"
+# Neuronpedia source sets with dashboards for the features (none for the neuron variants).
+SOURCE_SETS = {"plt": "openaudit-plt-16k", "skip-plt": "openaudit-skip-plt-16k", "clt": "openaudit-clt-16k"}
 VARIANTS = {
     "plt": ([f"{MODEL_DIR}/llamascopium/plt"], "transcoders:{w}/" + f"{MODEL_DIR}/llamascopium/plt"),
     "skip-plt": ([f"{MODEL_DIR}/llamascopium/skip-plt"], "skip:{w}/" + f"{MODEL_DIR}/llamascopium/skip-plt"),
@@ -74,6 +78,9 @@ def main() -> None:
     ap.add_argument("--weights", type=Path, default=HERE / "runs" / "weights", help="Local copy of the repo")
     ap.add_argument("--out", type=Path, help="Default: runs/graphs/<setting>/<variant>")
     ap.add_argument("--gpus", help="Comma-separated GPU indexes. Default: all")
+    ap.add_argument("--graphs", action="store_true", help="Save each pruned graph in Neuronpedia's format")
+    ap.add_argument("--source-sets", action="store_true",
+                    help="With --graphs: link PLT, skip PLT and CLT features to their Neuronpedia dashboards")
     ap.add_argument("--list", action="store_true", help="List the variants and settings")
     a = ap.parse_args(argv)
     if a.list or not a.variant:
@@ -100,6 +107,10 @@ def main() -> None:
         (d / "prompts.json").write_text(json.dumps({"prompts": shard}))
         cmd = [sys.executable, str(HERE / "eval" / "run_eval.py"), "--dtype", "bfloat16", "--batch-size", "8",
                "--prompts", str(d / "prompts.json"), "--replacement", spec, "--out", str(d), *extra]
+        if a.graphs:
+            cmd += ["--save-graphs", "--graph-name", f"{a.variant}-{a.setting}"]
+            if a.source_sets and a.variant in SOURCE_SETS:
+                cmd += ["--graph-source-set", SOURCE_SETS[a.variant]]
         log = open(d / "run.log", "w")
         procs.append((i, subprocess.Popen(cmd, cwd=HERE, env=env | {"CUDA_VISIBLE_DEVICES": gpu}, stdout=log, stderr=log)))
         print(f"s{i}: GPU {gpu}, {len(shard)} prompts -> {d}")

@@ -153,6 +153,15 @@ def main() -> None:
     ap.add_argument("--batch-size", type=int, default=16, help="Backward passes per batch in attribution")
     ap.add_argument("--update-interval", type=int, default=4,
                     help="Backward batches between re-rankings of the features to collect (1: every batch)")
+    ap.add_argument("--save-graphs", action="store_true",
+                    help="Also write each pruned graph in Neuronpedia's format to OUT/graphs/<id>.json.gz")
+    ap.add_argument("--graph-scan", default="gemma-2-2b", help="Neuronpedia model id written in each graph")
+    ap.add_argument("--graph-name", help="Slug prefix of the saved graphs. Default: the --out folder name")
+    ap.add_argument("--graph-node-threshold", type=float, default=0.8, help="Saved graphs keep this share of node influence")
+    ap.add_argument("--graph-edge-threshold", type=float, nargs="+", default=[0.8],
+                    help="... and this share of edge influence (Neuronpedia's default is 0.98, about 5x larger "
+                         "files). Several values write one file each, <id>.e<value>.json.gz")
+    ap.add_argument("--graph-source-set", help="Neuronpedia source set of the features, so they link to dashboards")
     args = ap.parse_args()
 
     import torch
@@ -165,6 +174,10 @@ def main() -> None:
     prompts = [p if isinstance(p, dict) else {"prompt": p} for p in json.loads(args.prompts.read_text())["prompts"]]
     prompts = prompts[: args.limit]
     args.out.mkdir(parents=True, exist_ok=True)
+    if args.save_graphs:
+        from graph_export import to_neuronpedia, write_graph
+
+        (args.out / "graphs").mkdir(exist_ok=True)
 
     model = load_model(
         LanguageModelConfig(
@@ -224,6 +237,28 @@ def main() -> None:
                 "peak_gpu_mem_gib": round(torch.cuda.max_memory_allocated() / 2**30, 2),
             }
             row.update(probe.last)
+            if args.save_graphs:
+                gid = meta.get("id", f"p{i:04d}")
+                many = len(args.graph_edge_threshold) > 1
+                for edge in args.graph_edge_threshold:
+                    t1 = time.time()
+                    doc = to_neuronpedia(
+                        ar,
+                        slug=f"{args.graph_name or args.out.name}-{gid}",
+                        scan=args.graph_scan,
+                        prompt=prompt,
+                        n_layers=model.cfg.n_layers,
+                        replacement=args.replacement,
+                        node_threshold=args.graph_node_threshold,
+                        edge_threshold=edge,
+                        source_set=args.graph_source_set,
+                        generation_settings={k: settings[k] for k in (
+                            "max_n_logits", "desired_logit_prob", "batch_size", "max_feature_nodes")},
+                    )
+                    sfx = f".e{edge}" if many else ""
+                    row[f"graph_bytes{sfx}"] = write_graph(doc, args.out / "graphs" / f"{gid}{sfx}.json.gz")
+                    row["graph_nodes"], row[f"graph_links{sfx}"] = len(doc["nodes"]), len(doc["links"])
+                    row[f"export_s{sfx}"] = round(time.time() - t1, 2)
             rows.append(row)
             f.write(json.dumps(row) + "\n")
             f.flush()

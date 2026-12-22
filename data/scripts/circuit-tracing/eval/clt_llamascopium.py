@@ -117,6 +117,21 @@ class CLTLayer(SparseAutoEncoder):
         return self.decode(self.encode(x))
 
 
+def _meta(path: Path) -> dict[str, Any]:
+    """meta.json from clt_to_circuit_tracer.py, or the circuit-tracer config.yaml (as in the weights repo)."""
+    if (path / "meta.json").exists():
+        return json.loads((path / "meta.json").read_text())
+    cfg = dict(line.split(": ", 1) for line in (path / "config.yaml").read_text().splitlines() if ": " in line)
+    assert cfg.get("model_kind") == "cross_layer_transcoder", cfg
+    return {
+        "clt": True,
+        "n_layers": len(list(path.glob("W_enc_*.safetensors"))),
+        "top_k": int(cfg["k"]),
+        "feature_input_hook": cfg["feature_input_hook"],
+        "feature_output_hook": cfg["feature_output_hook"],
+    }
+
+
 def clt_modules(path: str | Path, device: str = "cuda", dtype: torch.dtype = torch.bfloat16,
                 dense: bool = False) -> list[CLTLayer]:
     """dense: hold every decoder in pinned CPU memory (bfloat16, about 27 GB for Gemma 2 2B) and copy
@@ -125,7 +140,7 @@ def clt_modules(path: str | Path, device: str = "cuda", dtype: torch.dtype = tor
     from safetensors.torch import load_file
 
     path = Path(path)
-    meta = json.loads((path / "meta.json").read_text())
+    meta = _meta(path)
     assert meta["clt"] and meta["feature_input_hook"] == "ln2.hook_normalized", meta
     L = meta["n_layers"]
     shared = _Shared(L)
