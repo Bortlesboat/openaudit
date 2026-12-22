@@ -195,6 +195,10 @@ these problems. We found each of them in earlier batches:
 - **Risk decisions**: leave `level` out when the framework has no threshold for that domain, and for
   comparisons or general claims.
 - **Values**: never the midpoint of a range. Chart bars must match models by colour.
+- **Quotes**: a result's quote must have its value. The checker warns when it does not. Usually the
+  quote is cut short, or it is the row of another model. When you find one, also check the column
+  names: the value can have the wrong metric. It is fine when the words give the value in another
+  form ("2h15m" for 135 minutes).
 - **Text**: the rules in the prompt for abbreviations, decimals, "(higher is better)" and eval links.
 
 Fix problems by editing the text of the entries. Then run the checker again.

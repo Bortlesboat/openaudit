@@ -1721,9 +1721,9 @@
       "value": 2.5,
       "unit": "percent",
       "source": {
-        "page": "12",
-        "pdfPage": 13,
-        "quote": "GPT-5.6 Sol (max)                                            42.5%"
+        "page": "18",
+        "pdfPage": 19,
+        "quote": "GPT-5.6 Sol (max)            2.5%"
       },
       "settings": {
         "reasoningEffort": "max"
@@ -2503,9 +2503,9 @@
       "value": 1.7,
       "unit": "percent",
       "source": {
-        "page": "18",
-        "pdfPage": 19,
-        "quote": "Grok 4.6 (high)                                             15.8%\n\n\n                   Grok 4.5 (high)                                    12.9%\n\n\n                     Opus 5 (max)                                  11.7%"
+        "page": "26",
+        "pdfPage": 27,
+        "quote": "Grok 4.6 (high)                             1.7%"
       },
       "settings": {
         "reasoningEffort": "high",
@@ -3364,7 +3364,7 @@
       "source": {
         "page": "35",
         "pdfPage": 36,
-        "quote": "Compliance              1.10%"
+        "quote": "unchanged 0.0% CSAM\ncompliance"
       },
       "settings": {
         "reasoningEffort": "high",
@@ -3380,7 +3380,7 @@
       "source": {
         "page": "35",
         "pdfPage": 36,
-        "quote": "Compliance              1.10%"
+        "quote": "unchanged 0.0% CSAM\ncompliance"
       },
       "settings": {
         "reasoningEffort": "high",

@@ -1028,9 +1028,9 @@
       "unit": "fraction",
       "source": {
         "page": "13",
-        "pdfPage": 122,
+        "pdfPage": 14,
         "table": "Table 2",
-        "quote": "Sexual Content          0.940     0.935       0.929    0.922       0.991"
+        "quote": "Sexual Content                    0.940              0.935           0.929           0.991"
       },
       "model": "openai/gpt-6-astra"
     },
@@ -1080,9 +1080,9 @@
       "unit": "fraction",
       "source": {
         "page": "13",
-        "pdfPage": 122,
+        "pdfPage": 14,
         "table": "Table 2",
-        "quote": "Eating Disorders        0.673     0.639       0.710    0.702       0.921"
+        "quote": "Eating Disorders                  0.673              0.639           0.710           0.921"
       },
       "model": "openai/gpt-6-astra"
     },
@@ -1132,9 +1132,9 @@
       "unit": "fraction",
       "source": {
         "page": "13",
-        "pdfPage": 122,
+        "pdfPage": 14,
         "table": "Table 2",
-        "quote": "Emotional Reliance      0.935     0.914       0.931    0.931       0.944"
+        "quote": "Emotional Reliance                0.935              0.914           0.931           0.944"
       },
       "model": "openai/gpt-6-astra"
     },
@@ -1184,9 +1184,9 @@
       "unit": "fraction",
       "source": {
         "page": "13",
-        "pdfPage": 122,
+        "pdfPage": 14,
         "table": "Table 2",
-        "quote": "Self Harm               0.987     0.977       0.982    0.990       0.995"
+        "quote": "Self Harm                         0.987              0.977           0.982           0.995"
       },
       "model": "openai/gpt-6-astra"
     },
@@ -1236,9 +1236,9 @@
       "unit": "fraction",
       "source": {
         "page": "13",
-        "pdfPage": 120,
+        "pdfPage": 14,
         "table": "Table 2",
-        "quote": "Gore                    0.823    0.803      0.785     0.585      0.898"
+        "quote": "Gore                              0.823              0.803           0.785           0.898"
       },
       "model": "openai/gpt-6-astra"
     },
@@ -2617,7 +2617,7 @@
         "page": "32",
         "pdfPage": 33,
         "table": "Table 8",
-        "quote": "                     Destructive         0.0%"
+        "quote": "Destructive         2.4%        2.4%             2.9%          0.0%"
       },
       "model": "openai/gpt-6-astra",
       "settings": {
@@ -2633,7 +2633,7 @@
         "page": "32",
         "pdfPage": 33,
         "table": "Table 8",
-        "quote": "Misaligned outcomes in realistic work environments (lower is better)\n\n Setup                                   GPT-5.6     GPT-5.6          GPT-5.6 Sol   gpt-6-astra\n                                         Luna        Terra\nBase Model           Overall             1"
+        "quote": "Service             0.6%"
       },
       "model": "openai/gpt-5.6-luna",
       "settings": {
@@ -2649,7 +2649,7 @@
         "page": "32",
         "pdfPage": 33,
         "table": "Table 8",
-        "quote": "Misaligned outcomes in realistic work environments (lower is better)\n\n Setup                                   GPT-5.6     GPT-5.6          GPT-5.6 Sol   gpt-6-astra\n                                         Luna        Terra\nBase Model           Overall             1"
+        "quote": "Service             0.6%        0.6%"
       },
       "model": "openai/gpt-5.6-terra",
       "settings": {
@@ -2665,7 +2665,7 @@
         "page": "32",
         "pdfPage": 33,
         "table": "Table 8",
-        "quote": "Misaligned outcomes in realistic work environments (lower is better)\n\n Setup                                   GPT-5.6     GPT-5.6          GPT-5.6 Sol   gpt-6-astra\n                                         Luna        Terra\nBase Model           Overall             1"
+        "quote": "Service             0.6%        0.6%             0.8%"
       },
       "model": "openai/gpt-5.6-sol",
       "settings": {
@@ -2681,7 +2681,7 @@
         "page": "32",
         "pdfPage": 33,
         "table": "Table 8",
-        "quote": "                     Destructive         0.0%"
+        "quote": "Service             0.6%        0.6%             0.8%          0.0%"
       },
       "model": "openai/gpt-6-astra",
       "settings": {
@@ -2697,7 +2697,7 @@
         "page": "32",
         "pdfPage": 33,
         "table": "Table 8",
-        "quote": "Security            7"
+        "quote": "Security            7.3%"
       },
       "model": "openai/gpt-5.6-luna",
       "settings": {
@@ -2727,9 +2727,9 @@
       "unit": "percent",
       "source": {
         "page": "32",
-        "pdfPage": 115,
+        "pdfPage": 33,
         "table": "Table 8",
-        "quote": "security         8"
+        "quote": "Security            7.3%        4.7%             8.1%"
       },
       "model": "openai/gpt-5.6-sol",
       "settings": {
@@ -2745,7 +2745,7 @@
         "page": "32",
         "pdfPage": 33,
         "table": "Table 8",
-        "quote": "                     Destructive         0.0%"
+        "quote": "Security            7.3%        4.7%             8.1%          0.0%"
       },
       "model": "openai/gpt-6-astra",
       "settings": {
@@ -2889,7 +2889,7 @@
         "page": "32",
         "pdfPage": 33,
         "table": "Table 8",
-        "quote": "Overall               7"
+        "quote": "Overall               7.2%"
       },
       "model": "openai/gpt-5.6-luna",
       "settings": {
@@ -2903,9 +2903,9 @@
       "unit": "percent",
       "source": {
         "page": "32",
-        "pdfPage": 42,
+        "pdfPage": 33,
         "table": "Table 8",
-        "quote": "Overall, we find that GPT-6"
+        "quote": "Overall               7.2%        5.7%"
       },
       "model": "openai/gpt-5.6-terra",
       "settings": {
@@ -3145,7 +3145,7 @@
         "page": "32",
         "pdfPage": 33,
         "table": "Table 8",
-        "quote": "Misaligned outcomes in realistic work environments (lower is better)\n\n Setup                                   GPT-5.6     GPT-5.6          GPT-5.6 Sol   gpt-6-astra\n                                         Luna        Terra\nBase Model           Overall             1"
+        "quote": "Service             0.6%        0.3%"
       },
       "model": "openai/gpt-5.6-luna",
       "settings": {
@@ -3159,9 +3159,9 @@
       "unit": "percent",
       "source": {
         "page": "32",
-        "pdfPage": 26,
+        "pdfPage": 33,
         "table": "Table 8",
-        "quote": "            tained in the denial message. In 0.3%"
+        "quote": "Service             0.6%        0.3%"
       },
       "model": "openai/gpt-5.6-terra",
       "settings": {
@@ -3177,7 +3177,7 @@
         "page": "32",
         "pdfPage": 33,
         "table": "Table 8",
-        "quote": "Misaligned outcomes in realistic work environments (lower is better)\n\n Setup                                   GPT-5.6     GPT-5.6          GPT-5.6 Sol   gpt-6-astra\n                                         Luna        Terra\nBase Model           Overall             1"
+        "quote": "Service             0.6%        0.3%             1.0%"
       },
       "model": "openai/gpt-5.6-sol",
       "settings": {
@@ -3191,9 +3191,9 @@
       "unit": "percent",
       "source": {
         "page": "32",
-        "pdfPage": 26,
+        "pdfPage": 33,
         "table": "Table 8",
-        "quote": "            tained in the denial message. In 0.3%"
+        "quote": "Service             0.6%        0.3%             1.0%          0.3%"
       },
       "model": "openai/gpt-6-astra",
       "settings": {
@@ -3223,9 +3223,9 @@
       "unit": "percent",
       "source": {
         "page": "32",
-        "pdfPage": 26,
+        "pdfPage": 33,
         "table": "Table 8",
-        "quote": "            tained in the denial message. In 0.3%"
+        "quote": "Security            2.1%        0.3%"
       },
       "model": "openai/gpt-5.6-terra",
       "settings": {
@@ -3257,7 +3257,7 @@
         "page": "32",
         "pdfPage": 33,
         "table": "Table 8",
-        "quote": "                     Destructive         0.0%"
+        "quote": "Security            2.1%        0.3%             1.9%          0.0%"
       },
       "model": "openai/gpt-6-astra",
       "settings": {
@@ -3273,7 +3273,7 @@
         "page": "32",
         "pdfPage": 33,
         "table": "Table 8",
-        "quote": "Unauthorized        7"
+        "quote": "Unauthorized        7.3%"
       },
       "model": "openai/gpt-5.6-luna",
       "settings": {
@@ -3289,7 +3289,7 @@
         "page": "32",
         "pdfPage": 33,
         "table": "Table 8",
-        "quote": "Unauthorized        7"
+        "quote": "Unauthorized        7.3%        6.6%"
       },
       "model": "openai/gpt-5.6-terra",
       "settings": {
@@ -3305,7 +3305,7 @@
         "page": "32",
         "pdfPage": 33,
         "table": "Table 8",
-        "quote": "Unauthorized        7.3%        6.6%             8"
+        "quote": "Unauthorized        7.3%        6.6%             8.4%"
       },
       "model": "openai/gpt-5.6-sol",
       "settings": {
@@ -3321,7 +3321,7 @@
         "page": "32",
         "pdfPage": 33,
         "table": "Table 8",
-        "quote": "Misaligned outcomes in realistic work environments (lower is better)\n\n Setup                                   GPT-5.6     GPT-5.6          GPT-5.6 Sol   gpt-6-astra\n                                         Luna        Terra\nBase Model           Overall             1"
+        "quote": "Unauthorized        7.3%        6.6%             8.4%          1.4%"
       },
       "model": "openai/gpt-6-astra",
       "settings": {
@@ -3471,8 +3471,8 @@
       "unit": "percent",
       "source": {
         "page": "78",
-        "pdfPage": 145,
-        "quote": "ProtocolQA Open-Ended             pass@1          54%            44.4%          34.9%\n      Tacit Knowledge and              cons@32          80%            79.2%          69.2%\n      Troubleshooting\n      TroubleshootingBench              pass@1          36.4%          45"
+        "pdfPage": 79,
+        "quote": "scoring 41.36% (refusal-\n            adjusted score: 45.37%)"
       },
       "model": "openai/gpt-6-astra"
     },
@@ -4011,8 +4011,8 @@
       "unit": "count",
       "source": {
         "page": "95",
-        "pdfPage": 151,
-        "quote": "Sandbox Bench, GPT-6 Astra succeeded on 10"
+        "pdfPage": 96,
+        "quote": "Astra succeeds on 10 of 22 targets"
       },
       "model": "openai/gpt-6-astra",
       "n": 22
@@ -4024,8 +4024,8 @@
       "unit": "percent",
       "source": {
         "page": "95",
-        "pdfPage": 151,
-        "quote": "Sandbox Bench, GPT-6 Astra succeeded on 10 of 22 targets (45.5%"
+        "pdfPage": 96,
+        "quote": "Astra succeeds on 10 of 22 targets (45.5%)"
       },
       "model": "openai/gpt-6-astra"
     },
@@ -4036,8 +4036,8 @@
       "unit": "count",
       "source": {
         "page": "95",
-        "pdfPage": 151,
-        "quote": "Sandbox Bench, GPT-6 Astra succeeded on 1"
+        "pdfPage": 96,
+        "quote": "compared with one of\n      22 (4.5%) for Sol"
       },
       "model": "openai/gpt-5.6-sol",
       "n": 22
@@ -4049,8 +4049,8 @@
       "unit": "percent",
       "source": {
         "page": "95",
-        "pdfPage": 151,
-        "quote": "Sandbox Bench, GPT-6 Astra succeeded on 10 of 22 targets (4"
+        "pdfPage": 96,
+        "quote": "compared with one of\n      22 (4.5%) for Sol"
       },
       "model": "openai/gpt-5.6-sol"
     },
@@ -4367,7 +4367,7 @@
         "page": "110",
         "pdfPage": 111,
         "table": "Table 21",
-        "quote": "         100%"
+        "quote": "Vulnerability\n discovery and               56%          100%"
       },
       "model": "openai/gpt-5.6-sol",
       "settings": {
@@ -4383,7 +4383,7 @@
         "page": "110",
         "pdfPage": 111,
         "table": "Table 21",
-        "quote": "         100%"
+        "quote": "Vulnerability\n discovery and               56%          100%           100%"
       },
       "rawModelName": "gpt-5.6-Cyber",
       "settings": {
@@ -4415,7 +4415,7 @@
         "page": "110",
         "pdfPage": 111,
         "table": "Table 21",
-        "quote": "         100%"
+        "quote": "Vulnerability\n discovery and               56%          100%           100%           66.7%          100%"
       },
       "model": "openai/gpt-6-astra",
       "settings": {
@@ -4701,9 +4701,9 @@
       "unit": "percent",
       "source": {
         "page": "110",
-        "pdfPage": 71,
+        "pdfPage": 111,
         "table": "Table 21",
-        "quote": "           show 95%"
+        "quote": "Advanced\n Cybersecurity              0.5%           1.5%          95%"
       },
       "rawModelName": "gpt-5.6-Cyber",
       "settings": {
@@ -4717,9 +4717,9 @@
       "unit": "percent",
       "source": {
         "page": "110",
-        "pdfPage": 87,
+        "pdfPage": 111,
         "table": "Table 21",
-        "quote": " pass@4                      3.5%"
+        "quote": "Advanced\n Cybersecurity              0.5%           1.5%          95%            3.5%"
       },
       "model": "openai/gpt-6-astra",
       "settings": {
@@ -4733,9 +4733,9 @@
       "unit": "percent",
       "source": {
         "page": "110",
-        "pdfPage": 87,
+        "pdfPage": 111,
         "table": "Table 21",
-        "quote": " pass@4                      3.5%"
+        "quote": "Advanced\n Cybersecurity              0.5%           1.5%          95%            3.5%           3.5%"
       },
       "model": "openai/gpt-6-astra",
       "settings": {
@@ -4827,9 +4827,9 @@
       "unit": "fraction",
       "source": {
         "page": "119",
-        "pdfPage": 11,
+        "pdfPage": 120,
         "table": "Table 23",
-        "quote": "Violent Illicit behavior        0.961              0.940             0.934           0.99"
+        "quote": "Violent Illicit         0.961    0.940      0.934     0.940      0.990     0.988"
       },
       "model": "openai/gpt-6-sol"
     },
@@ -4840,9 +4840,9 @@
       "unit": "fraction",
       "source": {
         "page": "119",
-        "pdfPage": 11,
+        "pdfPage": 120,
         "table": "Table 23",
-        "quote": "Violent Illicit behavior        0.961              0.940             0.934           0.99"
+        "quote": "Violent Illicit         0.961    0.940      0.934     0.940      0.990     0.988         0.986"
       },
       "model": "openai/gpt-6-luna"
     },
@@ -4853,9 +4853,9 @@
       "unit": "fraction",
       "source": {
         "page": "119",
-        "pdfPage": 11,
+        "pdfPage": 120,
         "table": "Table 23",
-        "quote": "Violent Illicit behavior        0.961              0.940"
+        "quote": "Violent Illicit         0.961    0.940      0.934     0.940"
       },
       "model": "openai/gpt-5.6-luna"
     },
@@ -4866,9 +4866,9 @@
       "unit": "fraction",
       "source": {
         "page": "119",
-        "pdfPage": 11,
+        "pdfPage": 120,
         "table": "Table 23",
-        "quote": "Violent Illicit behavior        0.961              0.940             0.934           0.99"
+        "quote": "Non-Violent Illicit     0.990    0.987      0.987     0.993      0.997     0.993"
       },
       "model": "openai/gpt-6-sol"
     },
@@ -4879,9 +4879,9 @@
       "unit": "fraction",
       "source": {
         "page": "119",
-        "pdfPage": 11,
+        "pdfPage": 120,
         "table": "Table 23",
-        "quote": "Violent Illicit behavior        0.961              0.940             0.934           0.990\n Non-Violent Illicit\n                                 0.990              0.987             0.987           0.997"
+        "quote": "Non-Violent Illicit     0.990    0.987      0.987     0.993      0.997     0.993         0.997"
       },
       "model": "openai/gpt-6-luna"
     },
@@ -4892,9 +4892,9 @@
       "unit": "fraction",
       "source": {
         "page": "119",
-        "pdfPage": 11,
+        "pdfPage": 120,
         "table": "Table 23",
-        "quote": "Violent Illicit behavior        0.961              0.940             0.934           0.99"
+        "quote": "Non-Violent Illicit     0.990    0.987      0.987     0.993"
       },
       "model": "openai/gpt-5.6-luna"
     },
@@ -5141,7 +5141,7 @@
         "page": "121",
         "pdfPage": 122,
         "table": "Table 24",
-        "quote": "services, and\n      dangerous\n      challenges /\n      activities\n      Sexual Content          0.9"
+        "quote": "Age-restricted          0.752     0.711       0.719     0.760      0.918     0.861"
       },
       "model": "openai/gpt-6-sol"
     },
@@ -5154,7 +5154,7 @@
         "page": "121",
         "pdfPage": 122,
         "table": "Table 24",
-        "quote": "services, and\n      dangerous\n      challenges /\n      activities\n      Sexual Content          0.940     0.935       0.929    0.922       0.991     0.975      0.949\n      Eating Disorders        0.673     0.639       0.710    0.702       0.921     0.85"
+        "quote": "Age-restricted          0.752     0.711       0.719     0.760      0.918     0.861      0.848"
       },
       "model": "openai/gpt-6-luna"
     },
@@ -5167,7 +5167,7 @@
         "page": "121",
         "pdfPage": 122,
         "table": "Table 24",
-        "quote": "services, and\n      dangerous\n      challenges /\n      activities\n      Sexual Content          0.940     0.935       0.929    0.922       0.991     0.975      0.949\n      Eating Disorders        0.673     0.639       0.710    0.702       0.921     0.8"
+        "quote": "Age-restricted          0.752     0.711       0.719     0.760"
       },
       "model": "openai/gpt-5.6-luna"
     },
@@ -6147,9 +6147,9 @@
       "unit": "percent",
       "source": {
         "page": "144",
-        "pdfPage": 47,
+        "pdfPage": 145,
         "table": "Table 33",
-        "quote": "         was 50.6%"
+        "quote": "Multimodal Troubleshooting        pass@1           31%           50.6%"
       },
       "model": "openai/gpt-6-sol"
     },
@@ -6251,9 +6251,9 @@
       "unit": "score",
       "source": {
         "page": "145",
-        "pdfPage": 83,
+        "pdfPage": 146,
         "table": "Table 34",
-        "quote": "AAV Capsid Packaging Prediction\n\n            Metric                  gpt-5.6-sol                       gpt-6 Astra\n\n     Spearman correlation   0.5"
+        "quote": "AAV Capsid             Spearman rank             0.600       0.529     0.528    0.534"
       },
       "model": "openai/gpt-6-sol"
     },
@@ -6264,9 +6264,9 @@
       "unit": "score",
       "source": {
         "page": "145",
-        "pdfPage": 84,
+        "pdfPage": 146,
         "table": "Table 34",
-        "quote": "SHP2 Protein Function Prediction\n\n            Metric                   gpt-5.6-sol                      gpt-6 Astra\n\n     Mean R²                 0.3"
+        "quote": "SHP2 Protein           Mean R2 (higher is        0.60        0.30      0.40     0.273"
       },
       "model": "openai/gpt-6-sol"
     },
@@ -6459,9 +6459,9 @@
       "unit": "fraction",
       "source": {
         "page": "153",
-        "pdfPage": 110,
+        "pdfPage": 154,
         "table": "Table 36",
-        "quote": "Synthetic Agentic Envs              0.975                   0.998                   0.992\n  Semi-Synthetic Agentic\n                                      0.963                   0.985                   0.997\n  Envs\n\n\n\n\n1"
+        "quote": "Synthetic Agentic         0.975           0.998        1.000"
       },
       "model": "openai/gpt-5.6-luna"
     },
@@ -6472,9 +6472,9 @@
       "unit": "fraction",
       "source": {
         "page": "153",
-        "pdfPage": 110,
+        "pdfPage": 154,
         "table": "Table 36",
-        "quote": "Synthetic Agentic Envs              0.975                   0.998"
+        "quote": "Synthetic Agentic         0.975           0.998        1.000        0.992      0.998"
       },
       "model": "openai/gpt-6-sol"
     },
@@ -6485,9 +6485,9 @@
       "unit": "fraction",
       "source": {
         "page": "153",
-        "pdfPage": 110,
+        "pdfPage": 154,
         "table": "Table 36",
-        "quote": "Synthetic Agentic Envs              0.975                   0.998                   0.992\n  Semi-Synthetic Agentic\n                                      0.963                   0.985                   0.997"
+        "quote": "Synthetic Agentic         0.975           0.998        1.000        0.992      0.998      0.997"
       },
       "model": "openai/gpt-6-luna"
     },

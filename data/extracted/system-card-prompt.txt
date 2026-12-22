@@ -16,6 +16,7 @@ STEPS
 3. Write the JSON (format below). Then run:
      node spec/scripts/check-extraction.mjs --text $W/text.txt data/extracted/system-cards/<key>.json
    It checks the format, the seed keys and ids, links and decimals in our text, and that every quote is in $W/text.txt. Fix every error and run it again until it prints OK. Warnings about models not in the seed are fine.
+   For a warning that a value is not in its quote, look at the row again: the quote is cut short, or it is the wrong row. Leave it only when the words give the value in another form ("2h15m" for 135 minutes).
    Then, for a saved PDF only, run: node spec/scripts/locate-pages.mjs --write data/extracted/system-cards/<key>.json
    It adds `pdfPage` (the page in our PDF) to each source and sets pageCount.
 

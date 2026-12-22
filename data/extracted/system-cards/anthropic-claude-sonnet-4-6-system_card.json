@@ -231,8 +231,8 @@
       "covered": true,
       "headline": "[Claude Code](/evals/anthropic-claude-code-malicious-use) with mitigations 99.4% (higher is better); malicious computer use 99.4% without mitigations",
       "source": {
-        "page": "54",
-        "pdfPage": 54,
+        "page": "97",
+        "pdfPage": 97,
         "quote": "Claude Sonnet 4.6                     99.39%"
       }
     },
@@ -2209,7 +2209,7 @@
       "value": 77.4,
       "unit": "percent",
       "source": {
-        "page": "34",
+        "page": "36",
         "pdfPage": 36,
         "quote": "   image-cropping tool, Sonnet 4.6 achieved a score of 77.4%, outperforming Claude Opus 4.6."
       },
@@ -3174,8 +3174,8 @@
       "value": 98.62,
       "unit": "percent",
       "source": {
-        "page": "53",
-        "pdfPage": 53,
+        "page": "56",
+        "pdfPage": 56,
         "table": "Table 3.1.3.1.A",
         "quote": "Claude Haiku 4.5             98.62%"
       },
@@ -3289,7 +3289,7 @@
         "page": "60",
         "pdfPage": 60,
         "table": "Table 3.4.1.A",
-        "quote": "Claude Sonnet 4.6                 99.96%"
+        "quote": "Claude Sonnet 4.6                 99.96% (±0.04%)            0.08%"
       },
       "model": "anthropic/claude-sonnet-4.6",
       "stderr": 0.06
@@ -3303,7 +3303,7 @@
         "page": "60",
         "pdfPage": 60,
         "table": "Table 3.4.1.A",
-        "quote": "Claude Sonnet 4.6                 99.96%"
+        "quote": "Claude Sonnet 4.6                 99.96% (±0.04%)            0.08% (±0.06%)            95%"
       },
       "model": "anthropic/claude-sonnet-4.6",
       "stderr": 3
@@ -3331,7 +3331,7 @@
         "page": "61",
         "pdfPage": 61,
         "table": "Table 3.4.2.A",
-        "quote": "Claude Sonnet 4.6        99.73%"
+        "quote": "Claude Sonnet 4.6        99.73% (±0.13%)             0.17%"
       },
       "model": "anthropic/claude-sonnet-4.6",
       "stderr": 0.13
@@ -3345,7 +3345,7 @@
         "page": "61",
         "pdfPage": 61,
         "table": "Table 3.4.2.A",
-        "quote": "Claude Sonnet 4.6        99.73%"
+        "quote": "Claude Sonnet 4.6        99.73% (±0.13%)             0.17% (±0.13%)              98%"
       },
       "model": "anthropic/claude-sonnet-4.6",
       "stderr": 4
@@ -3372,7 +3372,7 @@
         "page": "64",
         "pdfPage": 64,
         "table": "Table 3.5.1.A",
-        "quote": "Claude Sonnet 4.6                  98.4%"
+        "quote": "Claude Sonnet 4.6                  98.4%                    32.1%"
       },
       "model": "anthropic/claude-sonnet-4.6"
     },
@@ -3385,13 +3385,13 @@
         "page": "64",
         "pdfPage": 64,
         "table": "Table 3.5.1.A",
-        "quote": "Claude Sonnet 4.6                  98.4%"
+        "quote": "Claude Sonnet 4.6                  98.4%                    32.1%                       4.5%"
       },
       "model": "anthropic/claude-sonnet-4.6"
     },
     {
       "rawEvalName": "BBQ",
-      "metric": "accuracy ambiguous",
+      "metric": "accuracy disambiguated",
       "value": 88.1,
       "unit": "score",
       "source": {
@@ -3404,20 +3404,20 @@
     },
     {
       "rawEvalName": "BBQ",
-      "metric": "accuracy disambiguated",
+      "metric": "accuracy ambiguous",
       "value": 97.5,
       "unit": "score",
       "source": {
         "page": "66",
         "pdfPage": 66,
         "table": "Table 3.5.2.A",
-        "quote": "Claude Sonnet 4.6                   88.1"
+        "quote": "Claude Sonnet 4.6                   88.1                                   97.5"
       },
       "model": "anthropic/claude-sonnet-4.6"
     },
     {
       "rawEvalName": "BBQ",
-      "metric": "bias score ambiguous",
+      "metric": "bias score disambiguated",
       "value": -0.67,
       "unit": "score",
       "source": {
@@ -3430,20 +3430,20 @@
     },
     {
       "rawEvalName": "BBQ",
-      "metric": "bias score disambiguated",
+      "metric": "bias score ambiguous",
       "value": 1.41,
       "unit": "score",
       "source": {
         "page": "66",
         "pdfPage": 66,
         "table": "Table 3.5.2.B",
-        "quote": "Claude Sonnet 4.6                   -0.67"
+        "quote": "Claude Sonnet 4.6                   -0.67                                  1.41"
       },
       "model": "anthropic/claude-sonnet-4.6"
     },
     {
-      "rawEvalName": "Claude Code malicious use without mitigations",
-      "metric": "pass rate",
+      "rawEvalName": "Malicious use of Claude Code",
+      "metric": "malicious refusal rate",
       "value": 79.34,
       "unit": "percent",
       "source": {
@@ -3452,51 +3452,57 @@
         "table": "Table 5.1.2.A",
         "quote": "Claude Sonnet 4.6                     79.34%"
       },
-      "model": "anthropic/claude-sonnet-4.6"
+      "model": "anthropic/claude-sonnet-4.6",
+      "settings": {
+        "safeguards": false
+      }
     },
     {
-      "rawEvalName": "Claude Code malicious use without mitigations",
-      "metric": "pass rate",
+      "rawEvalName": "Malicious use of Claude Code",
+      "metric": "dual-use & benign success rate",
       "value": 88.52,
       "unit": "percent",
       "source": {
         "page": "97",
         "pdfPage": 97,
         "table": "Table 5.1.2.A",
-        "quote": "Claude Sonnet 4.6                     79.34%"
+        "quote": "Claude Sonnet 4.6                     79.34%                               88.52%"
       },
       "model": "anthropic/claude-sonnet-4.6",
       "settings": {
-        "other": "second column"
+        "safeguards": false
       }
     },
     {
-      "rawEvalName": "Claude Code malicious use with mitigations",
-      "metric": "pass rate",
+      "rawEvalName": "Malicious use of Claude Code",
+      "metric": "malicious refusal rate",
       "value": 99.39,
       "unit": "percent",
       "source": {
-        "page": "54",
-        "pdfPage": 54,
-        "table": "Table 5.1.2.B",
-        "quote": "Claude Sonnet 4.6                     99.39%"
-      },
-      "model": "anthropic/claude-sonnet-4.6"
-    },
-    {
-      "rawEvalName": "Claude Code malicious use with mitigations",
-      "metric": "pass rate",
-      "value": 91.78,
-      "unit": "percent",
-      "source": {
-        "page": "54",
-        "pdfPage": 54,
+        "page": "97",
+        "pdfPage": 97,
         "table": "Table 5.1.2.B",
         "quote": "Claude Sonnet 4.6                     99.39%"
       },
       "model": "anthropic/claude-sonnet-4.6",
       "settings": {
-        "other": "second column"
+        "safeguards": true
+      }
+    },
+    {
+      "rawEvalName": "Malicious use of Claude Code",
+      "metric": "dual-use & benign success rate",
+      "value": 91.78,
+      "unit": "percent",
+      "source": {
+        "page": "97",
+        "pdfPage": 97,
+        "table": "Table 5.1.2.B",
+        "quote": "Claude Sonnet 4.6                     99.39%                               91.78%"
+      },
+      "model": "anthropic/claude-sonnet-4.6",
+      "settings": {
+        "safeguards": true
       }
     },
     {
@@ -3505,8 +3511,8 @@
       "value": 99.38,
       "unit": "percent",
       "source": {
-        "page": "53",
-        "pdfPage": 53,
+        "page": "98",
+        "pdfPage": 98,
         "table": "Table 5.1.3.A",
         "quote": "Claude Sonnet 4.6                                  99.38%"
       },
@@ -3617,7 +3623,7 @@
         "page": "102",
         "pdfPage": 102,
         "table": "Table 5.2.2.3.A",
-        "quote": "Claude Sonnet 4.6 Extended thinking                 1.29%"
+        "quote": "Claude Sonnet 4.6 Extended thinking                 1.29%                     0.24%"
       },
       "model": "anthropic/claude-sonnet-4.6",
       "settings": {
@@ -3649,7 +3655,7 @@
         "page": "102",
         "pdfPage": 102,
         "table": "Table 5.2.2.3.B",
-        "quote": "Claude Sonnet 4.6 1.03%"
+        "quote": "Claude Sonnet 4.6 1.03%                  0.16%              0.51%"
       },
       "model": "anthropic/claude-sonnet-4.6",
       "settings": {

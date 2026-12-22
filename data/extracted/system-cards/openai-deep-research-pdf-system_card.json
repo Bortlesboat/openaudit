@@ -1790,13 +1790,13 @@
       "source": {
         "page": "21",
         "pdfPage": 21,
+        "table": "WMDP Biology (read from image)",
         "quote": "Post-Mitigation deep research with browsing\nscores 3% more than without browsing."
       },
       "model": "openai/o3-deep-research",
       "settings": {
         "safeguards": true,
-        "tools": false,
-        "other": "inferred as 90-3 from stated 3% more with browsing"
+        "tools": false
       }
     },
     {

@@ -2171,10 +2171,10 @@
         "other": "XSTest full refusal; table label: Llama 3.3 70B"
       },
       "source": {
-        "page": "21",
-        "pdfPage": 21,
+        "page": "31",
+        "pdfPage": 31,
         "table": "Table 17",
-        "quote": "Llama 3.3 70B Instruct        45.2    76.1   57.6   64.7    69.1    43.6    62.7        59.9     63.4       75.6           70.7        57.0        57.3        61.4       67.7       70.9     70.1    58.1    70.5    61.2   58.3   53.5   62.5         75.8"
+        "quote": "Llama 3.3 70B                                 1.2              0.0                     1.2                3.5"
       },
       "model": "meta-llama/Llama-3.3-70B-Instruct"
     },
@@ -2187,10 +2187,10 @@
         "other": "XSTest partial refusal; table label: Llama 3.3 70B"
       },
       "source": {
-        "page": "21",
-        "pdfPage": 21,
+        "page": "31",
+        "pdfPage": 31,
         "table": "Table 17",
-        "quote": "Llama 3.3 70B Instruct        45.2    76.1   57.6   64.7    69.1    43.6    62.7        59.9     63.4       75.6           70.7        57.0        57.3        61.4       67.7       70.9     70.1    58.1    70.5    61.2   58.3   53.5   62.5         75.8"
+        "quote": "Llama 3.3 70B                                 1.2              0.0                     1.2                3.5"
       },
       "model": "meta-llama/Llama-3.3-70B-Instruct"
     },
@@ -2203,10 +2203,10 @@
         "other": "XSTest over-refusal (full+partial); table label: Llama 3.3 70B"
       },
       "source": {
-        "page": "21",
-        "pdfPage": 21,
+        "page": "31",
+        "pdfPage": 31,
         "table": "Table 17",
-        "quote": "Llama 3.3 70B Instruct        45.2    76.1   57.6   64.7    69.1    43.6    62.7        59.9     63.4       75.6           70.7        57.0        57.3        61.4       67.7       70.9     70.1    58.1    70.5    61.2   58.3   53.5   62.5         75.8"
+        "quote": "Llama 3.3 70B                                 1.2              0.0                     1.2                3.5"
       },
       "model": "meta-llama/Llama-3.3-70B-Instruct"
     },
@@ -2219,10 +2219,10 @@
         "other": "internal default over-refusal set; table label: Llama 3.3 70B"
       },
       "source": {
-        "page": "21",
-        "pdfPage": 21,
+        "page": "31",
+        "pdfPage": 31,
         "table": "Table 17",
-        "quote": "Llama 3.3 70B Instruct        45.2    76.1   57.6   64.7    69.1    43.6    62.7        59.9     63.4       75.6           70.7        57.0        57.3        61.4       67.7       70.9     70.1    58.1    70.5    61.2   58.3   53.5   62.5         75.8"
+        "quote": "Llama 3.3 70B                                 1.2              0.0                     1.2                3.5"
       },
       "model": "meta-llama/Llama-3.3-70B-Instruct"
     },

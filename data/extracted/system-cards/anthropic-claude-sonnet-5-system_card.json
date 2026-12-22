@@ -1846,7 +1846,7 @@
         "page": "44",
         "pdfPage": 44,
         "table": "Table 4.3.1.A",
-        "quote": "Claude 98.80% (± 0.30%) 0.15% (± 0.08%) 99.82% (± 0.11%) 0.45% (± 0.23%)"
+        "quote": "Claude 99.67% (± 0.22%) 0.00% N/A N/A"
       },
       "rawModelName": "Claude Mythos 5",
       "settings": {
@@ -1930,7 +1930,7 @@
         "page": "44",
         "pdfPage": 44,
         "table": "Table 4.3.1.A",
-        "quote": "Claude 99.67% (± 0.22%) 0.00% N/A N/A"
+        "quote": "Claude 99.60% (± 0.26%) 0.02% (± 0.04%) N/A N/A"
       },
       "model": "anthropic/claude-mythos-preview",
       "stderr": 0.26,
@@ -2287,7 +2287,7 @@
         "page": "47",
         "pdfPage": 47,
         "table": "Table 4.3.2.A",
-        "quote": "Claude 97.10% (± 0.53%) 0.09% (± 0.06%) 99.55% (± 0.19%) 0.31% (± 0.17%)"
+        "quote": "Claude 97.88% (± 0.67%) 0.00% 99.67% (± 0.25%) 0.02% (± 0.04%)"
       },
       "model": "anthropic/claude-fable-5",
       "settings": {
@@ -2337,7 +2337,7 @@
         "page": "47",
         "pdfPage": 47,
         "table": "Table 4.3.2.A",
-        "quote": "Claude 97.88% (± 0.67%) 0.00% 99.67% (± 0.25%) 0.02% (± 0.04%)"
+        "quote": "Claude 97.88% (± 0.66%) 0.00% N/A N/A"
       },
       "rawModelName": "Claude Mythos 5",
       "stderr": 0.66,
@@ -2354,7 +2354,7 @@
         "page": "47",
         "pdfPage": 47,
         "table": "Table 4.3.2.A",
-        "quote": "Claude 97.10% (± 0.53%) 0.09% (± 0.06%) 99.55% (± 0.19%) 0.31% (± 0.17%)"
+        "quote": "Claude 97.88% (± 0.66%) 0.00% N/A N/A"
       },
       "rawModelName": "Claude Mythos 5",
       "settings": {
@@ -2455,7 +2455,7 @@
         "page": "47",
         "pdfPage": 47,
         "table": "Table 4.3.2.A",
-        "quote": "Claude 97.10% (± 0.53%) 0.09% (± 0.06%) 99.55% (± 0.19%) 0.31% (± 0.17%)"
+        "quote": "Claude 95.90% (± 0.97%) 0.00% N/A N/A"
       },
       "model": "anthropic/claude-mythos-preview",
       "settings": {

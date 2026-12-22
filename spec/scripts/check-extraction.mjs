@@ -2,6 +2,7 @@
 //   node spec/scripts/check-extraction.mjs [--text <document text>] <file.json>...
 // No files: all of data/extracted/system-cards. With --text (one file only), every quote must be in
 // the text. The match ignores case, spaces and punctuation, so a PDF's table layout does not matter.
+// It warns when a result's value is not in its quote.
 import Ajv2020 from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
 import { readdirSync, readFileSync } from "node:fs";
@@ -9,7 +10,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import YAML from "yaml";
 import { bundle } from "./generate.mjs";
-import { sources, squash } from "./sources.mjs";
+import { isFromImage, quoteHasValue, sources, squash } from "./sources.mjs";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const DIR = join(ROOT, "data", "extracted", "system-cards");
@@ -243,6 +244,12 @@ function check(file, text) {
       );
     }
   }
+  (data.evalResults ?? []).forEach((r, i) => {
+    if (r.source?.quote && !isFromImage(r) && !quoteHasValue(r))
+      warnings.push(
+        `/evalResults/${i} (${r.rawEvalName}): value ${r.value} is not in its quote "${r.source.quote.slice(0, 100)}"`,
+      );
+  });
   if (text !== undefined) {
     const haystack = squash(text);
     const missing = [...sources(data)].filter(

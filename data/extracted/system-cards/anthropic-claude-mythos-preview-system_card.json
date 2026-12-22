@@ -4770,7 +4770,7 @@
       "source": {
         "page": "45",
         "pdfPage": 45,
-        "quote": "Claude Mythos Preview rediscovered 4 of 5 key insights, while Claude Opus 4.6"
+        "quote": "Claude Mythos Preview rediscovered 4 of 5 key insights, while Claude Opus 4.6\n       discovered just 2 of 5 key insights"
       },
       "model": "anthropic/claude-opus-4.6"
     },

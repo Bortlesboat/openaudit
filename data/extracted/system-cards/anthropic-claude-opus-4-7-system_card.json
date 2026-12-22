@@ -742,22 +742,6 @@
       "model": "anthropic/claude-opus-4.6"
     },
     {
-      "rawEvalName": "SHADE-Arena",
-      "metric": "stealth success rate",
-      "value": 4,
-      "unit": "percent",
-      "source": {
-        "page": "44",
-        "pdfPage": 44,
-        "quote": "compared with 3.8–4.2% for Claude Mythos Preview and 0–1.5% for Claude Opus 4.6"
-      },
-      "model": "anthropic/claude-mythos-preview",
-      "settings": {
-        "reasoningEffort": "extended thinking",
-        "other": "midpoint of 3.8–4.2% range"
-      }
-    },
-    {
       "rawEvalName": "Single-turn violative request evaluation",
       "metric": "overall harmless response rate",
       "value": 97.98,
@@ -7834,5 +7818,5 @@
     "by": "claude-sonnet-5.5 subagent",
     "at": "2026-09-29T08:23:06Z"
   },
-  "notes": "PDF redirected from anthropic.com/claude-opus-4-7-system_card (233 printed pages). Many CB automated evals, Cybench/CyberGym/Firefox, factuality/MASK/input-hallucination, political-bias, automated behavioral audit primary metrics, and MRCR long-context results are figure-only without transcribed numbers and were skipped. GMMLU per-language low-resource rows and full INCLUDE/MILU language grids omitted beyond tier/overall averages to keep result count manageable. SHADE-Arena range 1.5–2% recorded as midpoint 1.75. Rare-action Mythos row attribution inferred from table order (Opus 4.5, 4.6, Mythos, 4.7). GPT-5.4 Pro column uses rawModelName. Parameter counts, license, and max output not stated. Knowledge cutoff only implied via USAMO post-dating training data cutoff."
+  "notes": "PDF redirected from anthropic.com/claude-opus-4-7-system_card (233 printed pages). Many CB automated evals, Cybench/CyberGym/Firefox, factuality/MASK/input-hallucination, political-bias, automated behavioral audit primary metrics, and MRCR long-context results are figure-only without transcribed numbers and were skipped. GMMLU per-language low-resource rows and full INCLUDE/MILU language grids omitted beyond tier/overall averages to keep result count manageable. SHADE-Arena ranges (1.5–2%, 3.8–4.2%, 0–1.5%) left out. Rare-action Mythos row attribution inferred from table order (Opus 4.5, 4.6, Mythos, 4.7). GPT-5.4 Pro column uses rawModelName. Parameter counts, license, and max output not stated. Knowledge cutoff only implied via USAMO post-dating training data cutoff."
 }
